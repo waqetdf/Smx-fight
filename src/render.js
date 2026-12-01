@@ -720,7 +720,14 @@ function drawProjectile(shot,blend){
  const time=match.age+blend,r=shot.d.radius;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
  glow(0,0,r*2.7,shot.color+'aa');
- if(shot.kind==='bolt'){
+ if(shot.kind==='token'){
+  for(let i=3;i>=1;i--){
+   const shift=-i*14, size=r*(1-i*.14);
+   poly([[shift-size,0],[shift,-size*.58],[shift+size,0],[shift,size*.58]],'#43ecb484');
+  }
+  sigil(0,0,r*.78,time*.09,'#e1fff1');
+  poly([[-5,-10],[10,0],[-5,10]],'#dcffef');
+ }else if(shot.kind==='bolt'){
   const jitter=Math.sin(time*1.5)*6;
   line([[-65,5],[-42,-5+jitter],[-25,3],[-13,-7-jitter],[11,0]],shot.color,8);
   line([[-51,4],[-31,-2],[-16,4],[12,0]],'#e4ffff',3);
@@ -1011,24 +1018,23 @@ function compilerEffects(p,u,x,y,blend){
  }
  ctx.restore();
 }
-function tetherEffects(p,u,x,y,blend){
- if(u.tether){
-  const q=match.p[1-match.p.indexOf(p)], qx=displayX(q,blend);
-  const qy=floor+(q.previousY??q.y)+(q.y-(q.previousY??q.y))*blend-118;
-  const from=x-p.face*19, height=y-157;
-  const tension=clamp(Math.abs(qx-x)/tetherRange,0,1);
-  const links=Array.from({length:11},(_,i)=>{
-   const ratio=i/10, sway=Math.sin(ratio*Math.PI)*Math.sin(match.age*.38+i)*11*(1-tension);
-   return [from+(qx-from)*ratio,height+(qy-height)*ratio+sway];
-  });
-  line(links,tension>.86?'#d8ffbc':'#61ffb6',tension>.86?5:3);
-  for(const [px,py] of links.filter((_,i)=>i%2===1)){
-   poly([[px-5,py],[px,py-5],[px+5,py],[px,py+5]],'#d9ffdc');
-  }
-  ring(qx,qy,22,32,'#7effc9',3);
+function predictionEffects(p,u,x,y,blend){
+ const text=u.prediction?'SIGUIENTE · '+tokenLabels[u.prediction].toUpperCase():
+  u.correct===false?'CONTEXTO NUEVO':u.correct?'RESPUESTA GENERADA':'LEYENDO PATRÓN';
+ const width=u.prediction?190:172, color=u.correct===false?'#ffd18e':'#8dffd0';
+ const labelX=clamp(x,width/2+5,W-width/2-5), top=Math.max(22,y-248);
+ ctx.save();ctx.translate(labelX,top);
+ ctx.fillStyle='#0c191be8';ctx.fillRect(-width/2,-13,width,29);
+ ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(-width/2,-13,width,29);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
+ ctx.font='900 12px system-ui';ctx.fillText(text,0,2,width-14);
+ ctx.restore();
+ if(u.responseAt!==null){
+  const t=clamp(1-(u.responseAt-match.age-blend)/16,0,1);
+  const sx=x+p.face*39,sy=y-124;
+  glow(sx,sy,45+t*42,'#57ffad9e');
+  sigil(sx,sy,38-t*10,t*2,'#b3ffdb');
  }
- const snap=match.age-(u.snapAt??-100)+blend;
- if(snap<15)ring(x,y-135,25+snap*8,17+snap*4,'#c7ffdd',Math.max(1,6-snap*.35));
 }
 function ultimateOverlays(blend){
  for(const p of match.p){
@@ -1039,7 +1045,7 @@ function ultimateOverlays(blend){
   const t=match.age-u.at+blend;
   if(t<18)ring(x,y-105,39+t*4,23+t*3,p.f.color,Math.max(1,6-t*.28));
   if(u.kind==='java')compilerEffects(p,u,x,y,blend);
-  if(u.kind==='stand')tetherEffects(p,u,x,y,blend);
+  if(u.kind==='stand')predictionEffects(p,u,x,y,blend);
   for(const mark of u.marks){
    const time=match.age-mark.at+blend, py=floor+mark.y-106;
    ctx.save();ctx.globalAlpha=time<0?.65:clamp(1-time/12,0,1);

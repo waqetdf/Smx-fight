@@ -88,9 +88,11 @@ Consume las dos barras y puedes volver a cargarlas durante la definitiva.
   alcance y daño. Las tres luces del traje muestran el progreso.
 - Juanan — **Cortes del Instante**. Marca tres posiciones del rival y las corta
   con retardo.
-- Joestar — **Pacto Esmeralda**. Un Fuerte que conecta enlaza brevemente al
-  rival con el Stand. Si intenta salir del alcance del vínculo, el Stand
-  lo arrastra hacia Joestar y le hace daño. Mantenerse cerca deja que el vínculo expire.
+- Joestar — **Siguiente token**. El Stand observa las cuatro últimas acciones
+  terrestres del rival. Si alguna se repite, muestra la más frecuente como
+  predicción. Si la siguiente acción coincide, el Stand genera un proyectil
+  esmeralda que se puede esquivar o bloquear. Cambiar de acción invalida la
+  predicción. La lectura vuelve a activarse tras una breve pausa.
 
 El choque simultáneo y el remate de un combo aéreo separan a los dos
 luchadores. En el remate, el atacante retrocede y el rival sale despedido

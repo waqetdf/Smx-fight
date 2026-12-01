@@ -4,7 +4,7 @@ const ultimates={
  'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
  'java-smasher':{kind:'java',name:'Compilación en caliente',description:'Conecta Golpe y Fuerte y haz un dash, en cualquier orden, para compilar el próximo Fuerte.'},
  'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
- 'joestar-calvenstein':{kind:'stand',name:'Pacto Esmeralda',description:'Un Fuerte conecta al rival con el Stand. Si se aleja demasiado, el vínculo lo arrastra y lo daña.'},
+ 'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const odsFrames=120;
 const odsIcons=__ODS_ICONS__.map(src=>{
@@ -54,6 +54,7 @@ function launchSuper(p){
  p.power=0;p.overcharge=0;p.walk=0;p.moveVelocity=0;
  const data={start:23,end:60,range:255,damage:54,height:112};
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
+ observeAction(p,'super');
  tone(100,.38,520);
 }
 function activateUltimate(p){
@@ -61,6 +62,7 @@ function activateUltimate(p){
  p.power=0;
  p.ultimate={kind:info.kind,at:match.age,
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,build:0,marks:[]};
+ if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  burst(p.x,floor+p.y-125,p.f.color,26);
  tone(240,.4,900);
 }
@@ -81,7 +83,7 @@ function ultimateDamageModifier(source,target,amount,blocked){
  return amount;
 }
 const compileActions={light:1,heavy:2,dash:4}, compiled=7;
-const tetherRange=210;
+
 function compileAction(p,type){
  const u=activeUltimate(p), action=compileActions[type];
  if(u?.kind!=='java'||!action||u.build===compiled)return;
@@ -97,30 +99,46 @@ function compiledHeavy(p,move,type){
  u.build=0;
  return {...move,damage:move.damage+18,range:move.range+70,compiled:true};
 }
-function ultimateHit(source,blocked,type,dir,compiledHit){
- if(blocked)return;
- if(!compiledHit)compileAction(source,type);
- const u=activeUltimate(source);
- if(u?.kind!=='stand'||type!=='heavy'||u.tether||match.age<(u.nextTether??0))return;
- u.tether={until:match.age+155,dir};
- tone(375,.16,675);
+const tokenLabels={light:'Golpe',heavy:'Fuerte',dash:'Dash',special:'Especial',launcher:'Lanzador',super:'Superataque'};
+function predictionState(){
+ return {history:[],prediction:null,responseAt:null,nextPrediction:0,correct:null};
 }
-function advanceTether(p,q,u){
- const tether=u.tether;
- if(!tether)return;
- const gap=q.x-p.x;
- if(match.age>=tether.until||q.health<=0){
-  u.tether=null;u.nextTether=match.age+36;
- }else if(Math.abs(gap)>tetherRange&&Math.abs(q.y-p.y)<100&&!invulnerable(q)){
-  const direction=Math.sign(gap)||tether.dir;
-  q.x=clamp(q.x-direction*Math.min(110,Math.abs(gap)-125),52,W-52);
-  q.v=-direction*4;
-  ultimateDamage(p,q,15,direction);
-  burst(q.x,floor+q.y-115,'#b3ffdb',19);
-  u.snapAt=match.age;u.tether=null;u.nextTether=match.age+48;
-  separateFighters();faceOpponent();
-  tone(610,.18,270);
+function observeAction(actor,type){
+ if(actor.y!==0||!tokenLabels[type])return;
+ const [first,second]=match.p;
+ const reader=actor===first?second:first, u=activeUltimate(reader);
+ if(u?.kind!=='stand'||reader.health<=0)return;
+ if(u.prediction){
+  const correct=type===u.prediction;
+  u.prediction=null;
+  u.correct=correct;
+  u.nextPrediction=match.age+(correct?132:48);
+  if(correct){
+   u.responseAt=match.age+16;
+   tone(450,.16,770);
+  }
  }
+ u.history.unshift(type);
+ if(u.history.length>4)u.history.pop();
+}
+function updatePrediction(p,u,owner){
+ if(u.responseAt!==null&&match.age>=u.responseAt){
+  u.responseAt=null;
+  const dir=p.face, radius=23;
+  match.shots.push({owner,x:p.x+dir*56,y:floor+p.y-114,v:dir*14,
+   d:{radius,damage:18},color:'#70ffc0',kind:'token',until:match.age+32});
+  burst(p.x+dir*35,floor+p.y-125,'#70ffc0',18);
+  tone(325,.2,650);
+ }
+ if(u.prediction||match.age<u.nextPrediction)return;
+ // The current prediction is locked before the next action is observed.
+ const counts=new Map();
+ for(const type of u.history)counts.set(type,(counts.get(type)??0)+1);
+ let best=1;
+ for(const [type,count] of counts){
+  if(count>best){best=count;u.prediction=type}
+ }
+ u.correct=null;
 }
 function updateOds(p,q,u){
  const phase=odsPhase(p);
@@ -167,7 +185,7 @@ function updateUltimates(){
      }
     }
     break;
-   case 'stand':advanceTether(p,q,u);break;
+   case 'stand':updatePrediction(p,u,i);break;
    case 'iai':
     if([12,75,138].includes(t%420))u.marks.push({x:q.x,y:q.y,dir:p.face,at:match.age+36});
     break;
