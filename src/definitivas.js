@@ -45,7 +45,7 @@ function updateTokenBarrage(){
   match.tokenBarrage=null;match.priority=null;source.attack=null;target.flash=0;
   return true;
  }
- source.attack.t=source.attack.data.start+Math.floor(t/3)%9;
+ source.attack.t=source.attack.data.start-4+Math.floor(t/2)%21;
  if(target.flash)target.flash--;
  for(const punch of tokenPunches){
   if(t!==punch.at)continue;
@@ -57,9 +57,14 @@ function updateTokenBarrage(){
  }
  return false;
 }
-const superPoses=['super-windup','super-impact','super-recoil'];
+const superPoses=['super-windup','super-approach','super-impact','super-followthrough','super-recoil'];
+const superSlots=[68,71,69,72,70];
 function superPhase(attack,time=attack.t){
- return time<attack.data.start?0:time<attack.data.start+14?1:2;
+ const delta=time-attack.data.start;
+ if(delta< -5)return 0;
+ if(delta<0)return 1;
+ if(delta<9)return 2;
+ return delta<17?3:4;
 }
 const odsFrames=300;
 const odsIcons=__ODS_ICONS__.map(src=>{

@@ -116,6 +116,14 @@
     "super-recoil": [
       0.62,
       0.24
+    ],
+    "super-approach": [
+      0.54,
+      0.25
+    ],
+    "super-followthrough": [
+      0.52,
+      0.23
     ]
   },
   "poseAliases": {

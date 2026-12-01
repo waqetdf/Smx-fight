@@ -450,6 +450,12 @@
     },
     "super-recoil": {
       "anchor": 0.6
+    },
+    "super-approach": {
+      "anchor": 0.58
+    },
+    "super-followthrough": {
+      "anchor": 0.49
     }
   },
   "lightArcs": [

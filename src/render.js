@@ -67,7 +67,10 @@ function spritePose(p,blend=1){
  if(a?.data.landing&&a.t>=a.data.start-4&&a.t<a.data.start+16)return a.data.pose;
  if(a?.type==='super'){
   const phase=superPhase(a);
-  return p.f.frames[68+phase]?68+phase:p.f.kind==='stand'?idlePose(p):[attackWindupPose,7,attackRecoilPose][phase];
+  const slot=superSlots[phase], core=[68,68,69,69,70][phase];
+  if(p.f.frames[slot])return slot;
+  if(p.f.frames[core])return core;
+  return p.f.kind==='stand'?idlePose(p):[attackWindupPose,attackWindupPose,7,7,attackRecoilPose][phase];
  }
  if(a?.type==='special'){
   if(p.y===0){
@@ -459,7 +462,8 @@ function drawStand(p,blend){
  const active=!!a&&impact>=0&&impact<(special?17:superHit?14:10);
  const deploy=a?clamp(Math.min((time+2)/a.data.start,(a.data.end-time)/11),0,1):0;
  const pose=standPose(a,time,!!sprites['super-impact']);
- const asset=p.f.standAliases?.[pose]??pose;
+ const fallback=pose==='super-approach'?'super-windup':pose==='super-followthrough'?'super-impact':pose;
+ const asset=p.f.standAliases?.[pose]??(sprites[pose]?pose:fallback);
  const art=sprites[asset];
  if(!art?.complete||!art.naturalWidth)return;
  // Blocking puts the Stand ahead of Joestar in facing-relative coordinates.

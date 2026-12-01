@@ -160,6 +160,12 @@
     },
     "super-recoil": {
       "anchor": 0.57
+    },
+    "super-approach": {
+      "anchor": 0.59
+    },
+    "super-followthrough": {
+      "anchor": 0.57
     }
   },
   "launcher": {

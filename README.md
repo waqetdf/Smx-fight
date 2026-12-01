@@ -104,8 +104,8 @@ en diagonal hacia el suelo.
 
 ### Superataques de barra roja
 
-Cada superataque tiene sus propios sprites de preparación, impacto y
-recuperación. En el caso de Joestar, estas tres poses pertenecen al Stand.
+Cada superataque tiene cinco poses propias: preparación, aproximación,
+impacto, salida y recuperación. En el caso de Joestar, se anima el Stand.
 
 - **Colapso de dominios** (Alquimista del DNS). Envía un orbe orbital de gran tamaño.
 - **Descarga 255** (Cisco Man). Lanza un relámpago de gran velocidad.

@@ -11,7 +11,8 @@ import re
 ROOT = Path(__file__).resolve().parent
 POSES = json.loads((ROOT / "src/poses.json").read_text(encoding="utf-8"))
 SUPER_POSES = ("super-windup", "super-impact", "super-recoil")
-OPTIONAL_POSES = set(SUPER_POSES) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second"}
+SUPER_TRANSITIONS = ("super-approach", "super-followthrough")
+OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second"}
 KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
 SHAPES = {"magic", "fist", "staff", "armor", "blade"}
 STAND_POSES = (
@@ -137,9 +138,9 @@ def load_character(folder, embed=True):
                 and re.fullmatch(r"[a-z0-9-]+", asset) for pose, asset in stand_aliases.items()
             ), "'standAliases' debe enlazar poses del Stand con nombres de archivo")
             assets = {stand_aliases.get(pose, pose) for pose in STAND_POSES}
-            super_files = {pose for pose in SUPER_POSES
+            super_files = {pose for pose in SUPER_POSES + SUPER_TRANSITIONS
                            if (folder / "sprites" / f"stand-{pose}.png").is_file()}
-            require(not super_files or super_files == set(SUPER_POSES),
+            require(not super_files or set(SUPER_POSES).issubset(super_files),
                     "El superataque del Stand necesita las tres poses")
             assets.update(super_files)
             anchors = profile.get("standAnchors", {})
