@@ -615,15 +615,29 @@ function frontFighter(){
  if(urgency)return urgency>0?0:1;
  return a.started<=b.started?0:1;
 }
+function impactSeparation(x,y,t,color){
+ const fade=(1-t)**1.4, travel=easeOut(t);
+ ctx.save();ctx.translate(x,y);ctx.globalAlpha=fade;
+ ring(0,0,18+travel*123,11+travel*66,color,5-3*t);
+ ring(0,0,7+travel*86,5+travel*38,'#fff7dd',2);
+ for(const side of [-1,1]){
+  for(let i=0;i<5;i++){
+   const height=(i-2)*(7+travel*5);
+   const from=side*(15+travel*(65+i*8));
+   line([[from,height],[from+side*(20+i*4),height+(i-2)*5]],i%2?color:'#fff7dd',i===2?4:2);
+  }
+ }
+ if(t<.27){
+  glow(0,0,69+travel*45,color+'a0');
+  poly([[-38,0],[-9,-6],[0,-30],[9,-7],[38,0],[9,7],[0,30],[-9,6]],'#fff9e2');
+ }
+ ctx.restore();
+}
 function clashEffect(blend){
  if(!match.clash)return;
  const {x,y,started}=match.clash, age=match.age-started+blend;
- if(age>=17)return;
- ctx.save();ctx.globalAlpha=1-age/17;
- ring(x,y,11+age*4.4,8+age*2.7,'#b3deff',4);
- ring(x,y,6+age*2.6,6+age*2.1,'#ffffff',2);
- if(age<7)poly([[x-25,y],[x-4,y-4],[x,y-25],[x+5,y-5],[x+25,y],[x+5,y+5],[x,y+25],[x-5,y+5]],'#e4f6ff');
- ctx.restore();
+ if(age>=24)return;
+ impactSeparation(x,y,age/24,'#a8defa');
 }
 function drawPerfectFX(blend,behind){
  for(const fx of match.perfectFX){
@@ -813,6 +827,7 @@ function drawAirFinisher(blend){
  for(const fx of match.finisherFX){
   const age=match.age-fx.at+blend,t=clamp(age/25,0,1),p=match.p[fx.target];
   const y=(p.previousY??p.y)+(p.y-(p.previousY??p.y))*blend;
+  impactSeparation(fx.x,fx.y,t,fx.color);
   ctx.save();ctx.translate(displayX(p,blend),floor+y-(p.down?42:100));
   ctx.globalAlpha=(1-t)**1.1;
   const r=29+easeOut(t)*94;

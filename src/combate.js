@@ -265,23 +265,36 @@ function perfectBlock(p,dir){
  match.perfectFX.push({kind:'block',x:p.x-dir*43,y:floor+p.y-105,dir:-dir,at:match.age});
  burst(p.x-dir*22,floor+p.y-107,'#b1efff',19);tone(730,.25,510);
 }
+function ejectPair(first,second,direction,kick,gap){
+ for(const [p,away] of [[first,-direction],[second,direction]]){
+  p.x=clamp(p.x+away*gap,52,W-52);
+  p.v=away*kick;
+  p.ejectionUntil=match.age+22;
+  p.walk=0;p.moveVelocity=0;
+ }
+}
+function advanceKnockback(p){
+ p.x=clamp(p.x+p.v,52,W-52);
+ p.v*=p.ejectionUntil>match.age?.84:.75;
+}
 function clash(){
  const [first,second]=match.p;
  const direction=Math.sign(second.x-first.x)||1;
  const x=(first.x+second.x)/2, y=floor+(first.y+second.y)/2-111;
  match.clash={x,y,started:match.age};
+ ejectPair(first,second,direction,15,20);
  match.priority=null;
- match.shake=5;
- for(const [i,p] of match.p.entries()){
-  const away=i===0?-direction:direction;
-  p.x=clamp(p.x+away*10,52,W-52);
-  p.v=away*3;p.stun=8;p.flash=0;p.walk=0;p.dodge=null;p.guardRecoveryUntil=0;p.comboStunUntil=0;p.comboGuardTap=undefined;
+ match.shake=12;match.hitStop=4;
+ for(const p of match.p){
+  p.airChain=null;p.airLift=false;
+  if(p.y<0)p.vy=Math.min(p.vy,-2);
+  p.stun=13;p.flash=0;p.walk=0;p.dodge=null;p.guardRecoveryUntil=0;p.comboStunUntil=0;p.comboGuardTap=undefined;
   if(p.attack?.step===lastStrike){
    p.attack.done=true;
    p.attack.t=Math.max(p.attack.t,p.attack.data.start+5);
   }else p.attack=null;
  }
- burst(x,y,'#b3deff',19);tone(415,.14,160);
+ burst(x,y,'#b3deff',29);burst(x,y,'#fff4c2',10);tone(415,.22,112);
 }
 function interruptCombo(source,target,hit){
  if(!hit.followup||hit.unblockable||(hit.air?target.y===0:target.y!==0)||target.face!==-hit.dir)return false;
@@ -309,14 +322,16 @@ function resolveContacts(contacts){
    if(guarded)continue;
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
    if(hit.airFinisher){
-    match.finisherFX.push({target:1-i,shape:source.f.motion.shape,color:source.f.color,at:match.age});
-    advanceAirHit(source,target,hit.dir,44);
+    const x=(source.x+target.x)/2, y=floor+(source.y+target.y)/2-111;
+    match.finisherFX.push({target:1-i,shape:source.f.motion.shape,color:source.f.color,x,y,at:match.age});
+    ejectPair(source,target,hit.dir,19,24);
+    source.airLift=false;source.airChain=null;source.vy=Math.min(source.vy,-3);
+    burst(x,y,source.f.color,26);burst(x,y,'#fff2ca',12);
     target.vy=Math.max(target.vy,16);
     target.airLift=false;
     target.slam={color:source.f.color};
     target.stun=Math.max(target.stun,28);
-    target.v=hit.dir*5;source.airChain=null;
-    match.hitStop=6;match.shake=14;
+    match.hitStop=6;match.shake=19;
     tone(137,.3,42);
     continue;
    }
@@ -478,6 +493,7 @@ function update(){
  if(match.phase==='intro'){if(--match.wait===0){match.phase='play';tone(440,.18,790)}return}
  if(match.phase==='end'){
    for(const p of match.p){
+    if(p.ejectionUntil>match.age)advanceKnockback(p);
     if(p.y<0||p.vy<0){p.vy+=.69;p.y=Math.min(0,p.y+p.vy);if(p.y===0)landSlam(p)}
     if(p.y===0&&p.down&&!p.landed&&125-match.wait>=p.f.motion.drop){
       p.landed=true;burst(p.x,floor,'#9b8fab',9);
@@ -537,7 +553,7 @@ function update(){
   if(!p.guard)p.guardTap=undefined;
   if(p.flash)p.flash--;
   const suspended=p.airLift&&airSequenceActive();
-  if(!suspended){p.x+=p.v;p.v*=.75}
+  if(!suspended)advanceKnockback(p);
   const aerialEscape=p.y<0&&p.airLift&&match.p[1-i].attack?.data.landing&&match.p[1-i].airChain;
   const canDash=dashAvailable&&!a&&!p.dodge&&(aerialEscape||
    (p.y===0&&(blockRecovery||(!p.stun&&!guardLocked&&(!p.guard||dashCancel)))));
@@ -642,7 +658,7 @@ function update(){
   if(won>=0)match.wins[won]++;
   match.p.forEach((p,i)=>{
    p.down=p.health<=0||(won>=0&&i!==won);
-   if(p.down&&!p.slam)p.vy=-4;
+   if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
    p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
   });
   match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();tone(170,.5,55);

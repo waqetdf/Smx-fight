@@ -69,7 +69,7 @@ golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 Pulsa **R** (J1) o **I** (J2 con teclado compartido) cuando la barra de
 energía esté llena. En LAN ambos equipos usan **R**. La definitiva consume
 100 de energía y dura hasta el final de la partida, entre asaltos incluidos.
-Los luchadores comienzan cada asalto con 160 puntos de vida.
+Los luchadores comienzan cada asalto con 220 puntos de vida.
 
 Con la definitiva activa, la energía se recupera con el tiempo y con el
 combate. Al llenarse la barra azul, el excedente empieza a llenar la barra
@@ -91,3 +91,7 @@ Consume las dos barras y puedes volver a cargarlas durante la definitiva.
 - Joestar — **Pacto Esmeralda**. Un Fuerte que conecta enlaza brevemente al
   rival con el Stand. Si intenta salir del alcance del vínculo, el Stand
   lo arrastra hacia Joestar y le hace daño. Mantenerse cerca deja que el vínculo expire.
+
+El choque simultáneo y el remate de un combo aéreo separan a los dos
+luchadores. En el remate, el atacante retrocede y el rival sale despedido
+en diagonal hacia el suelo.

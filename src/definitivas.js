@@ -31,7 +31,7 @@ const ods=[
  ['Paz, justicia e instituciones','Los ataques hacen menos daño para ambos','#00689d'],
  ['Alianzas para lograr los objetivos','Energía y dash listos para ambos','#19486a'],
 ];
-const maxHealth=160, maxEnergy=100;
+const maxHealth=220, maxEnergy=100;
 function ultimateInfo(p){return ultimates[p.f.slug]}
 function activeUltimate(p){return match.phase==='play'?p.ultimate:null}
 function odsPhase(p){
