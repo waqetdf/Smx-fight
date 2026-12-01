@@ -143,6 +143,8 @@ def load_character(folder, embed=True):
             require(not super_files or set(SUPER_POSES).issubset(super_files),
                     "El superataque del Stand necesita las tres poses")
             assets.update(super_files)
+            if (folder / "sprites" / "stand-air-second.png").is_file():
+                assets.add("air-second")
             anchors = profile.get("standAnchors", {})
             require(isinstance(anchors, dict) and set(anchors) == assets
                     and all(isinstance(point, list) and len(point) == 2

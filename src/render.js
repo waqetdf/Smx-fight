@@ -452,7 +452,7 @@ function standPose(attack,time,hasSuperSprites=false){
  if(type==='special')return ['special','light-3','light-2','heavy-4'][Math.min(3,Math.floor(impact/4))];
  if(type==='rush')return 'heavy-4';
  if(step!=null)return type+'-'+(step+1);
- return type;
+ return data.standPose??type;
 }
 function drawStand(p,blend){
  const sprites=standSprites[p.id];
@@ -488,7 +488,7 @@ function drawStand(p,blend){
   ctx.globalAlpha=pulse*.85;
   ring(reach,height,14+(1-pulse)*27,8+(1-pulse)*10,p.f.color,3);
   for(let i=0;i<3;i++){
-   const dy=(i-1)*15, slope=['launcher','light-3','air-heavy'].includes(pose)?-32:pose==='air-finisher'?30:0;
+   const dy=(i-1)*15, slope=['launcher','light-3','air-heavy','air-second'].includes(pose)?-32:pose==='air-finisher'?30:0;
    line([[reach-59, height+dy-slope],[reach-7,height+dy]],i===1?'#e1fff1':p.f.color,i===1?4:2);
   }
   ctx.globalAlpha=1;

@@ -407,6 +407,7 @@ function airAttack(p,type){
  const move=finisher?{...airFinisher,pose:p.f.frames[airFinisher.pose]?airFinisher.pose:airMoves.heavy.pose}:airMoves[type];
  const pose=p.airChain.count===2&&p.f.frames[67]?67:move.pose;
  const data={...move,pose,range:Math.max(move.range+(p.f.attackReach?.air??0)+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)};
+ if(p.airChain.count===2&&p.f.standSprites?.['air-second'])data.standPose='air-second';
  p.airChain.stolen=false;
  p.attack={type:finisher?'air-finisher':'air-'+type,data,t:0,done:false,step:null,queued:[],started:match.age};
 }
