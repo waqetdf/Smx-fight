@@ -53,7 +53,7 @@ function updateTokenBarrage(){
   target.health=target.health<=amount+.00001?0:target.health-amount;
   target.flash=3;match.shake=5;
   burst(target.x-fx.dir*18,floor+target.y-115+punch.lane,punch.wave%2?'#ccffec':'#68ffbd',6);
-  if(punch.i%2===0)tone(185+punch.wave*22,.065,95);
+  soundEffect('token',target.x);
  }
  return false;
 }
@@ -113,7 +113,7 @@ function launchSuper(p){
  const data={...superMoves[ultimateInfo(p).kind]};
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'super');
- tone(100,.38,520);
+ soundEffect('superCharge',p.x);
 }
 function activateUltimate(p){
  const info=ultimateInfo(p);
@@ -122,13 +122,14 @@ function activateUltimate(p){
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0,marks:[]};
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  burst(p.x,floor+p.y-125,p.f.color,26);
- tone(240,.4,900);
+ soundEffect('ultimate',p.x);
 }
 function ultimateDamage(source,target,amount,dir){
  if(target.health<=0||invulnerable(target))return;
  const blocks=target.guard&&target.face===-dir;
  const result=ultimateDamageModifier(source,target,amount*(blocks?.25:1),blocks);
  target.health=Math.max(0,target.health-result);
+ soundEffect(blocks?'block':'heavy',target.x);
  burst(target.x,floor+target.y-105,blocks?'#a7dfff':source.f.color,8);
  match.shake=Math.max(match.shake,3);
 }
@@ -148,7 +149,7 @@ function compileAction(p,type){
  u.build|=action;
  if(u.build===compiled){
   burst(p.x,floor+p.y-108,'#e1ff80',20);
-  tone(480,.23,990);
+  soundEffect('compiler',p.x);
  }
 }
 function compiledHeavy(p,move,type){
@@ -173,7 +174,7 @@ function observeAction(actor,type){
   u.nextPrediction=match.age+(correct?132:48);
   if(correct){
    u.responseAt=match.age+16;
-   tone(450,.16,770);
+   soundEffect('predict',reader.x);
   }
  }
  u.history.unshift(type);
@@ -186,7 +187,7 @@ function updatePrediction(p,u,owner){
   match.shots.push({owner,x:p.x+dir*56,y:floor+p.y-114,v:dir*14,
    d:{radius,damage:18},color:'#70ffc0',kind:'token',until:match.age+32});
   burst(p.x+dir*35,floor+p.y-125,'#70ffc0',18);
-  tone(325,.2,650);
+  soundEffect('special',p.x);
  }
  if(u.prediction||match.age<u.nextPrediction)return;
  // The current prediction is locked before the next action is observed.
@@ -213,7 +214,7 @@ function updateOds(p,q,u){
   if(phase===16){addPower(p,15);addPower(q,15);p.nextDashAt=q.nextDashAt=match.age}
  }
  burst(p.x,floor+p.y-185,ods[phase][2],13);
- tone(300+phase*23,.13,560+phase*23);
+ soundEffect('sector',p.x);
 }
 function dnsNode(u,index){return clamp(u.x+(index-1)*180*u.direction,75,W-75)}
 function wpZones(u){

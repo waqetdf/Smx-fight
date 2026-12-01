@@ -190,7 +190,7 @@ def build_script(roster, lan=False):
         for number in range(1, 18)
     ]
     script = "\n".join((src / part).read_text(encoding="utf-8")
-                       for part in ("menu.js", "definitivas.js", "combate.js", "lan.js", "render.js"))
+                       for part in ("menu.js", "audio.js", "definitivas.js", "combate.js", "lan.js", "render.js"))
     return (script.replace("__FIGHTERS__", data, 1)
             .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
             .replace("__LAN_ENABLED__", "true" if lan else "false", 1))

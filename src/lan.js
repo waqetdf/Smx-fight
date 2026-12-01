@@ -58,6 +58,7 @@ function receiveLanState(room,state){
   $('select').hidden=true;$('fight').hidden=false;$('twoKeys').hidden=true;
   $('touch').hidden=false;$('pause').disabled=true;$('rematch').hidden=true;
  }
+ receiveLanSounds(room,incoming);
  match=incoming;live=true;paused=state.paused;room.received=performance.now();
  hud();
  const over=match.phase==='over';
@@ -117,6 +118,7 @@ async function syncLan(room){
 }
 async function openLan(role){
  if(lanRoom||!lanEnabled)return;
+ unlockSound();
  $('lanHost').disabled=true;$('lanJoin').disabled=true;
  try{
   const code=$('lanCode').value.trim().toUpperCase();

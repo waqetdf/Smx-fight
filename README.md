@@ -114,3 +114,11 @@ recuperación. En el caso de Joestar, estas tres poses pertenecen al Stand.
   de los dos jugadores. El Stand desencadena cinco ráfagas superpuestas de
   puños espectrales, con poco daño por golpe. Al terminar la última, los
   dos recuperan el control.
+
+## Sonido
+
+Los efectos de combate se sintetizan en el navegador y funcionan sin
+conexión. El sonido arranca con la primera interacción compatible del
+navegador. El botón **Sonido** permite silenciarlo y recuerda la preferencia
+cuando el navegador permite guardarla. En LAN se reproducen los mismos
+eventos de combate en ambos equipos.

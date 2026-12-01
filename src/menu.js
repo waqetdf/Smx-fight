@@ -18,7 +18,7 @@ const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;
-let local=false, selected=0, rival=null, selecting=0, live=false, paused=false, match, audio, muted=true;
+let local=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
  $('dual').setAttribute('aria-pressed',local&&!lanRoom);
@@ -38,6 +38,7 @@ function roster(){
     if(lanRoom){selected=i;if(lanRoom.role==='guest')lanRoom.pick=i}
     else if(selecting&&local){rival=i;selecting=0}
     else{selected=i;selecting=local&&rival===null?1:0}
+    unlockSound();soundEffect('menu');
     roster();$('roster').children[i].focus();
    };
    return el;
@@ -58,15 +59,3 @@ $('solo').onclick=()=>{if(lanRoom)leaveLan();local=false;selecting=0;roster()};
 $('dual').onclick=()=>{if(lanRoom)leaveLan();local=true;selecting=0;rival=null;roster()};
 $('pickLocal1').onclick=()=>{selecting=0;roster()};
 $('pickLocal2').onclick=()=>{selecting=1;roster()};
-function tone(freq, duration=.1, end=freq){
- if(muted||!audio)return;
- const o=audio.createOscillator(), g=audio.createGain(), t=audio.currentTime;
- o.type='triangle';o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(end,t+duration);
- g.gain.setValueAtTime(.085,t);g.gain.exponentialRampToValueAtTime(.001,t+duration);
- o.connect(g).connect(audio.destination);o.start();o.stop(t+duration);
-}
-$('sound').onclick=()=>{
- if(!window.AudioContext)return;
- audio ||= new AudioContext();audio.resume();
- muted=!muted;$('sound').textContent='Sonido: '+(muted?'no':'sí');$('sound').setAttribute('aria-pressed',!muted);tone(300,.15,580);
-};
