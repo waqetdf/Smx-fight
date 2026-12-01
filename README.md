@@ -110,4 +110,7 @@ recuperación. En el caso de Joestar, estas tres poses pertenecen al Stand.
 - **Edicto de la corona** (Condesa WordPress). Golpea el suelo y levanta columnas.
 - **Ruptura de núcleo** (Java Smasher). Embiste con ambos guanteletes.
 - **Corte fuera del tiempo** (Juanan). Desenvaina y encadena cortes de largo alcance.
-- **Aluvión de tokens** (Joestar Calvenstein). Su Stand lanza una ráfaga de puños espectrales.
+- **Aluvión de tokens** (Joestar Calvenstein). Si conecta, bloquea brevemente los controles
+  de los dos jugadores. El Stand desencadena cinco ráfagas superpuestas de
+  puños espectrales, con poco daño por golpe. Al terminar la última, los
+  dos recuperan el control.

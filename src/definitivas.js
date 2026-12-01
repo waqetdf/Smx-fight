@@ -14,6 +14,49 @@ const superMoves={
  iai:{name:'Corte fuera del tiempo',start:24,end:64,damage:58,height:105,range:245},
  stand:{name:'Aluvión de tokens',start:20,end:66,damage:52,height:116,range:215},
 };
+const tokenWaves=[
+ {from:5,to:37,step:8,lane:-35},
+ {from:16,to:51,step:7,lane:15},
+ {from:28,to:73,step:9,lane:-7},
+ {from:42,to:82,step:8,lane:35},
+ {from:62,to:104,step:7,lane:-22},
+];
+const tokenPunches=tokenWaves.flatMap(({from,to,step,lane},wave)=>
+ Array.from({length:Math.floor((to-from)/step)+1},(_,i)=>({at:from+i*step,lane,wave,i})));
+const tokenBarrageFrames=Math.max(...tokenPunches.map(punch=>punch.at))+9;
+function beginTokenBarrage(owner,amount,dir){
+ const source=match.p[owner],target=match.p[1-owner];
+ match.tokenBarrage={owner,dir,at:match.age,damagePerPunch:amount*source.f.power/tokenPunches.length};
+ match.priority={index:owner,until:match.age+tokenBarrageFrames};
+ target.attack=null;target.guard=false;target.flash=0;
+ for(const p of [source,target]){
+  p.dodge=null;p.v=0;p.vy=0;p.walk=0;p.moveVelocity=0;
+  p.airLift=false;p.airChain=null;p.stun=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;
+  p.guardTap=undefined;p.comboStunUntil=0;p.comboGuardTap=undefined;
+  p.blockCounterUntil=0;p.perfectUntil=0;p.defenseDashUntil=0;
+ }
+ clearActionInputs();
+}
+function updateTokenBarrage(){
+ const fx=match.tokenBarrage, t=match.age-fx.at;
+ const source=match.p[fx.owner],target=match.p[1-fx.owner];
+ clearActionInputs();
+ if(t>=tokenBarrageFrames){
+  match.tokenBarrage=null;match.priority=null;source.attack=null;target.flash=0;
+  return true;
+ }
+ source.attack.t=source.attack.data.start+Math.floor(t/3)%9;
+ if(target.flash)target.flash--;
+ for(const punch of tokenPunches){
+  if(t!==punch.at)continue;
+  const amount=ultimateDamageModifier(source,target,fx.damagePerPunch,false);
+  target.health=target.health<=amount+.00001?0:target.health-amount;
+  target.flash=3;match.shake=5;
+  burst(target.x-fx.dir*18,floor+target.y-115+punch.lane,punch.wave%2?'#ccffec':'#68ffbd',6);
+  if(punch.i%2===0)tone(185+punch.wave*22,.065,95);
+ }
+ return false;
+}
 const superPoses=['super-windup','super-impact','super-recoil'];
 function superPhase(attack,time=attack.t){
  return time<attack.data.start?0:time<attack.data.start+14?1:2;

@@ -11,7 +11,7 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  match={ids,round:1,wins:[0,0],age:0};live=true;paused=false;
@@ -320,6 +320,10 @@ function resolveContacts(contacts){
   for(const hit of hits){
    if(interruptCombo(source,target,hit))continue;
    const guarded=!hit.unblockable&&target.guard&&target.face===-hit.dir;
+   if(!guarded&&hit.superHit&&source.f.kind==='stand'){
+    beginTokenBarrage(i,hit.amount,hit.dir);
+    return;
+   }
    damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.compiled);
    if(guarded)continue;
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
@@ -482,11 +486,33 @@ function defenseFrame(p,a){
  if(type==='special')return data.start+(p.f.kind==='dash'?10:8);
  return data.start+(a.done?2:5);
 }
+function finishRoundIfNeeded(){
+ const [first,second]=match.p;
+ if(first.health<=0||second.health<=0||match.timer<=0){
+  const won=first.health===second.health?-1:Number(second.health>first.health);
+  if(won>=0)match.wins[won]++;
+  match.p.forEach((p,i)=>{
+   p.down=p.health<=0||(won>=0&&i!==won);
+   if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
+   p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
+  });
+  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();tone(170,.5,55);
+ }
+}
 function update(){
  if(!live||paused||match.phase==='over')return;
  if(match.hitStop>0){match.hitStop--;return}
  match.age++;
- if(match.phase!=='play')for(const p of match.p){if(p.ultimate)p.ultimate.at++}
+ if(match.phase!=='play'||match.tokenBarrage)for(const p of match.p){
+  const u=p.ultimate;
+  if(!u)continue;
+  u.at++;
+  if(match.tokenBarrage){
+   for(const mark of u.marks)mark.at++;
+   if(u.responseAt!=null)u.responseAt++;
+   if(u.nextPrediction>match.age)u.nextPrediction++;
+  }
+ }
  match.slamFX=match.slamFX.filter(effect=>match.age-effect.at<24);
  match.finisherFX=match.finisherFX.filter(effect=>match.age-effect.at<25);
  match.hitFX=match.hitFX.filter(effect=>match.age-effect.at<17);
@@ -509,8 +535,12 @@ function update(){
      $('score').textContent=match.wins.join(' — ');$('result').hidden=false;$('pause').disabled=true;$('rematch').focus();
    }else{match.round++;beginRound()}}return;
  }
+ if(match.tokenBarrage){
+  for(const shot of match.shots){if(shot.until!=null)shot.until++}
+  if(updateTokenBarrage())finishRoundIfNeeded();
+  hud();return;
+ }
  match.timer=Math.max(0,match.timer-1/60);
- const [first,second]=match.p;
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
  clearActionInputs();
@@ -657,6 +687,7 @@ function update(){
   return s.x>-80&&s.x<W+80;
  });
  resolveContacts(contacts);
+ if(match.tokenBarrage){hud();return}
  updateUltimates();
  for(const p of match.p){
   const a=p.attack;
@@ -667,15 +698,6 @@ function update(){
    if(a.type==='light')p.attack.previousCut=a.data.pose;
   }else if(a.t>=a.data.end)p.attack=null;
  }
- if(first.health<=0||second.health<=0||match.timer<=0){
-  const won=first.health===second.health?-1:Number(second.health>first.health);
-  if(won>=0)match.wins[won]++;
-  match.p.forEach((p,i)=>{
-   p.down=p.health<=0||(won>=0&&i!==won);
-   if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
-   p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
-  });
-  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();tone(170,.5,55);
- }
+ finishRoundIfNeeded();
  hud();
 }

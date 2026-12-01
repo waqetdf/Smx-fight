@@ -1102,12 +1102,42 @@ function predictionEffects(p,u,x,y,blend){
   sigil(sx,sy,38-t*10,t*2,'#b3ffdb');
  }
 }
+function drawTokenBarrage(blend){
+ const fx=match.tokenBarrage;
+ if(!fx)return;
+ const target=match.p[1-fx.owner], dir=fx.dir, time=match.age-fx.at+blend;
+ const tx=displayX(target,blend), ty=floor+target.y-115;
+ for(const punch of tokenPunches){
+  const age=time-punch.at;
+  if(age< -9||age>=8)continue;
+  const approach=clamp(1+age/9,0,1), fade=1-Math.max(0,age)/8;
+  const length=112+(punch.wave%3)*23, tilt=(punch.wave-2)*.13;
+  const x=tx-dir*(19+(1-easeOut(approach))*length);
+  const y=ty+punch.lane+(punch.i%2?7:-5);
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(tilt);
+  ctx.globalAlpha=fade*(.34+approach*.66);
+  const color=punch.wave%2?'#b8ffe8':'#69ffc0';
+  line([[-65,-7],[-24,-7]],color,3);
+  line([[-83,3],[-24,4]],'#baffd9',2);
+  poly([[-32,-11],[-15,-13],[-9,-19],[9,-19],[18,-13],[21,0],
+   [15,11],[-8,15],[-25,12],[-34,5]],'#3a8772',color,2);
+  line([[-1,-13],[13,-13],[17,-7]],'#edffef',3);
+  line([[4,4],[16,4]],'#ddfff0',2);
+  ctx.restore();
+  if(age>=0&&age<5){
+   ctx.save();ctx.globalAlpha=(1-age/5)*.8;
+   ring(tx-dir*7,y,9+age*4,7+age*3, color,3);
+   line([[tx-dir*19,y+6],[tx+dir*11,y-6]],'#f3fff2',2);
+   ctx.restore();
+  }
+ }
+}
 function ultimateOverlays(blend){
  for(const p of match.p){
   const u=activeUltimate(p);
   if(!u)continue;
   const x=displayX(p,blend), y=floor+(p.previousY??p.y)+(p.y-(p.previousY??p.y))*blend;
-  superEffects(p,x,y,blend);
+  if(!match.tokenBarrage)superEffects(p,x,y,blend);
   const t=match.age-u.at+blend;
   if(t<18)ring(x,y-105,39+t*4,23+t*3,p.f.color,Math.max(1,6-t*.28));
   if(u.kind==='java')compilerEffects(p,u,x,y,blend);
@@ -1135,6 +1165,7 @@ function draw(blend=1){
  for(const shot of match.shots)drawProjectile(shot,blend);
  impactFX(blend);
  ultimateOverlays(blend);
+ drawTokenBarrage(blend);
  drawAirFinisher(blend);
  drawSlamFX(blend);
  clashEffect(blend);

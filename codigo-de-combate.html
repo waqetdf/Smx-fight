@@ -200,6 +200,49 @@ const superMoves={
  iai:{name:'Corte fuera del tiempo',start:24,end:64,damage:58,height:105,range:245},
  stand:{name:'Aluvión de tokens',start:20,end:66,damage:52,height:116,range:215},
 };
+const tokenWaves=[
+ {from:5,to:37,step:8,lane:-35},
+ {from:16,to:51,step:7,lane:15},
+ {from:28,to:73,step:9,lane:-7},
+ {from:42,to:82,step:8,lane:35},
+ {from:62,to:104,step:7,lane:-22},
+];
+const tokenPunches=tokenWaves.flatMap(({from,to,step,lane},wave)=>
+ Array.from({length:Math.floor((to-from)/step)+1},(_,i)=>({at:from+i*step,lane,wave,i})));
+const tokenBarrageFrames=Math.max(...tokenPunches.map(punch=>punch.at))+9;
+function beginTokenBarrage(owner,amount,dir){
+ const source=match.p[owner],target=match.p[1-owner];
+ match.tokenBarrage={owner,dir,at:match.age,damagePerPunch:amount*source.f.power/tokenPunches.length};
+ match.priority={index:owner,until:match.age+tokenBarrageFrames};
+ target.attack=null;target.guard=false;target.flash=0;
+ for(const p of [source,target]){
+  p.dodge=null;p.v=0;p.vy=0;p.walk=0;p.moveVelocity=0;
+  p.airLift=false;p.airChain=null;p.stun=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;
+  p.guardTap=undefined;p.comboStunUntil=0;p.comboGuardTap=undefined;
+  p.blockCounterUntil=0;p.perfectUntil=0;p.defenseDashUntil=0;
+ }
+ clearActionInputs();
+}
+function updateTokenBarrage(){
+ const fx=match.tokenBarrage, t=match.age-fx.at;
+ const source=match.p[fx.owner],target=match.p[1-fx.owner];
+ clearActionInputs();
+ if(t>=tokenBarrageFrames){
+  match.tokenBarrage=null;match.priority=null;source.attack=null;target.flash=0;
+  return true;
+ }
+ source.attack.t=source.attack.data.start+Math.floor(t/3)%9;
+ if(target.flash)target.flash--;
+ for(const punch of tokenPunches){
+  if(t!==punch.at)continue;
+  const amount=ultimateDamageModifier(source,target,fx.damagePerPunch,false);
+  target.health=target.health<=amount+.00001?0:target.health-amount;
+  target.flash=3;match.shake=5;
+  burst(target.x-fx.dir*18,floor+target.y-115+punch.lane,punch.wave%2?'#ccffec':'#68ffbd',6);
+  if(punch.i%2===0)tone(185+punch.wave*22,.065,95);
+ }
+ return false;
+}
 const superPoses=['super-windup','super-impact','super-recoil'];
 function superPhase(attack,time=attack.t){
  return time<attack.data.start?0:time<attack.data.start+14?1:2;
@@ -425,7 +468,7 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  match={ids,round:1,wins:[0,0],age:0};live=true;paused=false;
@@ -734,6 +777,10 @@ function resolveContacts(contacts){
   for(const hit of hits){
    if(interruptCombo(source,target,hit))continue;
    const guarded=!hit.unblockable&&target.guard&&target.face===-hit.dir;
+   if(!guarded&&hit.superHit&&source.f.kind==='stand'){
+    beginTokenBarrage(i,hit.amount,hit.dir);
+    return;
+   }
    damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.compiled);
    if(guarded)continue;
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
@@ -896,11 +943,33 @@ function defenseFrame(p,a){
  if(type==='special')return data.start+(p.f.kind==='dash'?10:8);
  return data.start+(a.done?2:5);
 }
+function finishRoundIfNeeded(){
+ const [first,second]=match.p;
+ if(first.health<=0||second.health<=0||match.timer<=0){
+  const won=first.health===second.health?-1:Number(second.health>first.health);
+  if(won>=0)match.wins[won]++;
+  match.p.forEach((p,i)=>{
+   p.down=p.health<=0||(won>=0&&i!==won);
+   if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
+   p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
+  });
+  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();tone(170,.5,55);
+ }
+}
 function update(){
  if(!live||paused||match.phase==='over')return;
  if(match.hitStop>0){match.hitStop--;return}
  match.age++;
- if(match.phase!=='play')for(const p of match.p){if(p.ultimate)p.ultimate.at++}
+ if(match.phase!=='play'||match.tokenBarrage)for(const p of match.p){
+  const u=p.ultimate;
+  if(!u)continue;
+  u.at++;
+  if(match.tokenBarrage){
+   for(const mark of u.marks)mark.at++;
+   if(u.responseAt!=null)u.responseAt++;
+   if(u.nextPrediction>match.age)u.nextPrediction++;
+  }
+ }
  match.slamFX=match.slamFX.filter(effect=>match.age-effect.at<24);
  match.finisherFX=match.finisherFX.filter(effect=>match.age-effect.at<25);
  match.hitFX=match.hitFX.filter(effect=>match.age-effect.at<17);
@@ -923,8 +992,12 @@ function update(){
      $('score').textContent=match.wins.join(' — ');$('result').hidden=false;$('pause').disabled=true;$('rematch').focus();
    }else{match.round++;beginRound()}}return;
  }
+ if(match.tokenBarrage){
+  for(const shot of match.shots){if(shot.until!=null)shot.until++}
+  if(updateTokenBarrage())finishRoundIfNeeded();
+  hud();return;
+ }
  match.timer=Math.max(0,match.timer-1/60);
- const [first,second]=match.p;
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
  clearActionInputs();
@@ -1071,6 +1144,7 @@ function update(){
   return s.x>-80&&s.x<W+80;
  });
  resolveContacts(contacts);
+ if(match.tokenBarrage){hud();return}
  updateUltimates();
  for(const p of match.p){
   const a=p.attack;
@@ -1081,16 +1155,7 @@ function update(){
    if(a.type==='light')p.attack.previousCut=a.data.pose;
   }else if(a.t>=a.data.end)p.attack=null;
  }
- if(first.health<=0||second.health<=0||match.timer<=0){
-  const won=first.health===second.health?-1:Number(second.health>first.health);
-  if(won>=0)match.wins[won]++;
-  match.p.forEach((p,i)=>{
-   p.down=p.health<=0||(won>=0&&i!==won);
-   if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
-   p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
-  });
-  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();tone(170,.5,55);
- }
+ finishRoundIfNeeded();
  hud();
 }
 
@@ -2361,12 +2426,42 @@ function predictionEffects(p,u,x,y,blend){
   sigil(sx,sy,38-t*10,t*2,'#b3ffdb');
  }
 }
+function drawTokenBarrage(blend){
+ const fx=match.tokenBarrage;
+ if(!fx)return;
+ const target=match.p[1-fx.owner], dir=fx.dir, time=match.age-fx.at+blend;
+ const tx=displayX(target,blend), ty=floor+target.y-115;
+ for(const punch of tokenPunches){
+  const age=time-punch.at;
+  if(age< -9||age>=8)continue;
+  const approach=clamp(1+age/9,0,1), fade=1-Math.max(0,age)/8;
+  const length=112+(punch.wave%3)*23, tilt=(punch.wave-2)*.13;
+  const x=tx-dir*(19+(1-easeOut(approach))*length);
+  const y=ty+punch.lane+(punch.i%2?7:-5);
+  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);ctx.rotate(tilt);
+  ctx.globalAlpha=fade*(.34+approach*.66);
+  const color=punch.wave%2?'#b8ffe8':'#69ffc0';
+  line([[-65,-7],[-24,-7]],color,3);
+  line([[-83,3],[-24,4]],'#baffd9',2);
+  poly([[-32,-11],[-15,-13],[-9,-19],[9,-19],[18,-13],[21,0],
+   [15,11],[-8,15],[-25,12],[-34,5]],'#3a8772',color,2);
+  line([[-1,-13],[13,-13],[17,-7]],'#edffef',3);
+  line([[4,4],[16,4]],'#ddfff0',2);
+  ctx.restore();
+  if(age>=0&&age<5){
+   ctx.save();ctx.globalAlpha=(1-age/5)*.8;
+   ring(tx-dir*7,y,9+age*4,7+age*3, color,3);
+   line([[tx-dir*19,y+6],[tx+dir*11,y-6]],'#f3fff2',2);
+   ctx.restore();
+  }
+ }
+}
 function ultimateOverlays(blend){
  for(const p of match.p){
   const u=activeUltimate(p);
   if(!u)continue;
   const x=displayX(p,blend), y=floor+(p.previousY??p.y)+(p.y-(p.previousY??p.y))*blend;
-  superEffects(p,x,y,blend);
+  if(!match.tokenBarrage)superEffects(p,x,y,blend);
   const t=match.age-u.at+blend;
   if(t<18)ring(x,y-105,39+t*4,23+t*3,p.f.color,Math.max(1,6-t*.28));
   if(u.kind==='java')compilerEffects(p,u,x,y,blend);
@@ -2394,6 +2489,7 @@ function draw(blend=1){
  for(const shot of match.shots)drawProjectile(shot,blend);
  impactFX(blend);
  ultimateOverlays(blend);
+ drawTokenBarrage(blend);
  drawAirFinisher(blend);
  drawSlamFX(blend);
  clashEffect(blend);
