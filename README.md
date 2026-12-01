@@ -83,7 +83,11 @@ Consume las dos barras y puedes volver a cargarlas durante la definitiva.
   [Fuente de los iconos ODS](https://open-sdg.org/translations-un-sdg/).
 - Condesa WordPress — **Reino de Bloques**. Alterna un santuario que la cura y
   un bloque que drena al rival.
-- Java Smasher — **Núcleo de Sobrecarga**. Convierte el daño absorbido en ondas.
+- Java Smasher — **Compilación en caliente**. Conecta un Golpe y un Fuerte
+  y haz un dash en cualquier orden. El siguiente Fuerte gasta la mejora y gana
+  alcance y daño. Las tres luces del traje muestran el progreso.
 - Juanan — **Cortes del Instante**. Marca tres posiciones del rival y las corta
   con retardo.
-- Joestar — **Eco Esmeralda**. Los golpes del Stand dejan ecos retardados.
+- Joestar — **Pacto Esmeralda**. Un Fuerte que conecta enlaza brevemente al
+  rival con el Stand. Si intenta salir del alcance del vínculo, el Stand
+  lo arrastra hacia Joestar y le hace daño. Mantenerse cerca deja que el vínculo expire.

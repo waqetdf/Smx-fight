@@ -2,9 +2,9 @@ const ultimates={
  'alquimista-dns':{kind:'dns',name:'Zona de Propagación',description:'Tres nodos se encienden en secuencia y descargan al rival cercano.'},
  'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada dos segundos. Sus 17 sectores alteran el combate.'},
  'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
- 'java-smasher':{kind:'java',name:'Núcleo de Sobrecarga',description:'Absorbe parte del daño y lo libera en ondas cercanas.'},
+ 'java-smasher':{kind:'java',name:'Compilación en caliente',description:'Conecta Golpe y Fuerte y haz un dash, en cualquier orden, para compilar el próximo Fuerte.'},
  'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
- 'joestar-calvenstein':{kind:'stand',name:'Eco Esmeralda',description:'Los golpes del Stand dejan un eco que vuelve a atacar ese punto.'},
+ 'joestar-calvenstein':{kind:'stand',name:'Pacto Esmeralda',description:'Un Fuerte conecta al rival con el Stand. Si se aleja demasiado, el vínculo lo arrastra y lo daña.'},
 };
 const odsFrames=120;
 const odsIcons=__ODS_ICONS__.map(src=>{
@@ -60,7 +60,7 @@ function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;
  p.ultimate={kind:info.kind,at:match.age,
-  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,stored:0,marks:[]};
+  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,build:0,marks:[]};
  burst(p.x,floor+p.y-125,p.f.color,26);
  tone(240,.4,900);
 }
@@ -78,17 +78,48 @@ function ultimateDamageModifier(source,target,amount,blocked){
  if(anyOds(9)&&target.health<source.health)amount*=.72;
  if(anyOds(10)&&Math.abs(target.x-W/2)<=125&&target.y===0)amount*=.72;
  if(anyOds(15))amount*=.65;
- const u=activeUltimate(target);
- if(u?.kind==='java'){
-  u.stored=Math.min(18,u.stored+amount*.42);
-  amount*=.58;
- }
  return amount;
 }
-function ultimateHit(source,target,blocked){
+const compileActions={light:1,heavy:2,dash:4}, compiled=7;
+const tetherRange=210;
+function compileAction(p,type){
+ const u=activeUltimate(p), action=compileActions[type];
+ if(u?.kind!=='java'||!action||u.build===compiled)return;
+ u.build|=action;
+ if(u.build===compiled){
+  burst(p.x,floor+p.y-108,'#e1ff80',20);
+  tone(480,.23,990);
+ }
+}
+function compiledHeavy(p,move,type){
+ const u=activeUltimate(p);
+ if(type!=='heavy'||u?.kind!=='java'||u.build!==compiled)return move;
+ u.build=0;
+ return {...move,damage:move.damage+18,range:move.range+70,compiled:true};
+}
+function ultimateHit(source,blocked,type,dir,compiledHit){
+ if(blocked)return;
+ if(!compiledHit)compileAction(source,type);
  const u=activeUltimate(source);
- if(!blocked&&u?.kind==='stand'&&u.marks.length<6){
-  u.marks.push({x:target.x,y:target.y,dir:source.face,at:match.age+20});
+ if(u?.kind!=='stand'||type!=='heavy'||u.tether||match.age<(u.nextTether??0))return;
+ u.tether={until:match.age+155,dir};
+ tone(375,.16,675);
+}
+function advanceTether(p,q,u){
+ const tether=u.tether;
+ if(!tether)return;
+ const gap=q.x-p.x;
+ if(match.age>=tether.until||q.health<=0){
+  u.tether=null;u.nextTether=match.age+36;
+ }else if(Math.abs(gap)>tetherRange&&Math.abs(q.y-p.y)<100&&!invulnerable(q)){
+  const direction=Math.sign(gap)||tether.dir;
+  q.x=clamp(q.x-direction*Math.min(110,Math.abs(gap)-125),52,W-52);
+  q.v=-direction*4;
+  ultimateDamage(p,q,15,direction);
+  burst(q.x,floor+q.y-115,'#b3ffdb',19);
+  u.snapAt=match.age;u.tether=null;u.nextTether=match.age+48;
+  separateFighters();faceOpponent();
+  tone(610,.18,270);
  }
 }
 function updateOds(p,q,u){
@@ -136,20 +167,15 @@ function updateUltimates(){
      }
     }
     break;
-   case 'java':
-    if(t%90===70&&u.stored>=1){
-     if(Math.abs(p.x-q.x)<180&&Math.abs(p.y-q.y)<95)ultimateDamage(p,q,5+u.stored,p.face);
-     burst(p.x,floor+p.y-100,p.f.color,28);u.stored=0;u.dischargedAt=match.age;
-    }
-    break;
+   case 'stand':advanceTether(p,q,u);break;
    case 'iai':
     if([12,75,138].includes(t%420))u.marks.push({x:q.x,y:q.y,dir:p.face,at:match.age+36});
     break;
   }
   for(const mark of u.marks){
    if(match.age!==mark.at)continue;
-   if(Math.abs(mark.x-q.x)<(u.kind==='iai'?90:76)&&Math.abs(mark.y-q.y)<80)
-    ultimateDamage(p,q,u.kind==='iai'?15:6,mark.dir);
+   if(Math.abs(mark.x-q.x)<90&&Math.abs(mark.y-q.y)<80)
+    ultimateDamage(p,q,15,mark.dir);
    burst(mark.x,floor+mark.y-106,p.f.color,20);
   }
   u.marks=u.marks.filter(mark=>match.age-mark.at<12);

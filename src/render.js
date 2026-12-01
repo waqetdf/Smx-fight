@@ -968,6 +968,53 @@ function superEffects(p,x,y,blend){
  }
  ctx.restore();
 }
+function compilerEffects(p,u,x,y,blend){
+ const ready=u.build===compiled;
+ ctx.save();ctx.translate(x,y-209);
+ for(const [i,[action,label]] of [['light','GOLPE'],['heavy','FUERTE'],['dash','DASH']].entries()){
+  const lit=!!(u.build&compileActions[action]), position=(i-1)*48;
+  ctx.fillStyle=lit?'#d7ff70':'#151827';
+  ctx.fillRect(position-22,-7,44,16);
+  ctx.strokeStyle=lit?'#efffaf':'#60746e';ctx.lineWidth=1;ctx.strokeRect(position-22,-7,44,16);
+  ctx.fillStyle=lit?'#182318':'#e6f4f3';ctx.textAlign='center';ctx.textBaseline='middle';
+  ctx.font='900 9px system-ui';ctx.fillText(label,position,1);
+ }
+ ctx.restore();
+ const a=p.attack;
+ if(ready)glow(x,y-110,95,'#b3ff4f85');
+ if(!a?.data.compiled)return;
+ const t=a.t+blend-1-a.data.start;
+ if(t<-9||t>13)return;
+ const direction=p.face, reach=a.data.range-9;
+ glow(x+direction*(t<0?35:reach*.62),y-109,t<0?57:106,'#aaff528c');
+ if(t<0)return;
+ ctx.save();ctx.globalAlpha=1-t/14;
+ for(let i=0;i<5;i++){
+  const h=y-138+i*15, length=reach-(i%2)*18;
+  line([[x+direction*28,h+5],[x+direction*length*.64,h],[x+direction*length,h+(i-2)*4]],
+    i%2?'#f7ffd0':'#baff67',i===2?5:3);
+ }
+ ctx.restore();
+}
+function tetherEffects(p,u,x,y,blend){
+ if(u.tether){
+  const q=match.p[1-match.p.indexOf(p)], qx=displayX(q,blend);
+  const qy=floor+(q.previousY??q.y)+(q.y-(q.previousY??q.y))*blend-118;
+  const from=x-p.face*19, height=y-157;
+  const tension=clamp(Math.abs(qx-x)/tetherRange,0,1);
+  const links=Array.from({length:11},(_,i)=>{
+   const ratio=i/10, sway=Math.sin(ratio*Math.PI)*Math.sin(match.age*.38+i)*11*(1-tension);
+   return [from+(qx-from)*ratio,height+(qy-height)*ratio+sway];
+  });
+  line(links,tension>.86?'#d8ffbc':'#61ffb6',tension>.86?5:3);
+  for(const [px,py] of links.filter((_,i)=>i%2===1)){
+   poly([[px-5,py],[px,py-5],[px+5,py],[px,py+5]],'#d9ffdc');
+  }
+  ring(qx,qy,22,32,'#7effc9',3);
+ }
+ const snap=match.age-(u.snapAt??-100)+blend;
+ if(snap<15)ring(x,y-135,25+snap*8,17+snap*4,'#c7ffdd',Math.max(1,6-snap*.35));
+}
 function ultimateOverlays(blend){
  for(const p of match.p){
   const u=activeUltimate(p);
@@ -976,28 +1023,13 @@ function ultimateOverlays(blend){
   superEffects(p,x,y,blend);
   const t=match.age-u.at+blend;
   if(t<18)ring(x,y-105,39+t*4,23+t*3,p.f.color,Math.max(1,6-t*.28));
-  if(u.kind==='java'){
-   const charge=Math.max(0,u.stored)/18;
-   glow(x,y-114,65+charge*48,'#ff599680');
-   ring(x,y-104,40+charge*35,59+charge*18,p.f.color,3,-2.5,-2.5+(1+charge)*2.9);
-   const discharge=match.age-(u.dischargedAt??-100)+blend;
-   if(discharge<13){
-    const wave=discharge/13;
-    ring(x,y-76,22+wave*159,15+wave*72,'#ffc4df',6*(1-wave));
-   }
-  }else if(u.kind==='stand'){
-   ring(x-17*p.face,y-140,52,76,'#67ffb870',2,-1+t*.035,3+t*.035);
-  }
+  if(u.kind==='java')compilerEffects(p,u,x,y,blend);
+  if(u.kind==='stand')tetherEffects(p,u,x,y,blend);
   for(const mark of u.marks){
    const time=match.age-mark.at+blend, py=floor+mark.y-106;
    ctx.save();ctx.globalAlpha=time<0?.65:clamp(1-time/12,0,1);
-   if(u.kind==='iai'){
-    line([[mark.x-65,py+57],[mark.x+62,py-62]],p.f.color,time<0?2:8);
-    if(time>=0)line([[mark.x-75,py+50],[mark.x+70,py-57]],'#ecfffc',3);
-   }else{
-    ring(mark.x,py,36+Math.max(0,time)*4,22+Math.max(0,time)*2,p.f.color,time<0?2:5);
-    if(time>=0)for(let i=-1;i<=1;i++)line([[mark.x-51,py+i*11],[mark.x+46,py+i*13]],'#b9ffe1',3);
-   }
+   line([[mark.x-65,py+57],[mark.x+62,py-62]],p.f.color,time<0?2:8);
+   if(time>=0)line([[mark.x-75,py+50],[mark.x+70,py-57]],'#ecfffc',3);
    ctx.restore();
   }
  }
