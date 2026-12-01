@@ -327,6 +327,7 @@ function resolveContacts(contacts){
    }
    damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.compiled);
    if(guarded)continue;
+   if(hit.attackType==='heavy'&&target.y===0&&source.attack?.type==='heavy')source.attack.hitAt=source.attack.t;
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
    if(hit.airFinisher){
     const x=(source.x+target.x)/2, y=floor+(source.y+target.y)/2-111;
@@ -388,9 +389,14 @@ function launchBlockCounter(p){
  attack(p,'light');
  p.attack.protectedCounter=true;
 }
-function launchAttack(p){
+function launchAttack(p,previousHeavy=null){
  const move=p.f.launcher??{start:12,range:113,damage:9};
  const data={...move,range:move.range+(p.f.attackReach?.launcher??0),end:move.start+22,height:105};
+ if(previousHeavy){
+  data.range=Math.max(data.range,previousHeavy.data.range+32);
+  data.drive=p.f.kind==='stand'?0:2.4;
+  data.comboLauncher=true;
+ }
  p.walk=0;p.moveVelocity=0;
  p.attack={type:'launcher',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'launcher');
@@ -564,6 +570,9 @@ function update(){
   }
   const dx=Number(right)-Number(left);
   let a=p.attack;
+  if(jump&&a?.type==='heavy'&&(a.hitAt===undefined?a.t<=a.data.start+4:a.t<=a.hitAt+12)){
+   a.launcherQueued=true;
+  }
   const canPrepareDefense=a&&p.y===0&&!p.stun&&!p.dodge;
   if(dash&&dashReady(p)&&canPrepareDefense&&a.t+4>=defenseFrame(p,a)){
    p.defenseDashUntil=match.age+4;
@@ -626,7 +635,7 @@ function update(){
   const d=a.data;
   a.t++;
   if(d.drive&&!d.landing&&a.t<=d.start&&(a.type!=='super'||a.t>=d.start-9)){
-   const distance=a.type==='super'?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):d.drive;
+   const distance=a.type==='super'||d.comboLauncher?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):d.drive;
    p.x=clamp(p.x+p.face*Math.min(d.drive,distance),52,W-52);
   }
   if(d.landing&&a.t>=d.start-6&&a.t<=d.start){
@@ -669,7 +678,7 @@ function update(){
   if(actual){
    a.done=true;
    contacts[i].push({amount:d.damage,dir:p.face,linked:(a.step!=null&&a.step<lastStrike)||(!!d.landing&&!d.unblockable),
-    followup:a.step>0||!!d.landing,launcher:a.type==='launcher',air:!!d.landing,
+    followup:a.step>0||!!d.landing||d.comboLauncher,launcher:a.type==='launcher',air:!!d.landing,
     attackType:a.type,compiled:d.compiled,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable});
   }
  });
@@ -691,10 +700,15 @@ function update(){
  resolveContacts(contacts);
  if(match.tokenBarrage){hud();return}
  updateUltimates();
- for(const p of match.p){
+ for(const [i,p] of match.p.entries()){
   const a=p.attack;
   if(!a)continue;
-  if(a.queued.length&&a.t>=a.data.link){
+  const target=match.p[1-i];
+  if(a.launcherQueued&&a.hitAt!==undefined&&a.t>=a.hitAt+4&&a.t<=a.hitAt+12&&target.health>0&&target.y===0){
+   launchAttack(p,a);
+   target.stun=Math.max(target.stun,p.attack.data.start+4);
+   target.comboStunUntil=match.age+target.stun;
+  }else if(a.queued.length&&a.t>=a.data.link){
    const [next,...remaining]=a.queued;
    attack(p,next,a.step+1,remaining);
    if(a.type==='light')p.attack.previousCut=a.data.pose;

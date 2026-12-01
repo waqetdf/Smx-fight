@@ -62,6 +62,7 @@ Las hojas de sprites aportan 16 poses para Joestar y 18 para el Stand.
 `standAnchors` mantiene al Stand junto a Joestar. Al bloquear, el Stand se
 coloca delante de él.
 
+Puedes enlazar **Fuerte → Lanzador** si el golpe fuerte conecta.
 Después del lanzador hay un segundo para iniciar la cadena aérea. Los
 golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 
