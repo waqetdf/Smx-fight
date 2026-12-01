@@ -133,3 +133,16 @@ o que repita un golpe normal o fuerte. No hay límite de tiempo. La vida se
 repone al llegar a cero y **T** reinicia las posiciones y el estado del combate.
 Activa **Energía ilimitada** para practicar definitivas y superataques con la
 barra llena. El historial muestra las últimas diez pulsaciones de J1.
+
+## Mandos y controles configurables
+
+En **Configurar controles** puedes editar las teclas y los botones de los dos
+jugadores. Los cambios se guardan en el navegador cuando está disponible
+el almacenamiento local. Pulsa **Restaurar controles** para volver al diseño
+original. Pulsa un botón del mando para que el navegador lo detecte.
+
+En partidas locales puedes usar dos mandos, o asignar el primer mando a
+**Jugador 2** para que J1 juegue con teclado. En solitario, entrenamiento
+y LAN, el primer mando controla al jugador local. Con un mando de diseño
+estándar, la cruceta o el stick mueven, A/✕ lanza, X/□ es golpe, Y/△ es fuerte,
+B/○ es especial, LB/L1 bloquea, RB/R1 hace dash y RT/R2 activa la definitiva.

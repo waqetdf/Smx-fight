@@ -77,3 +77,13 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .training-tools input{accent-color:var(--acid)}
 .training-inputs{color:var(--muted);font-size:13px}
 .training-inputs strong{color:#f4f4ff}
+.control-settings{margin-top:12px}
+.bindings-panel{background:#151722;border:1px solid #ffffff30;padding:14px;margin-top:8px;display:grid;gap:12px}
+.binding-options{display:flex;align-items:center;gap:10px 20px;flex-wrap:wrap}
+.binding-options label{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.binding-options select{background:#242638;border:1px solid #ffffff38;color:#fafafa;font:inherit;padding:5px}
+.bindings-panel p{margin:0;color:var(--muted);font-size:13px}
+.bindings-grid{width:min(100%,520px)}
+.bindings-grid>div:first-child,#bindingsList>div{display:grid;grid-template-columns:1fr minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:4px}
+#bindingsList button{padding:5px 7px;min-width:0;overflow-wrap:anywhere}
+#bindingStatus:empty{display:none}

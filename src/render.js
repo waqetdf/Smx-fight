@@ -1187,6 +1187,7 @@ function draw(blend=1){
 }
 let last=0, elapsed=0;
 function frame(now){
+ pollGamepads();
  if(lanGuestFrame(now)){requestAnimationFrame(frame);return}
  elapsed+=Math.min(now-(last||now),70)*(live?timeScale():1);last=now;
  while(elapsed>=1000/60){update();if(live&&!paused)syncTransitions();elapsed-=1000/60}

@@ -14,6 +14,7 @@ function beginRound(){
  });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
+ captureControl=null;
  unlockSound();
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training:trainingMode&&!lanRoom?{}:null};live=true;paused=false;
  $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
@@ -29,7 +30,6 @@ function exit(){if(lanRoom?.role==='guest'){leaveLan();return}live=false;paused=
 $('exit').onclick=$('change').onclick=exit;
 function togglePause(){if(!live||match.phase==='over')return;paused=!paused;clearInput();$('pause').textContent=paused?'Continuar':'Pausa';draw()}
 $('pause').onclick=togglePause;
-const bound=binds.flat();
 const attackKeys=new Map(binds.flatMap((group,i)=>[[group[4],[i,'light']],[group[5],[i,'heavy']]]));
 const dashKeys=new Set(binds.map(group=>group[7]));
 const jumpKeys=new Set(binds.map(group=>group[2]));
@@ -39,7 +39,7 @@ function clearActionInputs(){
  for(const queue of attackInputs)queue.length=0;
  dashInputs.clear();jumpInputs.clear();guardInputs.clear();ultimateInputs.clear();
 }
-function clearInput(){keys.clear();clearActionInputs()}
+function clearInput(){releaseLocalControls();keys.clear();clearActionInputs()}
 function pressControl(code){
  if(live&&!keys.has(code)&&!paused&&match.phase==='play'){
   recordTrainingControl(code);
@@ -55,7 +55,7 @@ function pressControl(code){
  keys.add(code);
 }
 window.addEventListener('keydown',e=>{
- if(!live)return;
+ if(captureKeyboard(e)||!live)return;
  if(e.code==='Escape'&&!e.repeat){
   if(lanRoom?.role==='guest')leaveLan();else togglePause();
   return;
@@ -64,24 +64,33 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(match?.training&&(['SELECT','INPUT'].includes(e.target?.tagName)||binds[1].includes(e.code)))return;
- if(bound.includes(e.code)){
-  e.preventDefault();
-  if(e.repeat||lanControls(e.code,true)||lanRoom?.role==='host'&&binds[1].includes(e.code))return;
-  pressControl(e.code);
- }
+ if(match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
+ const control=keyboardAction(e.code);
+ if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
+ e.preventDefault();
+ if(!e.repeat)localControl(control,'key-'+e.code,true);
 });
-window.addEventListener('keyup',e=>{if(!lanControls(e.code,false))keys.delete(e.code)});
+window.addEventListener('keyup',e=>{
+ const control=keyboardAction(e.code);
+ if(control)localControl(control,'key-'+e.code,false);
+});
 window.addEventListener('blur',()=>{
- releaseLanControls();
- if(lanRoom?.role==='host'){for(const code of binds[0])keys.delete(code);return}
+ releaseLocalControls();releaseLanControls();
+ if(lanRoom?.role==='host'){
+  for(const code of binds[0])keys.delete(code);
+  attackInputs[0].length=0;
+  for(const code of binds[0]){
+   dashInputs.delete(code);jumpInputs.delete(code);guardInputs.delete(code);ultimateInputs.delete(code);
+  }
+  return;
+ }
  clearInput();if(!lanRoom&&live&&!paused&&match.phase==='play')togglePause();
 });
 for(const labels of [['←','→','Lanzador','Cubre'],['Golpe','Fuerte','Especial','Dash','Definitiva']]){
  const row=document.createElement('div');$('touch').append(row);
  labels.forEach(label=>{const i=['←','→','Lanzador','Cubre','Golpe','Fuerte','Especial','Dash','Definitiva'].indexOf(label), button=document.createElement('button');button.textContent=label;row.append(button);
- button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);if(!lanControls(binds[0][i],true))pressControl(binds[0][i])};
- button.onlostpointercapture=button.onpointerup=button.onpointercancel=()=>{if(!lanControls(binds[0][i],false))keys.delete(binds[0][i])};
+ button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);localControl(binds[0][i],'touch-'+e.pointerId,true)};
+ button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>localControl(binds[0][i],'touch-'+e.pointerId,false);
  });
 }
 function pacedMove(move,anticipation,recovery=1){
