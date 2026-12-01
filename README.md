@@ -68,11 +68,17 @@ golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 
 Pulsa **R** (J1) o **I** (J2 con teclado compartido) cuando la barra de
 energía esté llena. En LAN ambos equipos usan **R**. La definitiva consume
-100 de energía y se puede usar una vez por asalto.
+100 de energía y dura hasta el final de la partida, entre asaltos incluidos.
+Los luchadores comienzan cada asalto con 160 puntos de vida.
+
+Con la definitiva activa, la energía se recupera con el tiempo y con el
+combate. Al llenarse la barra azul, el excedente empieza a llenar la barra
+roja. Con ambas llenas, pulsa el mismo botón para lanzar el superataque.
+Consume las dos barras y puedes volver a cargarlas durante la definitiva.
 
 - Alquimista del DNS — **Zona de Propagación**. Activa tres nodos en secuencia.
 - Cisco Man — **Rueda de los ODS**. Recorre los 17 sectores, uno cada dos segundos
-  de combate. La rueda indica el ODS y su efecto.
+  de combate, y vuelve al primero. La rueda aparece arriba, en el centro.
 - Condesa WordPress — **Reino de Bloques**. Alterna un santuario que la cura y
   un bloque que drena al rival.
 - Java Smasher — **Núcleo de Sobrecarga**. Convierte el daño absorbido en ondas.

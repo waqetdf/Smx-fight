@@ -1,10 +1,10 @@
 const ultimates={
- 'alquimista-dns':{kind:'dns',name:'Zona de Propagación',description:'Tres nodos se encienden en secuencia y descargan al rival cercano.',duration:360},
- 'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada dos segundos. Sus 17 sectores alteran el combate.',duration:2040},
- 'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.',duration:360},
- 'java-smasher':{kind:'java',name:'Núcleo de Sobrecarga',description:'Absorbe parte del daño y lo libera en ondas cercanas.',duration:360},
- 'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.',duration:252},
- 'joestar-calvenstein':{kind:'stand',name:'Eco Esmeralda',description:'Los golpes del Stand dejan un eco que vuelve a atacar ese punto.',duration:360},
+ 'alquimista-dns':{kind:'dns',name:'Zona de Propagación',description:'Tres nodos se encienden en secuencia y descargan al rival cercano.'},
+ 'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada dos segundos. Sus 17 sectores alteran el combate.'},
+ 'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
+ 'java-smasher':{kind:'java',name:'Núcleo de Sobrecarga',description:'Absorbe parte del daño y lo libera en ondas cercanas.'},
+ 'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
+ 'joestar-calvenstein':{kind:'stand',name:'Eco Esmeralda',description:'Los golpes del Stand dejan un eco que vuelve a atacar ese punto.'},
 };
 const odsFrames=120;
 const ods=[
@@ -26,29 +26,35 @@ const ods=[
  ['Paz, justicia e instituciones','Los ataques hacen menos daño para ambos','#00689d'],
  ['Alianzas para lograr los objetivos','Energía y dash listos para ambos','#19486a'],
 ];
+const maxHealth=160, maxEnergy=100;
 function ultimateInfo(p){return ultimates[p.f.slug]}
-function activeUltimate(p){
- const u=p.ultimate;
- return u&&match.phase==='play'&&match.age<u.until?u:null;
-}
-function visualUltimate(p){
- const u=p.ultimate;
- return activeUltimate(p)??(u?.echoUntil&&match.phase==='play'&&match.age<u.echoUntil+12?u:null);
-}
+function activeUltimate(p){return match.phase==='play'?p.ultimate:null}
 function odsPhase(p){
  const u=activeUltimate(p);
- return u?.kind==='ods'?Math.floor((match.age-u.at)/odsFrames):-1;
+ return u?.kind==='ods'?Math.floor((match.age-u.at)/odsFrames)%ods.length:-1;
 }
 function ciscoPhase(p,phase){return odsPhase(p)===phase}
 function anyOds(phase){return match.p.some(p=>ciscoPhase(p,phase))}
 function specialCost(p){return ciscoPhase(p,6)?30:50}
-function addPower(p,amount){p.power=clamp(p.power+amount,0,100)}
-function heal(p,amount){if(p.health>0)p.health=Math.min(100,p.health+amount)}
-function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=100&&!p.ultimate}
+function addPower(p,amount){
+ const total=p.power+amount;
+ p.power=clamp(total,0,maxEnergy);
+ if(total>maxEnergy&&activeUltimate(p))
+  p.overcharge=Math.min(maxEnergy,p.overcharge+total-maxEnergy);
+}
+function heal(p,amount){if(p.health>0)p.health=Math.min(maxHealth,p.health+amount)}
+function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultimate}
+function superReady(p){return !!activeUltimate(p)&&p.power>=maxEnergy&&p.overcharge>=maxEnergy}
+function launchSuper(p){
+ p.power=0;p.overcharge=0;p.walk=0;p.moveVelocity=0;
+ const data={start:23,end:60,range:255,damage:54,height:112};
+ p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
+ tone(100,.38,520);
+}
 function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;
- p.ultimate={kind:info.kind,at:match.age,until:match.age+info.duration,
+ p.ultimate={kind:info.kind,at:match.age,
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,stored:0,marks:[]};
  burst(p.x,floor+p.y-125,p.f.color,26);
  tone(240,.4,900);
@@ -78,7 +84,6 @@ function ultimateHit(source,target,blocked){
  const u=activeUltimate(source);
  if(!blocked&&u?.kind==='stand'&&u.marks.length<6){
   u.marks.push({x:target.x,y:target.y,dir:source.face,at:match.age+20});
-  u.echoUntil=Math.max(u.echoUntil??0,match.age+21);
  }
 }
 function updateOds(p,q,u){
@@ -102,11 +107,12 @@ function wpZones(u){
 function updateUltimates(){
  const wind=anyOds(12), garden=anyOds(14);
  for(const [i,p] of match.p.entries()){
-  const q=match.p[1-i],u=visualUltimate(p);
+  const q=match.p[1-i],u=activeUltimate(p);
   if(wind&&p.y===0&&!phasing(p))p.x+=Math.sign(W/2-p.x)*1.5;
   if(garden&&match.age%30===0&&Math.abs(p.x-W/2)<=155&&p.y===0)heal(p,2);
   if(!u||p.health<=0)continue;
   const t=match.age-u.at;
+  if(t>0&&t%10===0)addPower(p,2);
   switch(u.kind){
    case 'ods':updateOds(p,q,u);break;
    case 'dns':
@@ -132,7 +138,7 @@ function updateUltimates(){
     }
     break;
    case 'iai':
-    if([12,75,138].includes(t))u.marks.push({x:q.x,y:q.y,dir:p.face,at:match.age+36});
+    if([12,75,138].includes(t%420))u.marks.push({x:q.x,y:q.y,dir:p.face,at:match.age+36});
     break;
   }
   for(const mark of u.marks){
