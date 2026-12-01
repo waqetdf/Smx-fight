@@ -178,8 +178,16 @@ def build_script(roster, lan=False):
     src = ROOT / "src"
     data = json.dumps(roster, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     data = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
-    return "\n".join((src / part).read_text(encoding="utf-8")
-                     for part in ("menu.js", "definitivas.js", "combate.js", "lan.js", "render.js")).replace("__FIGHTERS__", data, 1).replace("__LAN_ENABLED__", "true" if lan else "false", 1)
+    icons = [
+        data_url(ROOT / "recursos" / "ods" / f"{number}.png", "image/png",
+                 lambda content: content.startswith(PNG), True)
+        for number in range(1, 18)
+    ]
+    script = "\n".join((src / part).read_text(encoding="utf-8")
+                       for part in ("menu.js", "definitivas.js", "combate.js", "lan.js", "render.js"))
+    return (script.replace("__FIGHTERS__", data, 1)
+            .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
+            .replace("__LAN_ENABLED__", "true" if lan else "false", 1))
 
 
 def build(output, lan=False):

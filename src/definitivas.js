@@ -7,6 +7,11 @@ const ultimates={
  'joestar-calvenstein':{kind:'stand',name:'Eco Esmeralda',description:'Los golpes del Stand dejan un eco que vuelve a atacar ese punto.'},
 };
 const odsFrames=120;
+const odsIcons=__ODS_ICONS__.map(src=>{
+ const icon=new Image();
+ icon.src=src;
+ return icon;
+});
 const ods=[
  ['Fin de la pobreza','Impulso de energía','#e5243b'],
  ['Hambre cero','Cisco recupera vida','#dda63a'],

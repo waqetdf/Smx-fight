@@ -78,7 +78,9 @@ Consume las dos barras y puedes volver a cargarlas durante la definitiva.
 
 - Alquimista del DNS — **Zona de Propagación**. Activa tres nodos en secuencia.
 - Cisco Man — **Rueda de los ODS**. Recorre los 17 sectores, uno cada dos segundos
-  de combate, y vuelve al primero. La rueda aparece arriba, en el centro.
+  de combate, y vuelve al primero. La mitad inferior de la rueda queda visible en el
+  borde superior de la arena. Los iconos en español se incluyen sin conexión.
+  [Fuente de los iconos ODS](https://open-sdg.org/translations-un-sdg/).
 - Condesa WordPress — **Reino de Bloques**. Alterna un santuario que la cura y
   un bloque que drena al rival.
 - Java Smasher — **Núcleo de Sobrecarga**. Convierte el daño absorbido en ondas.
