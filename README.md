@@ -1,0 +1,81 @@
+# SMX Fighters
+
+Juego de lucha 2D con seis personajes, combate contra la CPU y dos jugadores locales.
+
+## Construir y jugar
+
+Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fighters.html` en el navegador. El archivo incluye todo lo necesario para jugar sin conexión. El constructor usa únicamente la biblioteca estándar de Python.
+
+## Jugar con dos equipos en la misma red
+
+1. En el equipo anfitrión, ejecuta `python3 servidor_lan.py` desde la carpeta del proyecto.
+2. En ambos equipos, abre en el navegador la dirección de red que imprime el servidor (por ejemplo `http://192.168.1.20:8765/`).
+3. El anfitrión pulsa **Jugar por LAN**, luego **Crear sala**, y comparte el código de seis caracteres. El otro jugador usa **Unirse** con ese código.
+4. Cada jugador elige su luchador. El anfitrión pulsa **Combatir** cuando el invitado esté listo. Ambos usan los controles de J1 en su propio teclado.
+
+El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe el estado y envía sus controles. Esta modalidad está pensada para una red local de confianza. Si la página no abre desde el otro equipo, revisa que ambos estén en la misma red y que el equipo anfitrión permita conexiones al puerto TCP 8765. Puedes cambiarlo con `--puerto`. El HTML generado con `construir.py` sigue teniendo el modo de dos jugadores en un solo teclado.
+
+## Añadir un personaje
+
+1. Duplica una carpeta de `personajes/` y dale un nombre propio, por ejemplo `personajes/nueva-luchadora/`.
+2. Edita `character.json`. Cambia `name`, `role`, `special`, `color`, `speed` y `power`. Si omites `order`, se añade al final.
+3. Sustituye `portrait.webp` y los PNG transparentes de `sprites/`. Conserva los nombres de las acciones. Por ejemplo, `light-1.png` es el primer golpe normal y `walk-1.png` a `walk-6.png` son el ciclo de marcha. Cada PNG contiene una pose orientada hacia la derecha.
+4. Vuelve a ejecutar `python3 construir.py`. El constructor detecta la nueva carpeta y el luchador aparece en la selección, en el modo local y en el grupo de rivales de la CPU.
+
+Cada luchador tiene sus propios ajustes de animación y combate. Puedes usar los del personaje duplicado como punto de partida.
+
+| Campo | Función |
+| --- | --- |
+| `kind` | Comportamiento del especial. Opciones disponibles: `orb`, `bolt`, `seal`, `quake` y `dash`. |
+| `launcher` | Opcional. Define el inicio en fotogramas, alcance y daño del lanzador con `start`, `range` y `damage`. Los sprites `launcher.png` y `launcher-windup.png` personalizan el impacto y la preparación. |
+| `air-second.png` | Sprite opcional para el segundo golpe de la cadena aérea. La elección de Golpe o Fuerte mantiene sus tiempos y daño. |
+| `specialMove` | Opcional. Ajusta `start`, `end` y `damage` del especial. Para proyectiles añade `speed` y `radius`. Para los otros tipos, añade `range`. Los tiempos se expresan en fotogramas de simulación. |
+| `motion` | Ritmo de marcha, movimiento del cuerpo, entrada, caída, anticipación de los cuatro golpes y estilo visual. |
+| `guard` | Inclinación y retroceso visual de la guardia. |
+| `heavyImpactHeights` | Alturas de los efectos de contacto de los cuatro golpes fuertes. |
+| `frames` | Ajustes por pose. `anchor` indica el punto horizontal de referencia, de 0 a 1. `scale` aplica una escala uniforme y vale 1 por defecto. La marcha toma como referencia la altura en reposo. |
+| `lightArcs` | Opcional. Cuatro arcos de ataque normal. Cada arco usa centro X/Y, radios X/Y, giro y ángulos inicial y final en radianes. |
+| `idle` | Opcional. Usa `idle-alternate` si has añadido también `sprites/idle-alternate.png` y quieres emplearlo en reposo. |
+
+Puedes personalizar la preparación del ataque normal con los dos PNG opcionales `light-windup.png` y `light-approach.png`. Ambos deben estar presentes para usar la variante.
+
+## Archivos del proyecto
+
+- `personajes/<personaje>/` contiene la configuración, el retrato y los sprites de cada luchador.
+- `src/menu.js` controla la selección y la interfaz de inicio.
+- `src/combate.js` reúne entradas, reglas, colisiones y tiempos de combate.
+- `src/lan.js` conecta el navegador con las salas gestionadas por `servidor_lan.py`.
+- `src/render.js` contiene las poses, la arena y los efectos del juego.
+- `src/juego.html` y `src/estilos.css` definen la interfaz.
+- `src/poses.json` vincula los nombres de archivo con las poses que usa el motor.
+
+Para un especial con reglas totalmente nuevas, añade su comportamiento en el motor y sus efectos en el renderizador. Los cinco tipos descritos se pueden reutilizar desde cualquier carpeta de personaje.
+
+### Joestar Calvenstein
+
+Joestar y su Stand comparten los controles. Joestar se mueve y se defiende,
+mientras el Stand flota pegado a su hombro y ejecuta todos los golpes,
+el lanzador, el combo aéreo y el contraataque. Los rivales tienen que alcanzar
+a Joestar para hacerle daño. Ráfaga Esmeralda consume 50 puntos de energía.
+Las hojas de sprites aportan 16 poses para Joestar y 18 para el Stand.
+`standAnchors` mantiene al Stand junto a Joestar. Al bloquear, el Stand se
+coloca delante de él.
+
+Después del lanzador hay un segundo para iniciar la cadena aérea. Los
+golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
+
+## Definitivas
+
+Pulsa **R** (J1) o **I** (J2 con teclado compartido) cuando la barra de
+energía esté llena. En LAN ambos equipos usan **R**. La definitiva consume
+100 de energía y se puede usar una vez por asalto.
+
+- Alquimista del DNS — **Zona de Propagación**. Activa tres nodos en secuencia.
+- Cisco Man — **Rueda de los ODS**. Recorre los 17 sectores, uno cada dos segundos
+  de combate. La rueda indica el ODS y su efecto.
+- Condesa WordPress — **Reino de Bloques**. Alterna un santuario que la cura y
+  un bloque que drena al rival.
+- Java Smasher — **Núcleo de Sobrecarga**. Convierte el daño absorbido en ondas.
+- Juanan — **Cortes del Instante**. Marca tres posiciones del rival y las corta
+  con retardo.
+- Joestar — **Eco Esmeralda**. Los golpes del Stand dejan ecos retardados.
