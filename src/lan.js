@@ -55,7 +55,7 @@ function receiveLanState(room,state){
   p.previousWalk=fresh?p.walk:previous[i].walk;
  }
  if(fresh){
-  $('select').hidden=true;$('fight').hidden=false;$('twoKeys').hidden=true;
+  $('select').hidden=true;$('fight').hidden=false;$('trainingPanel').hidden=true;$('twoKeys').hidden=true;
   $('touch').hidden=false;$('pause').disabled=true;$('rematch').hidden=true;
  }
  receiveLanSounds(room,incoming);
@@ -125,7 +125,7 @@ async function openLan(role){
   if(role==='guest'&&!/^[A-Z2-9]{6}$/.test(code))throw new Error('Introduce un código de seis caracteres.');
   const result=await lanRequest(role==='host'?'create':'join',role==='host'?{}:{code});
   lanRoom={...result,role,pick:null,events:[],held:new Set(),failures:0};
-  local=true;rival=null;selecting=0;roster();
+  trainingMode=false;local=true;rival=null;selecting=0;roster();
   $('lanRoomCode').textContent='Sala · '+result.code;
   $('lanJoinControls').hidden=true;$('lanLeave').hidden=false;
   syncLan(lanRoom);

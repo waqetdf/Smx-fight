@@ -15,9 +15,9 @@ function beginRound(){
 }
 function start(ids){
  unlockSound();
- match={ids,round:1,wins:[0,0],age:0,audioEvents:[]};live=true;paused=false;
- $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local;$('touch').hidden=local;$('pause').disabled=false;
- $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();draw();$('pause').focus();
+ match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training:trainingMode&&!lanRoom?{}:null};live=true;paused=false;
+ $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
+ $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();if(match.training)beginTraining();draw();$('pause').focus();
 }
 $('start').onclick=()=>{
  if(lanRoom?.role==='guest'||local&&rival===null)return;
@@ -42,6 +42,7 @@ function clearActionInputs(){
 function clearInput(){keys.clear();clearActionInputs()}
 function pressControl(code){
  if(live&&!keys.has(code)&&!paused&&match.phase==='play'){
+  recordTrainingControl(code);
   const command=attackKeys.get(code);
   if(command){
    const [i,type]=command;
@@ -59,6 +60,11 @@ window.addEventListener('keydown',e=>{
   if(lanRoom?.role==='guest')leaveLan();else togglePause();
   return;
  }
+ if(match?.training&&e.code==='KeyT'){
+  e.preventDefault();if(!e.repeat)resetTraining();
+  return;
+ }
+ if(match?.training&&(['SELECT','INPUT'].includes(e.target?.tagName)||binds[1].includes(e.code)))return;
  if(bound.includes(e.code)){
   e.preventDefault();
   if(e.repeat||lanControls(e.code,true)||lanRoom?.role==='host'&&binds[1].includes(e.code))return;
@@ -202,9 +208,10 @@ function hud(){
   ultimate.textContent=p.attack?.type==='super'?p.attack.data.name:
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'';
   $('round'+i).textContent='◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]);
- });$('clock').textContent=Math.ceil(match.timer);
+ });$('clock').textContent=match.training?'∞':Math.ceil(match.timer);
 }
 function input(index,p,q){
+ if(index===1&&match.training)return trainingInput(p);
  if(index===0||local){
   const b=binds[index];
   return [keys.has(b[0]),keys.has(b[1]),jumpInputs.has(b[2]),keys.has(b[3]),attackInputs[index].slice(),keys.has(b[6]),dashInputs.has(b[7]),guardInputs.get(b[3])??0,ultimateInputs.has(b[8])];
@@ -496,6 +503,10 @@ function defenseFrame(p,a){
  return data.start+(a.done?2:5);
 }
 function finishRoundIfNeeded(){
+ if(match.training){
+  for(const p of match.p){if(p.health<=0)p.health=maxHealth}
+  return;
+ }
  const [first,second]=match.p;
  if(first.health<=0||second.health<=0||match.timer<=0){
   const won=first.health===second.health?-1:Number(second.health>first.health);
@@ -549,7 +560,8 @@ function update(){
   if(updateTokenBarrage())finishRoundIfNeeded();
   hud();return;
  }
- match.timer=Math.max(0,match.timer-1/60);
+ if(!match.training)match.timer=Math.max(0,match.timer-1/60);
+ refillTrainingEnergy();
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
  clearActionInputs();

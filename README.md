@@ -124,3 +124,12 @@ conexión. El sonido arranca con la primera interacción compatible del
 navegador. El botón **Sonido** permite silenciarlo y recuerda la preferencia
 cuando el navegador permite guardarla. En LAN se reproducen los mismos
 eventos de combate en ambos equipos.
+
+## Entrenamiento
+
+Elige **Entrenamiento**, selecciona tu luchador y el rival de práctica.
+Durante la sesión puedes dejar al rival quieto, hacer que mantenga la guardia
+o que repita un golpe normal o fuerte. No hay límite de tiempo. La vida se
+repone al llegar a cero y **T** reinicia las posiciones y el estado del combate.
+Activa **Energía ilimitada** para practicar definitivas y superataques con la
+barra llena. El historial muestra las últimas diez pulsaciones de J1.

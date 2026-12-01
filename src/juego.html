@@ -9,7 +9,7 @@
   <h1 id="menu-title"><span>SMX</span><em>Fighters</em></h1>
   <div class="menu-settings">
    <h2>Modo de juego</h2>
-   <div class="mode" role="group" aria-label="Modo de juego"><button id="solo" aria-pressed="true">Contra CPU</button><button id="dual" aria-pressed="false">2 jugadores local</button><button id="lanToggle">Jugar por LAN</button></div>
+   <div class="mode" role="group" aria-label="Modo de juego"><button id="solo" aria-pressed="true">Contra CPU</button><button id="dual" aria-pressed="false">2 jugadores local</button><button id="trainingMode" aria-pressed="false">Entrenamiento</button><button id="lanToggle">Jugar por LAN</button></div>
    <div id="lanPanel" class="lan-panel" hidden>
     <div id="lanJoinControls">
      <button id="lanHost" class="quiet">Crear sala</button>
@@ -38,6 +38,17 @@
 </section>
 <section id="fight" hidden>
 <div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i><b class="overcharge" id="overcharge0"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock"></div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i><b class="overcharge" id="overcharge1"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
+<section id="trainingPanel" class="training-panel" aria-label="Opciones de entrenamiento" hidden>
+ <div class="training-tools">
+  <label>Rival <select id="trainingDummy">
+   <option value="idle">Quieto</option><option value="guard">Bloquea siempre</option>
+   <option value="light">Repite golpe normal</option><option value="heavy">Repite golpe fuerte</option>
+  </select></label>
+  <label><input id="trainingEnergy" type="checkbox"> Energía ilimitada</label>
+  <button class="quiet" id="trainingReset">Reiniciar <kbd>T</kbd></button>
+ </div>
+ <div class="training-inputs"><strong>Historial de botones</strong><span id="trainingHistoryEmpty">Ninguna pulsación</span><div id="trainingHistory" aria-label="Últimas diez pulsaciones"></div></div>
+</section>
 <div class="controls"><div><p><b>J1</b> <kbd>A</kbd> <kbd>D</kbd> mover · <kbd>Espacio</kbd> lanzador · <kbd>S</kbd> cubrir · <kbd>F</kbd> golpe · <kbd>G</kbd> fuerte · <kbd>H</kbd> especial · <kbd>Q</kbd> dash · <kbd>R</kbd> definitiva</p><p id="twoKeys"><b>J2</b> <kbd>←</kbd> <kbd>→</kbd> mover · <kbd>↑</kbd> lanzador · <kbd>↓</kbd> cubrir · <kbd>J</kbd> golpe · <kbd>K</kbd> fuerte · <kbd>L</kbd> especial · <kbd>U</kbd> dash · <kbd>I</kbd> definitiva</p><p>Mezcla Golpe y Fuerte para encadenar hasta cuatro ataques. Tras un Fuerte que conecte, pulsa Lanzador para continuar en el aire. Si el lanzador conecta, pulsa Golpe o Fuerte en el primer segundo. Tras cada golpe aéreo, vuelve a pulsar en 12 fotogramas para encadenar hasta tres golpes aéreos. El tercero activa el remate. Un dash perfecto en el aire roba los golpes pendientes del rival. Pulsa Cubre una sola vez antes del impacto para un bloqueo perfecto. Las pulsaciones rápidas solo activan la guardia normal. Tras un bloqueo perfecto, pulsa Golpe para contraatacar con invulnerabilidad. La embestida del dash perfecto también tiene esa protección. La definitiva dura hasta el final de la partida. Con ella activa, llena la barra de energía de nuevo para cargar la sobrecarga roja. Cuando esté llena, pulsa el mismo botón para lanzar el superataque.</p></div><div><button class="quiet" id="pause">Pausa</button> <button class="quiet" id="exit">Salir</button></div><div class="touch" id="touch"></div></div>
 </section></main>
 <script>__SCRIPTS__</script>

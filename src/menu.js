@@ -18,22 +18,25 @@ const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
 const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;
-let local=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
+let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
- $('dual').setAttribute('aria-pressed',local&&!lanRoom);
+ $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);
+ $('trainingMode').setAttribute('aria-pressed',trainingMode);
+ $('pickLocal2').textContent=trainingMode?'Rival de práctica':'Jugador 2';
  $('localSeats').hidden=!local||!!lanRoom;
  $('pickLocal1').setAttribute('aria-pressed',selecting===0);
  $('pickLocal2').setAttribute('aria-pressed',selecting===1);
  $('selectionNote').textContent=lanRoom?.role==='guest'?'Selecciona tu luchador':
   lanRoom?.role==='host'?'Jugador 1 · anfitrión':
+  trainingMode?(selecting?'Elige al rival de práctica':'Elige a tu luchador'):
   local?(selecting?'Elige al jugador 2':'Elige al jugador 1'):'Jugador 1 · rival aleatorio';
  $('roster').replaceChildren(...fighters.map((f,i)=>{
    const el=document.createElement('button'); el.className='card'; el.style.setProperty('--tone',f.color);
    el.setAttribute('aria-pressed',i===selected||(local&&i===rival));
    el.innerHTML='<img alt=""><span><strong></strong></span>';
    el.querySelector('img').src=f.portrait;el.querySelector('strong').textContent=f.name;
-   if(i===selected||(local&&i===rival)){const pick=document.createElement('b');pick.className='picker';pick.textContent=lanRoom?.role==='guest'?'J2':i===selected?(i===rival&&local?'J1 + J2':'J1'):'J2';el.append(pick)}
+   if(i===selected||(local&&i===rival)){const pick=document.createElement('b');pick.className='picker';pick.textContent=lanRoom?.role==='guest'?'J2':i===selected?(i===rival&&local?'J1 + J2':'J1'):(trainingMode?'Rival':'J2');el.append(pick)}
    el.onclick=()=>{
     if(lanRoom){selected=i;if(lanRoom.role==='guest')lanRoom.pick=i}
     else if(selecting&&local){rival=i;selecting=0}
@@ -52,10 +55,15 @@ function roster(){
  const ultimate=ultimates[featured.slug];
  $('details').textContent='Especial · '+featured.special+(ultimate?' | Definitiva · '+ultimate.name+' — '+ultimate.description:'');
  if(ultimate)$('details').textContent+=' | Barra roja · '+superMoves[ultimate.kind].name;
+ $('start').textContent=trainingMode?'Entrenar':'Combatir';
  $('start').hidden=lanRoom?.role==='guest';
  $('start').disabled=local&&(rival===null||(lanRoom?.role==='host'&&!lanRoom.connected));
 }
-$('solo').onclick=()=>{if(lanRoom)leaveLan();local=false;selecting=0;roster()};
-$('dual').onclick=()=>{if(lanRoom)leaveLan();local=true;selecting=0;rival=null;roster()};
+$('solo').onclick=()=>{if(lanRoom)leaveLan();trainingMode=false;local=false;selecting=0;roster()};
+$('dual').onclick=()=>{if(lanRoom)leaveLan();trainingMode=false;local=true;selecting=0;rival=null;roster()};
+$('trainingMode').onclick=()=>{
+ if(lanRoom)leaveLan();
+ trainingMode=true;local=true;selecting=0;rival=null;roster();
+};
 $('pickLocal1').onclick=()=>{selecting=0;roster()};
 $('pickLocal2').onclick=()=>{selecting=1;roster()};
