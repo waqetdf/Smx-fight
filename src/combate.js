@@ -241,7 +241,7 @@ function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,co
   q.guardTap=undefined;
  }
  q.health=clamp(q.health-ultimateDamageModifier(p,q,amount*p.f.power*(block?.22:1),block),0,maxHealth);
- addPower(q,block?9:13);addPower(p,ciscoPhase(p,7)?16:8);
+ addPower(q,block?9:13);addPower(p,hasOds(p,7)?16:8);
  if(!block&&!compiledHit)compileAction(p,attackType);
  q.stun=Math.max((q.guardLockUntil??0)-match.age,block?8:linked?35:15);
  q.flash=block?0:8;q.v=dir*(block?3.5:linked?3:8);
@@ -359,7 +359,7 @@ function resolveContacts(contacts){
 function attack(p,type,step=0,queued=[]){
  let data=p.f.specialMove?pacedMove(p.f.specialMove,2,2):specials[p.f.kind];
  if(type!=='special'){
-  const move=(type==='heavy'?heavyChain:chain)[step], beat=p.f.motion.beat[step]-(type==='light'&&ciscoPhase(p,3)?3:0);
+  const move=(type==='heavy'?heavyChain:chain)[step], beat=p.f.motion.beat[step]-(type==='light'&&hasOds(p,3)?3:0);
   data={
    ...move,
    range:move.range+(p.f.kind==='stand'?25:0),
@@ -426,7 +426,7 @@ function motionBurst(p,type,dir=p.face){
 function travel(p,dx){
  const airborne=p.y<0||p.vy<0;
  const oldStep=p.walk;
- const relative=dx*p.face, aim=dx*p.f.speed*(relative<0?.85:1)*(airborne?.82:1)*(ciscoPhase(match.p[p===match.p[0]?1:0],13)?.68:1);
+ const relative=dx*p.face, aim=dx*p.f.speed*(relative<0?.85:1)*(airborne?.82:1)*(hasOds(match.p[p===match.p[0]?1:0],13)?.68:1);
  p.moveVelocity=(p.moveVelocity??0)+(aim-(p.moveVelocity??0))*(airborne?.38:.62);
  if(Math.abs(p.moveVelocity)<.1)p.moveVelocity=0;
  p.x+=p.moveVelocity;
@@ -609,7 +609,7 @@ function update(){
     match.shake=17;burst(p.x+p.face*120,floor+p.y-107,'#ff553d',29);tone(175,.34,42);
    }
    if(a.type==='special'&&p.f.kind==='quake')match.shake=13;
-   if(d.speed)match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(ciscoPhase(p,8)?1.4:1),d,color:p.f.color,kind:p.f.kind});
+   if(d.speed)match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(hasOds(p,8)?1.4:1),d,color:p.f.color,kind:p.f.kind});
    else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),p.f.color,9);tone(170,.08,80)}
   }
   const relativeY=q.y-p.y;

@@ -942,7 +942,7 @@ function drawOdsWheels(blend){
    if(Math.sin(mid)<-.25)continue;
    ctx.beginPath();ctx.arc(0,0,radius,start+.008,start+step-.008);
    ctx.arc(0,0,inner,start+step-.008,start+.008,true);ctx.closePath();
-   ctx.globalAlpha=current?1:.76;ctx.fillStyle=item[2];ctx.fill();
+   ctx.globalAlpha=hasOds(p,i)?1:.48;ctx.fillStyle=item[2];ctx.fill();
    ctx.globalAlpha=1;
    const icon=odsIcons[i], size=radius*(current?.30:.23), track=radius*.75;
    const ix=Math.cos(mid)*track-size/2, iy=Math.sin(mid)*track-size/2;
@@ -959,7 +959,11 @@ function drawOdsWheels(blend){
   poly([[-10,9],[0,-5],[10,9]],'#fff4cf','#161923',2);
   const halfWidth=mirrored?172:215;
   ctx.fillStyle='#0a111ef3';ctx.fillRect(-halfWidth,10,halfWidth*2,53);
-  ctx.fillStyle=sector[2];ctx.fillRect(-halfWidth,10,halfWidth*2,3);
+  const gap=4, pip=(halfWidth*2-(ods.length-1)*gap)/ods.length;
+  for(const [i,item] of ods.entries()){
+   ctx.fillStyle=hasOds(p,i)?item[2]:'#283044';
+   ctx.fillRect(-halfWidth+i*(pip+gap),10,pip,3);
+  }
   ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff4db';
   ctx.font='900 21px system-ui';
   const player=mirrored?'J'+(match.p.indexOf(p)+1)+' · ':'';

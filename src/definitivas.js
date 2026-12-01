@@ -1,12 +1,12 @@
 const ultimates={
  'alquimista-dns':{kind:'dns',name:'Zona de Propagación',description:'Tres nodos se encienden en secuencia y descargan al rival cercano.'},
- 'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada dos segundos. Sus 17 sectores alteran el combate.'},
+ 'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
  'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
  'java-smasher':{kind:'java',name:'Compilación en caliente',description:'Conecta Golpe y Fuerte y haz un dash, en cualquier orden, para compilar el próximo Fuerte.'},
  'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
  'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
-const odsFrames=120;
+const odsFrames=300;
 const odsIcons=__ODS_ICONS__.map(src=>{
  const icon=new Image();
  icon.src=src;
@@ -38,9 +38,12 @@ function odsPhase(p){
  const u=activeUltimate(p);
  return u?.kind==='ods'?Math.floor((match.age-u.at)/odsFrames)%ods.length:-1;
 }
-function ciscoPhase(p,phase){return odsPhase(p)===phase}
-function anyOds(phase){return match.p.some(p=>ciscoPhase(p,phase))}
-function specialCost(p){return ciscoPhase(p,6)?30:50}
+function hasOds(p,phase){
+ const u=activeUltimate(p);
+ return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase));
+}
+function anyOds(phase){return match.p.some(p=>hasOds(p,phase))}
+function specialCost(p){return hasOds(p,6)?30:50}
 function addPower(p,amount){
  const total=p.power+amount;
  p.power=clamp(total,0,maxEnergy);
@@ -61,7 +64,7 @@ function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;
  p.ultimate={kind:info.kind,at:match.age,
-  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,build:0,marks:[]};
+  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0,marks:[]};
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  burst(p.x,floor+p.y-125,p.f.color,26);
  tone(240,.4,900);
@@ -75,8 +78,8 @@ function ultimateDamage(source,target,amount,dir){
  match.shake=Math.max(match.shake,3);
 }
 function ultimateDamageModifier(source,target,amount,blocked){
- if(blocked&&ciscoPhase(target,11))return 0;
- if(ciscoPhase(target,2))amount*=.65;
+ if(blocked&&hasOds(target,11))return 0;
+ if(hasOds(target,2))amount*=.65;
  if(anyOds(9)&&target.health<source.health)amount*=.72;
  if(anyOds(10)&&Math.abs(target.x-W/2)<=125&&target.y===0)amount*=.72;
  if(anyOds(15))amount*=.65;
@@ -142,16 +145,20 @@ function updatePrediction(p,u,owner){
 }
 function updateOds(p,q,u){
  const phase=odsPhase(p);
- if(phase!==u.lastSector){
-  u.lastSector=phase;
+ if(phase===u.lastSector)return;
+ u.lastSector=phase;
+ const bit=1<<phase;
+ const newlyUnlocked=!(u.odsUnlocked&bit);
+ u.odsUnlocked|=bit;
+ if(newlyUnlocked){
   if(phase===0)addPower(p,20);
   if(phase===1)heal(p,8);
   if(phase===4)p.power=q.power=Math.max(p.power,q.power);
   if(phase===5)p.nextDashAt=match.age;
   if(phase===16){addPower(p,15);addPower(q,15);p.nextDashAt=q.nextDashAt=match.age}
-  burst(p.x,floor+p.y-185,ods[phase][2],13);
-  tone(300+phase*23,.13,560+phase*23);
  }
+ burst(p.x,floor+p.y-185,ods[phase][2],13);
+ tone(300+phase*23,.13,560+phase*23);
 }
 function dnsNode(u,index){return clamp(u.x+(index-1)*180*u.direction,75,W-75)}
 function wpZones(u){
@@ -159,6 +166,14 @@ function wpZones(u){
  return [clamp(u.x-direction*105,78,W-78),clamp(u.x+direction*105,78,W-78)];
 }
 function updateUltimates(){
+ for(const p of match.p){
+  const u=activeUltimate(p), elapsed=match.age-(u?.at??match.age);
+  if(u&&p.health>0&&elapsed>0&&elapsed%10===0)addPower(p,2);
+ }
+ for(const [i,p] of match.p.entries()){
+  const u=activeUltimate(p);
+  if(u?.kind==='ods'&&p.health>0)updateOds(p,match.p[1-i],u);
+ }
  const wind=anyOds(12), garden=anyOds(14);
  for(const [i,p] of match.p.entries()){
   const q=match.p[1-i],u=activeUltimate(p);
@@ -166,9 +181,7 @@ function updateUltimates(){
   if(garden&&match.age%30===0&&Math.abs(p.x-W/2)<=155&&p.y===0)heal(p,2);
   if(!u||p.health<=0)continue;
   const t=match.age-u.at;
-  if(t>0&&t%10===0)addPower(p,2);
   switch(u.kind){
-   case 'ods':updateOds(p,q,u);break;
    case 'dns':
     if(t%60===42){
      const x=dnsNode(u,Math.floor(t/60)%3);
