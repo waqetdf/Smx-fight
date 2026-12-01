@@ -1,0 +1,164 @@
+{
+  "name": "Alquimista del DNS",
+  "role": "Distancia",
+  "special": "Orbe DNS",
+  "color": "#bc77ff",
+  "speed": 4.7,
+  "power": 1,
+  "kind": "orb",
+  "order": 1,
+  "motion": {
+    "steps": 7,
+    "bob": 1,
+    "lean": 0.012,
+    "entry": 19,
+    "drop": 16,
+    "beat": [
+      0,
+      0,
+      -1,
+      1
+    ],
+    "shape": "magic"
+  },
+  "guard": {
+    "lean": -0.062,
+    "recoil": 5
+  },
+  "heavyImpactHeights": [
+    109,
+    138,
+    126,
+    91
+  ],
+  "frames": {
+    "idle": {
+      "anchor": 0.54
+    },
+    "light-1": {
+      "anchor": 0.36,
+      "scale": 1.05
+    },
+    "entrance": {
+      "anchor": 0.5,
+      "scale": 1.01
+    },
+    "defeat": {
+      "anchor": 0.53,
+      "scale": 1.02
+    },
+    "special": {
+      "anchor": 0.45,
+      "scale": 1.06
+    },
+    "light-2": {
+      "anchor": 0.43,
+      "scale": 1.04
+    },
+    "light-3": {
+      "anchor": 0.49,
+      "scale": 1.03
+    },
+    "light-4": {
+      "anchor": 0.41,
+      "scale": 1.1
+    },
+    "settle": {
+      "anchor": 0.51,
+      "scale": 1.09
+    },
+    "heavy-1": {
+      "anchor": 0.44,
+      "scale": 1.07
+    },
+    "heavy-4": {
+      "anchor": 0.44,
+      "scale": 1.1
+    },
+    "dash": {
+      "anchor": 0.48,
+      "scale": 1.05
+    },
+    "heavy-2": {
+      "anchor": 0.5,
+      "scale": 1.05
+    },
+    "heavy-3": {
+      "anchor": 0.49,
+      "scale": 1.08
+    },
+    "jump-rise": {
+      "anchor": 0.5,
+      "scale": 1.01
+    },
+    "jump-fall": {
+      "anchor": 0.5,
+      "scale": 1.02
+    },
+    "air-light": {
+      "anchor": 0.44,
+      "scale": 1.02
+    },
+    "air-heavy": {
+      "anchor": 0.45,
+      "scale": 1.01
+    },
+    "guard": {
+      "anchor": 0.52,
+      "scale": 1.03
+    },
+    "walk-5": {
+      "anchor": 0.55
+    },
+    "walk-1": {
+      "anchor": 0.58
+    },
+    "walk-3": {
+      "anchor": 0.55
+    },
+    "walk-6": {
+      "anchor": 0.56
+    },
+    "walk-2": {
+      "anchor": 0.56
+    },
+    "walk-4": {
+      "anchor": 0.57
+    },
+    "guard-recoil": {
+      "anchor": 0.55,
+      "scale": 1.03
+    },
+    "attack-approach": {
+      "anchor": 0.48,
+      "scale": 1.03
+    },
+    "attack-recoil": {
+      "anchor": 0.53,
+      "scale": 1.02
+    },
+    "attack-windup": {
+      "anchor": 0.52,
+      "scale": 1.02
+    },
+    "attack-release": {
+      "anchor": 0.52,
+      "scale": 1.02
+    },
+    "guard-entry": {
+      "anchor": 0.51,
+      "scale": 1.02
+    },
+    "launcher": {
+      "anchor": 0.49
+    },
+    "launcher-windup": {
+      "anchor": 0.51
+    }
+  },
+  "launcher": {
+    "start": 13,
+    "range": 125,
+    "damage": 8
+  }
+}

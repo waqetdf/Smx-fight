@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>SMX Fighters</title>
+<style>__STYLES__</style>
+<main>
+<header><div class="brand"><b>SMX</b> FIGHTERS</div><button class="quiet" id="sound" aria-pressed="false">Sonido: no</button></header>
+<section id="select" aria-labelledby="menu-title">
+<div class="menu-hero">
+ <div class="menu-console">
+  <h1 id="menu-title"><span>SMX</span><em>Fighters</em></h1>
+  <div class="menu-settings">
+   <h2>Modo de juego</h2>
+   <div class="mode" role="group" aria-label="Modo de juego"><button id="solo" aria-pressed="true">Contra CPU</button><button id="dual" aria-pressed="false">2 jugadores local</button><button id="lanToggle">Jugar por LAN</button></div>
+   <div id="lanPanel" class="lan-panel" hidden>
+    <div id="lanJoinControls">
+     <button id="lanHost" class="quiet">Crear sala</button>
+     <label for="lanCode">Código de sala</label>
+     <div class="lan-join"><input id="lanCode" maxlength="6" autocomplete="off" spellcheck="false"><button id="lanJoin" class="quiet">Unirse</button></div>
+    </div>
+    <strong id="lanRoomCode"></strong>
+    <p id="lanStatus" aria-live="polite"></p>
+    <button id="lanLeave" class="quiet" hidden>Salir de la sala</button>
+   </div>
+   <button class="cta" id="start">Combatir</button>
+  </div>
+ </div>
+ <div class="featured" id="featured">
+  <img id="featuredPortrait" alt="">
+  <div class="featured-info" aria-live="polite">
+   <p id="featuredRole"></p>
+   <h2 id="featuredName"></h2>
+   <p id="details"></p>
+  </div>
+ </div>
+</div>
+<div class="selection"><h2>Elige tu luchador</h2><small id="selectionNote" aria-live="polite">Jugador 1</small>
+<div id="localSeats" role="group" aria-label="Cambiar luchador de cada jugador" hidden><button class="quiet" id="pickLocal1">Jugador 1</button><button class="quiet" id="pickLocal2">Jugador 2</button></div></div>
+<div id="roster"></div>
+</section>
+<section id="fight" hidden>
+<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock"></div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
+<div class="controls"><div><p><b>J1</b> <kbd>A</kbd> <kbd>D</kbd> mover · <kbd>Espacio</kbd> lanzador · <kbd>S</kbd> cubrir · <kbd>F</kbd> golpe · <kbd>G</kbd> fuerte · <kbd>H</kbd> especial · <kbd>Q</kbd> dash · <kbd>R</kbd> definitiva</p><p id="twoKeys"><b>J2</b> <kbd>←</kbd> <kbd>→</kbd> mover · <kbd>↑</kbd> lanzador · <kbd>↓</kbd> cubrir · <kbd>J</kbd> golpe · <kbd>K</kbd> fuerte · <kbd>L</kbd> especial · <kbd>U</kbd> dash · <kbd>I</kbd> definitiva</p><p>Mezcla Golpe y Fuerte para encadenar hasta cuatro ataques. Si el lanzador conecta, pulsa Golpe o Fuerte en el primer segundo. Tras cada golpe aéreo, vuelve a pulsar en 12 fotogramas para encadenar hasta tres golpes aéreos. El tercero activa el remate. Un dash perfecto en el aire roba los golpes pendientes del rival. Pulsa Cubre una sola vez antes del impacto para un bloqueo perfecto. Las pulsaciones rápidas solo activan la guardia normal. Tras un bloqueo perfecto, pulsa Golpe para contraatacar con invulnerabilidad. La embestida del dash perfecto también tiene esa protección. La definitiva consume toda la energía y se puede activar una vez por asalto.</p></div><div><button class="quiet" id="pause">Pausa</button> <button class="quiet" id="exit">Salir</button></div><div class="touch" id="touch"></div></div>
+</section></main>
+<script>__SCRIPTS__</script>
+</html>

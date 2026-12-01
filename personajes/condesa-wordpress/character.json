@@ -1,0 +1,164 @@
+{
+  "name": "Condesa WordPress",
+  "role": "Control",
+  "special": "Sello Real",
+  "color": "#ffcb72",
+  "speed": 4.5,
+  "power": 1.05,
+  "kind": "seal",
+  "order": 3,
+  "motion": {
+    "steps": 8,
+    "bob": 0.7,
+    "lean": 0.009,
+    "entry": 22,
+    "drop": 18,
+    "beat": [
+      0,
+      1,
+      1,
+      1
+    ],
+    "shape": "staff"
+  },
+  "guard": {
+    "lean": -0.015,
+    "recoil": 4
+  },
+  "heavyImpactHeights": [
+    114,
+    92,
+    126,
+    84
+  ],
+  "frames": {
+    "idle": {
+      "anchor": 0.49
+    },
+    "light-1": {
+      "anchor": 0.38,
+      "scale": 1.04
+    },
+    "entrance": {
+      "anchor": 0.48,
+      "scale": 1.03
+    },
+    "defeat": {
+      "anchor": 0.52,
+      "scale": 1.01
+    },
+    "special": {
+      "anchor": 0.47,
+      "scale": 1.05
+    },
+    "light-2": {
+      "anchor": 0.43,
+      "scale": 1.05
+    },
+    "light-3": {
+      "anchor": 0.48,
+      "scale": 1.03
+    },
+    "light-4": {
+      "anchor": 0.42,
+      "scale": 1.04
+    },
+    "settle": {
+      "anchor": 0.51,
+      "scale": 1.07
+    },
+    "heavy-1": {
+      "anchor": 0.42,
+      "scale": 1.07
+    },
+    "heavy-4": {
+      "anchor": 0.43,
+      "scale": 1.06
+    },
+    "dash": {
+      "anchor": 0.48,
+      "scale": 1.04
+    },
+    "heavy-2": {
+      "anchor": 0.43,
+      "scale": 1.08
+    },
+    "heavy-3": {
+      "anchor": 0.39,
+      "scale": 1.08
+    },
+    "jump-rise": {
+      "anchor": 0.5,
+      "scale": 1.01
+    },
+    "jump-fall": {
+      "anchor": 0.52,
+      "scale": 1.03
+    },
+    "air-light": {
+      "anchor": 0.44,
+      "scale": 1.02
+    },
+    "air-heavy": {
+      "anchor": 0.47,
+      "scale": 1.01
+    },
+    "guard": {
+      "anchor": 0.53,
+      "scale": 1.03
+    },
+    "walk-5": {
+      "anchor": 0.58
+    },
+    "walk-1": {
+      "anchor": 0.61
+    },
+    "walk-3": {
+      "anchor": 0.59
+    },
+    "walk-6": {
+      "anchor": 0.59
+    },
+    "walk-2": {
+      "anchor": 0.59
+    },
+    "walk-4": {
+      "anchor": 0.6
+    },
+    "guard-recoil": {
+      "anchor": 0.54,
+      "scale": 1.03
+    },
+    "attack-approach": {
+      "anchor": 0.51,
+      "scale": 1.03
+    },
+    "attack-recoil": {
+      "anchor": 0.52,
+      "scale": 1.02
+    },
+    "attack-windup": {
+      "anchor": 0.53,
+      "scale": 1.03
+    },
+    "attack-release": {
+      "anchor": 0.51,
+      "scale": 1.02
+    },
+    "guard-entry": {
+      "anchor": 0.53,
+      "scale": 1.02
+    },
+    "launcher": {
+      "anchor": 0.49
+    },
+    "launcher-windup": {
+      "anchor": 0.51
+    }
+  },
+  "launcher": {
+    "start": 14,
+    "range": 142,
+    "damage": 8
+  }
+}

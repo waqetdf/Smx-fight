@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Build a self-contained SMX Fighters HTML from the character directories."""
+
+import argparse
+import base64
+import json
+import math
+from pathlib import Path
+import re
+
+ROOT = Path(__file__).resolve().parent
+POSES = json.loads((ROOT / "src/poses.json").read_text(encoding="utf-8"))
+OPTIONAL_POSES = {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second"}
+KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
+SHAPES = {"magic", "fist", "staff", "armor", "blade"}
+STAND_POSES = (
+    "idle", "light-1", "light-2", "light-3", "light-4", "heavy-1", "heavy-2",
+    "heavy-3", "heavy-4", "windup", "approach", "recoil", "launcher-windup",
+    "launcher", "air-light", "air-heavy", "air-finisher", "special",
+)
+DEFAULT_MOTION = dict(steps=7, bob=1.5, lean=.02, entry=18, drop=15, beat=[0] * 4, shape="fist")
+DEFAULT_GUARD = dict(lean=.03, recoil=5)
+PNG = b"\x89PNG\r\n\x1a\n"
+
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+
+def number(value, lower, upper):
+    return type(value) in (int, float) and math.isfinite(value) and lower <= value <= upper
+
+
+def data_url(path, media_type, check, embed):
+    data = path.read_bytes()
+    require(check(data), f"Formato de imagen incorrecto en {path.name}")
+    return (
+        f"data:{media_type};base64,{base64.b64encode(data).decode('ascii')}"
+        if embed else ""
+    )
+
+
+def load_character(folder, embed=True):
+    try:
+        profile = json.loads((folder / "character.json").read_text(encoding="utf-8"))
+        require(isinstance(profile, dict), "character.json debe contener un objeto")
+        for field in ("name", "role", "special"):
+            require(isinstance(profile.get(field), str) and profile[field].strip(),
+                    f"'{field}' debe ser texto")
+        require(number(profile.get("speed"), 0.1, 15), "'speed' debe estar entre 0.1 y 15")
+        require(number(profile.get("power"), .1, 4), "'power' debe estar entre 0.1 y 4")
+        require(isinstance(profile.get("color"), str) and re.fullmatch(r"#[\da-fA-F]{6}", profile["color"]),
+                "'color' debe tener formato #RRGGBB")
+        require(profile.get("kind") in KINDS, f"'kind' debe ser uno de {', '.join(sorted(KINDS))}")
+        order = profile.get("order", 100)
+        require(type(order) is int, "'order' debe ser entero")
+
+        motion = {**DEFAULT_MOTION, **profile.get("motion", {})}
+        require(motion["shape"] in SHAPES, "'motion.shape' no reconoce ese estilo")
+        for key, lower, upper in (("steps", 1, 30), ("bob", 0, 10), ("lean", -.2, .2),
+                                  ("entry", 1, 90), ("drop", 1, 90)):
+            require(number(motion[key], lower, upper), f"'motion.{key}' está fuera de rango")
+        beat = motion["beat"]
+        require(isinstance(beat, list) and len(beat) == 4 and
+                all(type(n) is int and -6 <= n <= 24 for n in beat),
+                "'motion.beat' necesita cuatro enteros entre -6 y 24")
+
+        guard = {**DEFAULT_GUARD, **profile.get("guard", {})}
+        require(number(guard["lean"], -.5, .5) and number(guard["recoil"], 0, 25),
+                "'guard' tiene valores fuera de rango")
+        impacts = profile.get("heavyImpactHeights", [109, 132, 120, 95])
+        require(isinstance(impacts, list) and len(impacts) == 4 and
+                all(number(n, 0, 240) for n in impacts),
+                "'heavyImpactHeights' necesita cuatro alturas")
+        idle = profile.get("idle", "idle")
+        require(idle in ("idle", "idle-alternate"), "'idle' debe ser idle o idle-alternate")
+        settings = profile.get("frames", {})
+        require(isinstance(settings, dict), "'frames' debe contener un objeto")
+        require(all(name in POSES for name in settings), "'frames' tiene un nombre de sprite desconocido")
+
+        aliases = profile.get("poseAliases", {})
+        require(isinstance(aliases, dict) and all(
+            name in POSES and name is not None and source in POSES and
+            source is not None and source not in aliases
+            for name, source in aliases.items()
+        ), "'poseAliases' debe enlazar poses directas")
+
+        light_arcs = profile.get("lightArcs")
+        if light_arcs is not None:
+            require(isinstance(light_arcs, list) and len(light_arcs) == 4 and all(
+                isinstance(arc, list) and len(arc) == 7
+                and all(number(value, -600, 600) for value in arc)
+                and arc[2] > 4 and arc[3] > 4 for arc in light_arcs
+            ), "'lightArcs' necesita cuatro arcos válidos")
+        frames = []
+        for name in POSES:
+            if name is None or (name == "idle-alternate" and idle != name):
+                frames.append(None)
+                continue
+            sprite = folder / "sprites" / f"{aliases.get(name, name)}.png"
+            if name in OPTIONAL_POSES and not sprite.is_file():
+                require(name not in settings, f"Falta el sprite opcional configurado: {name}.png")
+                frames.append(None)
+                continue
+            spec = settings.get(name, {})
+            anchor, scale = spec.get("anchor", .5), spec.get("scale", 1)
+            require(number(anchor, 0, 1) and number(scale, .4, 2),
+                    f"Revisa el anclaje y escala de {name}")
+            frame = {
+                "src": data_url(sprite, "image/png",
+                                lambda data: data.startswith(PNG), embed),
+                "anchor": anchor, "scale": scale,
+            }
+            if "blade" in spec:
+                blade = spec["blade"]
+                require(isinstance(blade, list) and len(blade) == 3 and all(
+                    isinstance(point, list) and len(point) == 2 and
+                    all(number(value, 0, 1) for value in point) for point in blade
+                ) and blade[0] != blade[2], f"'blade' de {name} necesita base, centro y punta")
+                frame["blade"] = blade
+            frames.append(frame)
+
+
+        profile.update(
+            slug=folder.name, order=order, motion=motion, guard=guard,
+            heavyImpactHeights=impacts, idlePose=POSES.index(idle), frames=frames,
+            portrait=data_url(folder / "portrait.webp", "image/webp",
+                              lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
+        )
+        if profile["kind"] == "stand":
+            require("specialMove" in profile, "Configura el especial del Stand")
+            stand_aliases = profile.get("standAliases", {})
+            require(isinstance(stand_aliases, dict) and all(
+                pose in STAND_POSES and isinstance(asset, str)
+                and re.fullmatch(r"[a-z0-9-]+", asset) for pose, asset in stand_aliases.items()
+            ), "'standAliases' debe enlazar poses del Stand con nombres de archivo")
+            assets = {stand_aliases.get(pose, pose) for pose in STAND_POSES}
+            anchors = profile.get("standAnchors", {})
+            require(isinstance(anchors, dict) and set(anchors) == assets
+                    and all(isinstance(point, list) and len(point) == 2
+                            and all(number(value, 0, 1) for value in point)
+                            for point in anchors.values()),
+                    "'standAnchors' necesita un punto por pose del Stand")
+            profile["standSprites"] = {
+                pose: data_url(folder / "sprites" / f"stand-{pose}.png", "image/png",
+                               lambda data: data.startswith(PNG), embed)
+                for pose in sorted(assets)
+            }
+        if "launcher" in profile:
+            launcher = profile["launcher"]
+            require(isinstance(launcher, dict) and type(launcher.get("start")) is int
+                    and 6 <= launcher["start"] <= 22
+                    and number(launcher.get("range"), 70, 180)
+                    and number(launcher.get("damage"), 1, 25),
+                    "Configura start, range y damage en 'launcher'")
+        if "specialMove" in profile:
+            move = profile["specialMove"]
+            require(isinstance(move, dict) and all(number(move.get(k), 1, 600)
+                    for k in ("start", "end", "damage")) and move["end"] > move["start"],
+                    "Configura start, end y damage en 'specialMove'")
+            keys = ("speed", "radius") if profile["kind"] in {"orb", "bolt", "seal"} else ("range",)
+            require(all(number(move.get(k), 1, 600) for k in keys),
+                    f"'specialMove' necesita también {', '.join(keys)}")
+        return profile
+    except (OSError, ValueError, TypeError, AttributeError) as error:
+        raise ValueError(f"{folder.name}: {error}") from error
+
+
+def load_roster(directory, embed=True):
+    folders = sorted(folder for folder in directory.iterdir() if folder.is_dir() and not folder.name.startswith("."))
+    require(len(folders) >= 2, "El juego necesita al menos dos carpetas de personaje")
+    return sorted((load_character(folder, embed) for folder in folders),
+                  key=lambda fighter: (fighter["order"], fighter["slug"]))
+
+
+def build_script(roster, lan=False):
+    src = ROOT / "src"
+    data = json.dumps(roster, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
+    data = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    return "\n".join((src / part).read_text(encoding="utf-8")
+                     for part in ("menu.js", "definitivas.js", "combate.js", "lan.js", "render.js")).replace("__FIGHTERS__", data, 1).replace("__LAN_ENABLED__", "true" if lan else "false", 1)
+
+
+def build(output, lan=False):
+    roster = load_roster(ROOT / "personajes")
+    src = ROOT / "src"
+    html = (src / "juego.html").read_text(encoding="utf-8")
+    html = html.replace("__STYLES__", (src / "estilos.css").read_text(encoding="utf-8"), 1)
+    html = html.replace("__SCRIPTS__", build_script(roster, lan), 1)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(html, encoding="utf-8")
+    return len(roster)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--salida", type=Path, default=ROOT / "dist/smx-fighters.html",
+                        help="ruta del archivo HTML generado")
+    options = parser.parse_args()
+    try:
+        count = build(options.salida)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"No se pudo construir el juego: {error}\n")
+    print(f"{count} luchadores · {options.salida}")
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,176 @@
+{
+  "name": "Joestar Calvenstein",
+  "role": "Luchador con Stand",
+  "special": "Ráfaga Esmeralda",
+  "color": "#65ffc4",
+  "speed": 4.45,
+  "power": 1,
+  "kind": "stand",
+  "order": 6,
+  "motion": {
+    "steps": 8,
+    "bob": 1,
+    "lean": 0.02,
+    "entry": 21,
+    "drop": 16,
+    "beat": [
+      0,
+      1,
+      0,
+      2
+    ],
+    "shape": "fist"
+  },
+  "launcher": {
+    "start": 13,
+    "range": 139,
+    "damage": 9
+  },
+  "specialMove": {
+    "start": 18,
+    "end": 48,
+    "range": 188,
+    "damage": 24
+  },
+  "standAnchors": {
+    "idle": [
+      0.53,
+      0.27
+    ],
+    "light-1": [
+      0.42,
+      0.27
+    ],
+    "light-2": [
+      0.43,
+      0.27
+    ],
+    "light-3": [
+      0.35,
+      0.27
+    ],
+    "light-4": [
+      0.34,
+      0.23
+    ],
+    "heavy-1": [
+      0.43,
+      0.27
+    ],
+    "heavy-2": [
+      0.67,
+      0.35
+    ],
+    "heavy-3": [
+      0.47,
+      0.28
+    ],
+    "heavy-4": [
+      0.37,
+      0.25
+    ],
+    "windup": [
+      0.66,
+      0.25
+    ],
+    "approach": [
+      0.4,
+      0.26
+    ],
+    "recoil": [
+      0.57,
+      0.2
+    ],
+    "launcher-windup": [
+      0.56,
+      0.31
+    ],
+    "launcher": [
+      0.65,
+      0.34
+    ],
+    "air-light": [
+      0.48,
+      0.29
+    ],
+    "air-heavy": [
+      0.59,
+      0.37
+    ],
+    "air-finisher": [
+      0.53,
+      0.45
+    ],
+    "special": [
+      0.46,
+      0.28
+    ]
+  },
+  "poseAliases": {
+    "light-1": "idle",
+    "light-2": "idle",
+    "light-3": "idle",
+    "light-4": "idle",
+    "heavy-1": "idle",
+    "heavy-2": "idle",
+    "heavy-3": "idle",
+    "heavy-4": "idle",
+    "special": "idle",
+    "launcher-windup": "guard-entry",
+    "launcher": "settle",
+    "air-light": "jump-rise",
+    "air-heavy": "jump-fall",
+    "air-finisher": "jump-rise",
+    "attack-windup": "idle",
+    "attack-approach": "settle",
+    "attack-release": "idle",
+    "attack-recoil": "settle"
+  },
+  "frames": {
+    "walk-1": {
+      "anchor": 0.41
+    },
+    "walk-2": {
+      "anchor": 0.6
+    },
+    "walk-3": {
+      "anchor": 0.57
+    },
+    "walk-4": {
+      "anchor": 0.43
+    },
+    "walk-5": {
+      "anchor": 0.59
+    },
+    "walk-6": {
+      "anchor": 0.59
+    },
+    "dash": {
+      "anchor": 0.66
+    },
+    "guard": {
+      "anchor": 0.46
+    },
+    "guard-entry": {
+      "anchor": 0.53
+    },
+    "guard-recoil": {
+      "anchor": 0.46
+    },
+    "jump-rise": {
+      "anchor": 0.41
+    },
+    "jump-fall": {
+      "anchor": 0.46
+    },
+    "air-light": {
+      "anchor": 0.41
+    },
+    "air-finisher": {
+      "anchor": 0.41
+    },
+    "air-heavy": {
+      "anchor": 0.46
+    }
+  }
+}
