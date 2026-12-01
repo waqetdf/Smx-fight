@@ -153,6 +153,11 @@ def load_character(folder, embed=True):
                                lambda data: data.startswith(PNG), embed)
                 for pose in sorted(assets)
             }
+        reach = profile.get("attackReach", {})
+        require(isinstance(reach, dict) and all(
+            action in {"light", "heavy", "air", "launcher"} and number(extra, 0, 60)
+            for action, extra in reach.items()
+        ), "'attackReach' admite entre 0 y 60 unidades extra por tipo de ataque")
         if "launcher" in profile:
             launcher = profile["launcher"]
             require(isinstance(launcher, dict) and type(launcher.get("start")) is int

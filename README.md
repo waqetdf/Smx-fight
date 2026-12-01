@@ -27,6 +27,7 @@ Cada luchador tiene sus propios ajustes de animación y combate. Puedes usar los
 | Campo | Función |
 | --- | --- |
 | `kind` | Comportamiento del especial. Opciones disponibles: `orb`, `bolt`, `seal`, `quake` y `dash`. |
+| `attackReach` | Opcional. Añade alcance a los golpes ligeros, fuertes, aéreos o al lanzador con `light`, `heavy`, `air` y `launcher`. |
 | `launcher` | Opcional. Define el inicio en fotogramas, alcance y daño del lanzador con `start`, `range` y `damage`. Los sprites `launcher.png` y `launcher-windup.png` personalizan el impacto y la preparación. |
 | `air-second.png` | Sprite opcional para el segundo golpe de la cadena aérea. La elección de Golpe o Fuerte mantiene sus tiempos y daño. |
 | `specialMove` | Opcional. Ajusta `start`, `end` y `damage` del especial. Para proyectiles añade `speed` y `radius`. Para los otros tipos, añade `range`. Los tiempos se expresan en fotogramas de simulación. |

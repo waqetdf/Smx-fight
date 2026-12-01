@@ -333,10 +333,11 @@ function normalTrail(p,blend){
  ctx.save();ctx.globalAlpha=(1-t)*.8;
  const tail=sweep-(sweep-start)*(.78-t*.48);
  if(style==='magic'){
-  ring(x,y,rx,ry,p.f.color,3,tail,sweep,angle,end<start);
+  const extended=rx+(p.f.attackReach?.[a.type]??0);
+  ring(x,y,extended,ry,p.f.color,3,tail,sweep,angle,end<start);
   for(let i=0;i<5;i++){
    const phase=sweep-(sweep-tail)*i/5;
-   const [px,py]=arcPoint(x,y,rx,ry,angle,phase);
+   const [px,py]=arcPoint(x,y,extended,ry,angle,phase);
    const r=(finish?8:5)-i*.75;
    poly([[px-r,py],[px,py-r],[px+r,py],[px,py+r]],i%2?p.f.color:'#f3d9ff');
   }
@@ -374,7 +375,7 @@ function airTrail(p,blend){
  if(t<0||t>=1)return;
  const heavy=a.type==='air-heavy', finish=-1.05+easeOut(t)*(heavy?2.45:1.75);
  ctx.save();ctx.globalAlpha=(1-t)*.78;
- cutRibbon(51,heavy?-80:-107,heavy?83:63,heavy?53:27,heavy?.47:-.12,
+ cutRibbon(51,heavy?-80:-107,(heavy?83:63)+(p.f.attackReach?.air??0),heavy?53:27,heavy?.47:-.12,
   Math.max(-1.05,finish-.9),finish,p.f.color,heavy?11:7);
  ctx.restore();
 }
@@ -387,7 +388,7 @@ function launcherTrail(p,blend){
  const shape=p.f.motion.shape;
  const x=shape==='staff'?70:45,y=shape==='armor'?-83:-107;
  const sweep=.9-easeOut(t)*2.4;
- cutRibbon(x,y,shape==='staff'?86:59,58,-.34,sweep+.65,sweep,p.f.color,shape==='armor'?13:8);
+ cutRibbon(x,y,(shape==='staff'?86:59)+(p.f.attackReach?.launcher??0),58,-.34,sweep+.65,sweep,p.f.color,shape==='armor'?13:8);
  if(shape==='magic')sigil(x+24,y+12,12+t*13,t*3,'#edd3ff');
  else if(shape==='fist')line([[x-8,y+28],[x+10,y+11],[x+2,y-2],[x+33,y-24]],'#d9faff',3);
  else if(shape==='armor')ring(x,y+21,13+t*20,7+t*16,'#ffd3e6',3);

@@ -169,5 +169,18 @@
     "start": 13,
     "range": 125,
     "damage": 8
+  },
+  "attackReach": {
+    "light": 24,
+    "heavy": 31,
+    "air": 20,
+    "launcher": 24
+  },
+  "specialMove": {
+    "start": 15,
+    "end": 39,
+    "damage": 18,
+    "speed": 8,
+    "radius": 28
   }
 }

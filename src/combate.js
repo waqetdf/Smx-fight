@@ -368,7 +368,7 @@ function attack(p,type,step=0,queued=[]){
   const move=(type==='heavy'?heavyChain:chain)[step], beat=p.f.motion.beat[step]-(type==='light'&&hasOds(p,3)?3:0);
   data={
    ...move,
-   range:move.range+(p.f.kind==='stand'?25:0),
+   range:move.range+(p.f.attackReach?.[type]??0)+(p.f.kind==='stand'?25:0),
    drive:p.f.kind==='stand'?0:move.drive,
    height:type==='heavy'?p.f.heavyImpactHeights[step]:move.height,
    start:move.start+beat,
@@ -390,7 +390,7 @@ function launchBlockCounter(p){
 }
 function launchAttack(p){
  const move=p.f.launcher??{start:12,range:113,damage:9};
- const data={...move,end:move.start+22,height:105};
+ const data={...move,range:move.range+(p.f.attackReach?.launcher??0),end:move.start+22,height:105};
  p.walk=0;p.moveVelocity=0;
  p.attack={type:'launcher',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'launcher');
@@ -400,7 +400,7 @@ function airAttack(p,type){
  const finisher=p.airChain.count===maxAirFollowups;
  const move=finisher?{...airFinisher,pose:p.f.frames[airFinisher.pose]?airFinisher.pose:airMoves.heavy.pose}:airMoves[type];
  const pose=p.airChain.count===2&&p.f.frames[67]?67:move.pose;
- const data={...move,pose,range:Math.max(move.range+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)};
+ const data={...move,pose,range:Math.max(move.range+(p.f.attackReach?.air??0)+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)};
  p.airChain.stolen=false;
  p.attack={type:finisher?'air-finisher':'air-'+type,data,t:0,done:false,step:null,queued:[],started:match.age};
 }

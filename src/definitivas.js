@@ -7,7 +7,7 @@ const ultimates={
  'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
- dns:{name:'Colapso de dominios',start:27,end:62,damage:47,height:114,speed:13,radius:36,flight:45},
+ dns:{name:'Colapso de dominios',start:27,end:62,damage:47,height:114,speed:13,radius:42,flight:59},
  ods:{name:'Descarga 255',start:19,end:55,damage:50,height:114,speed:24,radius:23,flight:28},
  wp:{name:'Edicto de la corona',start:29,end:70,damage:57,height:16,range:298,grounded:true},
  java:{name:'Ruptura de núcleo',start:22,end:65,damage:64,height:109,range:148,drive:10},
