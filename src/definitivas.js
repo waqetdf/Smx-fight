@@ -6,6 +6,18 @@ const ultimates={
  'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
  'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
+const superMoves={
+ dns:{name:'Colapso de dominios',start:27,end:62,damage:47,height:114,speed:13,radius:36,flight:45},
+ ods:{name:'Descarga 255',start:19,end:55,damage:50,height:114,speed:24,radius:23,flight:28},
+ wp:{name:'Edicto de la corona',start:29,end:70,damage:57,height:16,range:298,grounded:true},
+ java:{name:'Ruptura de núcleo',start:22,end:65,damage:64,height:109,range:148,drive:10},
+ iai:{name:'Corte fuera del tiempo',start:24,end:64,damage:58,height:105,range:245},
+ stand:{name:'Aluvión de tokens',start:20,end:66,damage:52,height:116,range:215},
+};
+const superPoses=['super-windup','super-impact','super-recoil'];
+function superPhase(attack,time=attack.t){
+ return time<attack.data.start?0:time<attack.data.start+14?1:2;
+}
 const odsFrames=300;
 const odsIcons=__ODS_ICONS__.map(src=>{
  const icon=new Image();
@@ -55,7 +67,7 @@ function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultim
 function superReady(p){return !!activeUltimate(p)&&p.power>=maxEnergy&&p.overcharge>=maxEnergy}
 function launchSuper(p){
  p.power=0;p.overcharge=0;p.walk=0;p.moveVelocity=0;
- const data={start:23,end:60,range:255,damage:54,height:112};
+ const data={...superMoves[ultimateInfo(p).kind]};
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'super');
  tone(100,.38,520);

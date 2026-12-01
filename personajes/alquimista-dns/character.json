@@ -154,6 +154,15 @@
     },
     "launcher-windup": {
       "anchor": 0.51
+    },
+    "super-windup": {
+      "anchor": 0.49
+    },
+    "super-impact": {
+      "anchor": 0.42
+    },
+    "super-recoil": {
+      "anchor": 0.49
     }
   },
   "launcher": {

@@ -66,5 +66,8 @@
   "launcher",
   "launcher-windup",
   "air-finisher",
-  "air-second"
+  "air-second",
+  "super-windup",
+  "super-impact",
+  "super-recoil"
 ]

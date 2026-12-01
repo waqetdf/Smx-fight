@@ -441,6 +441,15 @@
           0.018
         ]
       ]
+    },
+    "super-windup": {
+      "anchor": 0.6
+    },
+    "super-impact": {
+      "anchor": 0.43
+    },
+    "super-recoil": {
+      "anchor": 0.6
     }
   },
   "lightArcs": [

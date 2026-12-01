@@ -99,3 +99,15 @@ Consume las dos barras y puedes volver a cargarlas durante la definitiva.
 El choque simultáneo y el remate de un combo aéreo separan a los dos
 luchadores. En el remate, el atacante retrocede y el rival sale despedido
 en diagonal hacia el suelo.
+
+### Superataques de barra roja
+
+Cada superataque tiene sus propios sprites de preparación, impacto y
+recuperación. En el caso de Joestar, estas tres poses pertenecen al Stand.
+
+- **Colapso de dominios** (Alquimista del DNS). Envía un orbe orbital de gran tamaño.
+- **Descarga 255** (Cisco Man). Lanza un relámpago de gran velocidad.
+- **Edicto de la corona** (Condesa WordPress). Golpea el suelo y levanta columnas.
+- **Ruptura de núcleo** (Java Smasher). Embiste con ambos guanteletes.
+- **Corte fuera del tiempo** (Juanan). Desenvaina y encadena cortes de largo alcance.
+- **Aluvión de tokens** (Joestar Calvenstein). Su Stand lanza una ráfaga de puños espectrales.

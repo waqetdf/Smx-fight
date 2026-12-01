@@ -65,7 +65,10 @@ function spritePose(p,blend=1){
  if(a?.type==='rush')return a.t<a.data.start-2?15:a.t<a.data.start+10?14:attackRecoilPose;
  if(a?.type==='air-finisher'&&a.t>=Math.max(1,a.data.start-14))return a.data.pose;
  if(a?.data.landing&&a.t>=a.data.start-4&&a.t<a.data.start+16)return a.data.pose;
- if(a?.type==='super')return a.t<a.data.start?attackWindupPose:a.t<a.data.start+13?7:attackRecoilPose;
+ if(a?.type==='super'){
+  const phase=superPhase(a);
+  return p.f.frames[68+phase]?68+phase:p.f.kind==='stand'?idlePose(p):[attackWindupPose,7,attackRecoilPose][phase];
+ }
  if(a?.type==='special'){
   if(p.y===0){
    if(a.t>=2&&a.t<a.data.start-3)return attackApproachPose;
@@ -431,10 +434,11 @@ function spriteSize(p,pose,sprite){
  const scale=1.84*bodyScale;
  return {w:Math.round(sprite.naturalWidth*scale),h:Math.round(sprite.naturalHeight*scale)};
 }
-function standPose(attack, time){
+function standPose(attack,time,hasSuperSprites=false){
  if(!attack)return 'idle';
  const {type,data,step}=attack;
  const impact=time-data.start;
+ if(type==='super'&&hasSuperSprites)return superPoses[superPhase(attack,time)];
  if(impact<0){
   if(type==='launcher')return time<data.start-3?'launcher-windup':'approach';
   return time<data.start-3?'windup':'approach';
@@ -450,10 +454,10 @@ function drawStand(p,blend){
  const sprites=standSprites[p.id];
  const a=p.attack, time=(a?.t??0)+blend-1;
  const impact=time-(a?.data.start??0);
- const special=a?.type==='special';
- const active=!!a&&impact>=0&&impact<(special?17:10);
+ const special=a?.type==='special', superHit=a?.type==='super';
+ const active=!!a&&impact>=0&&impact<(special?17:superHit?14:10);
  const deploy=a?clamp(Math.min((time+2)/a.data.start,(a.data.end-time)/11),0,1):0;
- const pose=standPose(a,time);
+ const pose=standPose(a,time,!!sprites['super-impact']);
  const asset=p.f.standAliases?.[pose]??pose;
  const art=sprites[asset];
  if(!art?.complete||!art.naturalWidth)return;
@@ -473,7 +477,7 @@ function drawStand(p,blend){
    ctx.drawImage(art,left-i*4,top+i*3,w,h);
   }
   ctx.globalAlpha=1;
-  const pulse=1-impact/(special?17:10);
+  const pulse=1-impact/(special?17:superHit?14:10);
   const reach=a.data.range-16, height=-(a.data.height??112);
   ctx.strokeStyle=p.f.color;
   ctx.globalAlpha=pulse*.85;
@@ -720,7 +724,22 @@ function drawProjectile(shot,blend){
  const time=match.age+blend,r=shot.d.radius;
  ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
  glow(0,0,r*2.7,shot.color+'aa');
- if(shot.kind==='token'){
+ if(shot.kind==='super-orb'){
+  for(let i=3;i>=1;i--){
+   const angle=time*.19+i*2.094;
+   ring(-i*13,0,r*(1.15-i*.12),r*.63,'#cb8aff',3,0,Math.PI*2,angle);
+   ellipse(Math.cos(angle)*r*.9-i*9,Math.sin(angle)*r*.7,6,6,'#ffe9ff');
+  }
+  sigil(0,0,r*.78,-time*.08,'#f3d9ff');
+  ellipse(2,0,r*.31,r*.29,'#fff1ff');
+ }else if(shot.kind==='super-bolt'){
+  for(let i=0;i<5;i++){
+   const y=(i-2)*12, wave=Math.sin(time*.6+i)*7;
+   line([[-112,y*.55],[-76,y+wave],[-59,y*.6],[-29,y+wave],[19,0]],i%2?'#e4faff':'#55bfff',i===2?6:3);
+  }
+  ring(7,0,18,16,'#e1faff',3);
+  ellipse(10,0,10,7,'#fff');
+ }else if(shot.kind==='token'){
   for(let i=3;i>=1;i--){
    const shift=-i*14, size=r*(1-i*.14);
    poly([[shift-size,0],[shift,-size*.58],[shift+size,0],[shift,size*.58]],'#43ecb484');
@@ -976,21 +995,64 @@ function drawOdsWheels(blend){
 function superEffects(p,x,y,blend){
  const a=p.attack;
  if(a?.type!=='super')return;
- const t=a.t+blend-1-a.data.start;
- if(t<-a.data.start||t>20)return;
+ const t=a.t+blend-1-a.data.start, kind=ultimateInfo(p).kind, color=p.f.color;
+ if(t<-a.data.start||t>23)return;
  ctx.save();ctx.translate(x,y-112);ctx.scale(p.face,1);
  if(t<0){
   const charge=clamp(1+t/a.data.start,0,1);
-  glow(42,0,35+56*charge,'#ff453cb0');
-  sigil(42,0,66-36*charge,t*.16,p.f.color);
-  ring(42,0,35+19*charge,23+11*charge,'#fff0c1',3);
- }else{
-  const time=t/20, reach=180+easeOut(time)*64;
-  ctx.globalAlpha=1-time;
-  glow(reach,0,110,'#ff453cb0');
-  poly([[27,-19],[reach,-51],[reach+25,0],[reach,50],[27,19]],p.f.color+'66',p.f.color,4);
-  line([[27,0],[reach+22,0]],'#fff1d2',6);
-  ring(reach,0,28+time*36,54+time*36,'#ff7b5f',5);
+  const height=kind==='wp'?-37:kind==='iai'?31:0;
+  glow(40,height,26+55*charge,color+'83');
+  if(['dns','wp','stand'].includes(kind))sigil(42,height,65-37*charge,t*.16,color);
+  else for(let i=0;i<3;i++)line([[25+i*13,height+13],[45+i*13,height-8],[54+i*13,height+1]],color,2);
+  ring(42,height,28+20*charge,18+10*charge,'#fff0c1',2);
+  ctx.restore();return;
+ }
+ const progress=t/23, reach=a.data.range??145;
+ ctx.globalAlpha=1-progress;
+ switch(kind){
+  case 'dns':
+   for(let i=0;i<3;i++)sigil(49+i*28,(i-1)*21,22+progress*28,(i%2?1:-1)*t*.15,'#edc3ff');
+   break;
+  case 'ods':
+   for(let i=0;i<7;i++){
+    const height=(i-3)*13;
+    line([[26,height],[64,height*.75],[82,height+7],[115+progress*42,height*.4]],i%2?'#fbfdff':'#55bfff',3);
+   }
+   break;
+  case 'wp':
+   for(let i=0;i<4;i++){
+    const column=48+i*reach*.22, height=94-Math.sin(progress*Math.PI)*46;
+    glow(column,height,54,'#ffc34790');
+    poly([[column-30,102],[column-18,height],[column+17,height],[column+30,102]],
+      i%2?'#ffe89a':'#59baff','#fff4ce',2);
+   }
+   ring(reach*.49,105,66+progress*98,11+progress*19,'#ffec9f',5);
+   break;
+  case 'java':
+   for(let i=0;i<5;i++){
+    const height=(i-2)*19;
+    poly([[20,height+7],[reach-24,height-5],[reach+20,height],[reach-22,height+9]],
+      i%2?'#ffd0e1':'#ff699f');
+   }
+   ring(reach-30,0,29+progress*41,56+progress*20,'#ffc8db',5);
+   break;
+  case 'iai':
+   for(let i=0;i<4;i++){
+    const delay=i*3;
+    if(t<delay)continue;
+    ctx.save();ctx.rotate((i%2?1:-1)*(.18+i*.06));
+    line([[28,-23+i*13],[reach-24,-36+i*16],[reach+17,-27+i*14]],'#52ffe4',i===0?8:4);
+    line([[39,-23+i*13],[reach-27,-36+i*16]],'#f6ffff',2);
+    ctx.restore();
+   }
+   break;
+  case 'stand':
+   for(let i=0;i<7;i++){
+    const height=(i%4-1.5)*22, tip=reach-((i*37)%85)+(t%4)*7;
+    line([[31,height+5],[tip-31,height],[tip,height-3]],i%2?'#e1fff1':'#70ffc0',i%3===0?7:3);
+    poly([[tip-10,height],[tip,height-8],[tip+11,height],[tip,height+8]],'#adffd3');
+   }
+   break;
  }
  ctx.restore();
 }

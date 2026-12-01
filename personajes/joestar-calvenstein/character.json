@@ -104,6 +104,18 @@
     "special": [
       0.46,
       0.28
+    ],
+    "super-windup": [
+      0.64,
+      0.25
+    ],
+    "super-impact": [
+      0.52,
+      0.23
+    ],
+    "super-recoil": [
+      0.62,
+      0.24
     ]
   },
   "poseAliases": {

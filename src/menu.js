@@ -50,6 +50,7 @@ function roster(){
  $('featuredName').textContent=featured.name;
  const ultimate=ultimates[featured.slug];
  $('details').textContent='Especial · '+featured.special+(ultimate?' | Definitiva · '+ultimate.name+' — '+ultimate.description:'');
+ if(ultimate)$('details').textContent+=' | Barra roja · '+superMoves[ultimate.kind].name;
  $('start').hidden=lanRoom?.role==='guest';
  $('start').disabled=local&&(rival===null||(lanRoom?.role==='host'&&!lanRoom.connected));
 }

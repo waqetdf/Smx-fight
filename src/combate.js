@@ -198,7 +198,8 @@ function hud(){
   dashMeter.value=dashRecharge-remaining;
   dashMeter.dataset.ready=String(remaining===0);
   const ultimate=$('ultimate'+i),u=activeUltimate(p);
-  ultimate.textContent=superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'';
+  ultimate.textContent=p.attack?.type==='super'?p.attack.data.name:
+   superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'';
   $('round'+i).textContent='◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]);
  });$('clock').textContent=Math.ceil(match.timer);
 }
@@ -477,6 +478,7 @@ function defenseFrame(p,a){
  const {data,type,step}=a;
  if(step===lastStrike)return data.start+(type==='heavy'?23:21);
  if(type==='rush')return data.start+8;
+ if(type==='super')return data.start+17;
  if(type==='special')return data.start+(p.f.kind==='dash'?10:8);
  return data.start+(a.done?2:5);
 }
@@ -591,7 +593,10 @@ function update(){
   if(!a)continue;
   const d=a.data;
   a.t++;
-  if(d.drive&&!d.landing&&a.t<=d.start)p.x=clamp(p.x+p.face*d.drive,52,W-52);
+  if(d.drive&&!d.landing&&a.t<=d.start&&(a.type!=='super'||a.t>=d.start-9)){
+   const distance=a.type==='super'?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):d.drive;
+   p.x=clamp(p.x+p.face*Math.min(d.drive,distance),52,W-52);
+  }
   if(d.landing&&a.t>=d.start-6&&a.t<=d.start){
    const target=match.p[1-i];
    const space=Math.max(0,(target.x-p.x)*p.face-72);
@@ -606,14 +611,19 @@ function update(){
   if(a.t===d.start){
    if(d.compiled){match.shake=12;burst(p.x+p.face*120,floor+p.y-108,'#ddff89',22);tone(195,.2,48)}
    if(a.type==='super'){
-    match.shake=17;burst(p.x+p.face*120,floor+p.y-107,'#ff553d',29);tone(175,.34,42);
+    match.shake=d.grounded?21:15;burst(p.x+p.face*90,floor+p.y-d.height,p.f.color,29);
+    tone(d.speed?290:175,.34,d.speed?90:42);
    }
    if(a.type==='special'&&p.f.kind==='quake')match.shake=13;
-   if(d.speed)match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(hasOds(p,8)?1.4:1),d,color:p.f.color,kind:p.f.kind});
+   if(d.speed){
+    const superHit=a.type==='super', kind=superHit?'super-'+p.f.kind:p.f.kind;
+    match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(hasOds(p,8)?1.4:1),
+     d,color:p.f.color,kind,superHit,until:d.flight?match.age+d.flight:undefined});
+   }
    else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),p.f.color,9);tone(170,.08,80)}
   }
   const relativeY=q.y-p.y;
-  const vertical=a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
+  const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
   const reach=d.range&&vertical&&!a.done&&a.t>=d.start
    &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?9:4);
   if(!reach||(d.landing&&q.y===0))return;
@@ -642,7 +652,7 @@ function update(){
    const origin=q.dodge.origin, toward=(origin-lastX)*s.v>=0;
    if(withinY&&(withinX(q.x)||(toward&&withinX(origin)))&&perfectDash(q))s.evaded=true;
   }else if(!invulnerable(q)&&withinY&&withinX(q.x)){
-   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v)});return false;
+   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v),superHit:s.superHit});return false;
   }
   return s.x>-80&&s.x<W+80;
  });
