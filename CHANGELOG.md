@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Menú de pausa
+
+- La arena ocupa la pantalla durante el combate. Esc abre el menú con
+  Continuar, Controles, Ajustes y Salir de la partida.
+
 ## Animaciones de ataque
 
 - Los ataques por piezas, activados por defecto, usan hasta 16 niveles de

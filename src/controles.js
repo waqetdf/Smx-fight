@@ -135,7 +135,7 @@ function pollGamepads(){
   const seat=[controls.firstPad,1-controls.firstPad].find(i=>assignedPads[i]===null);
   if(seat!==undefined)assignedPads[seat]=pad.index;
  }
- if(live&&!paused&&(document.hasFocus?.()??true)){
+ if(live&&!paused&&pauseMenu.hidden&&(document.hasFocus?.()??true)){
   const shared=local&&!lanRoom&&!match.training;
   const seats=shared?assignedPads.map(index=>pads.find(pad=>pad.index===index)):[pads[0]];
   seats.forEach((pad,seat)=>{
@@ -160,6 +160,7 @@ $('openControls').onclick=()=>{
  if(!panel.hidden){renderBindings();$('controlPlayer').focus()}
 };
 $('closeControls').onclick=()=>{
+ if(live&&!pauseMenu.hidden){setPausePage('main');return}
  $('bindingsPanel').hidden=true;captureControl=null;
  $('openControls').setAttribute('aria-expanded','false');$('openControls').focus();
 };

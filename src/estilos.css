@@ -99,3 +99,15 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .settings-panel select{background:#242638;border:1px solid #ffffff38;color:#fafafa;font:inherit;padding:5px}
 #qualityStatus{margin:0;color:var(--muted);font-size:13px}
 #qualityStatus:empty{display:none}
+
+#fight{position:fixed;inset:0;display:grid;place-items:center;padding:0;background:#0b0c13}
+#fight .arena{width:min(100vw,177.777dvh);max-height:none;border:0}
+#fight .touch{position:absolute;inset:auto 12px 10px;justify-content:space-between}
+.pause-menu{width:min(570px,calc(100vw - 28px));max-height:calc(100dvh - 28px);padding:clamp(16px,4vw,28px);border:1px solid #ffffff3d;border-radius:10px;background:#111522;color:#fff;overflow:auto}
+.pause-menu::backdrop{background:#070910bb}
+.pause-menu h2{color:var(--acid);margin-bottom:18px}
+.pause-actions{display:grid;gap:8px}
+.pause-actions button{min-height:44px}
+.pause-back{margin-top:16px}
+.pause-menu .controls{display:block}
+.pause-menu .controls p+p{margin-top:8px}

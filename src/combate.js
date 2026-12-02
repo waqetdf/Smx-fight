@@ -19,8 +19,8 @@ function start(ids){
  unlockSound();
  const training=trainingMode&&!lanRoom?{}:null;
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training,timeLimit:training?0:roundTime};live=true;paused=false;
- $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
- $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();warmMatchSprites(ids);if(match.training)beginTraining();draw();canvas.focus({preventScroll:true});
+ closePauseMenu();showFight(true);$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;
+ $('rematch').hidden=false;beginRound();warmMatchSprites(ids);if(match.training)beginTraining();draw();canvas.focus({preventScroll:true});
 }
 $('start').onclick=()=>{
  if(lanRoom?.role==='guest'||local&&rival===null)return;
@@ -28,16 +28,67 @@ $('start').onclick=()=>{
  start([selected,local?rival:pool[Math.floor(Math.random()*pool.length)]]);
 };
 $('rematch').onclick=()=>start(match.ids);
-function exit(){if(lanRoom?.role==='guest'){leaveLan();return}live=false;paused=false;clearInput();$('fight').hidden=true;$('select').hidden=false;$('start').focus()}
-$('exit').onclick=$('change').onclick=exit;
+const pauseMenu=$('pauseMenu');
+pauseMenu.hidden=true;
+let pausePage='main';
+function showFight(active){
+ $('menuHeader').hidden=active;
+ $('settingsHome').hidden=active;
+ $('select').hidden=active;
+ $('fight').hidden=!active;
+}
+function setPausePage(page,focus=true){
+ pausePage=page;
+ captureControl=null;
+ const settings=page==='settings',controls=page==='controls';
+ const settingsPanel=$('settingsPanel'),bindingsPanel=$('bindingsPanel');
+ $(settings?'pauseSettingsMount':'settingsHome').append(settingsPanel);
+ $(settings?'pauseSound':'soundHome').append($('sound'));
+ $(controls?'pauseBindings':'controlsHome').append(bindingsPanel);
+ settingsPanel.hidden=!settings;bindingsPanel.hidden=!controls;
+ $('settingsToggle').setAttribute('aria-expanded','false');
+ $('openControls').setAttribute('aria-expanded','false');
+ $('pauseTitle').textContent=settings?'Ajustes':controls?'Controles':'Pausa';
+ $('pauseActions').hidden=page!=='main';
+ $('pauseSettingsPage').hidden=!settings;
+ $('pauseControlsPage').hidden=!controls;
+ $('pauseBack').hidden=page==='main';
+ if(controls)renderBindings();
+ if(focus)$(controls?'controlPlayer':settings?'sound':'pause').focus();
+}
+function closePauseMenu(){
+ if(pauseMenu.hidden)return;
+ pauseMenu.close?.();
+ pauseMenu.hidden=true;
+ setPausePage('main',false);
+}
+function exit(){
+ if(lanRoom?.role==='guest'){leaveLan();return}
+ live=false;paused=false;clearInput();
+ closePauseMenu();showFight(false);$('start').focus();
+}
+$('exit').onclick=exit;
 function togglePause(){
- if(!live||match.phase==='over')return;
- paused=!paused;clearInput();
- $('pause').textContent=paused?'Continuar':'Pausa';
- if(!paused)canvas.focus({preventScroll:true});
- draw();
+ if(!live)return;
+ const guest=lanRoom?.role==='guest';
+ const opening=pauseMenu.hidden;
+ if(!guest&&match.phase!=='over')paused=opening;
+ clearInput();
+ if(opening){
+  pauseMenu.hidden=false;
+  setPausePage('main',false);
+  pauseMenu.showModal?.();
+  $('pause').focus();
+ }else{
+  closePauseMenu();canvas.focus({preventScroll:true});
+ }
+ if(!guest)draw();
 }
 $('pause').onclick=togglePause;
+$('pauseControls').onclick=()=>setPausePage('controls');
+$('pauseSettings').onclick=()=>setPausePage('settings');
+$('pauseBack').onclick=()=>setPausePage('main');
+pauseMenu.oncancel=e=>e.preventDefault();
 const attackKeys=new Map(binds.flatMap((group,i)=>[[group[4],[i,'light']],[group[5],[i,'heavy']]]));
 const dashKeys=new Set(binds.map(group=>group[7]));
 const jumpKeys=new Set(binds.map(group=>group[2]));
@@ -64,8 +115,16 @@ function pressControl(code){
 }
 window.addEventListener('keydown',e=>{
  if(!live){captureKeyboard(e);return}
- if(e.code==='Escape'&&match.phase!=='over'){e.preventDefault();return}
- if(paused||match.phase==='over'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(!pauseMenu.hidden&&captureKeyboard(e))return;
+ if(e.code==='Escape'){
+  e.preventDefault();
+  if(!e.repeat){
+   if(pausePage!=='main')setPausePage('main');
+   else togglePause();
+  }
+  return;
+ }
+ if(!pauseMenu.hidden||paused||match.phase==='over'||e.altKey||e.ctrlKey||e.metaKey)return;
  if(match.training&&e.code==='KeyT'){
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
@@ -667,7 +726,7 @@ function update(){
    }
    if(--match.wait===0){if(match.wins.includes(2)){
      match.phase='over';const i=match.wins.indexOf(2);$('winner').textContent=i===1&&!local?'Gana la CPU':'Gana '+match.p[i].f.name;
-     $('score').textContent=match.wins.join(' — ');$('result').hidden=false;$('pause').disabled=true;$('rematch').focus();
+     $('score').textContent=match.wins.join(' — ');$('result').hidden=false;$('rematch').focus();
    }else{match.round++;beginRound()}}return;
  }
  if(match.shodanFinisher){

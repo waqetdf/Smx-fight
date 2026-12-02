@@ -40,7 +40,7 @@ function receiveLanState(room,state){
  if(!state){
   if(live){
    live=false;paused=false;match=null;releaseLanControls();
-   $('fight').hidden=true;$('select').hidden=false;
+   closePauseMenu();showFight(false);
   }
   return;
  }
@@ -55,8 +55,8 @@ function receiveLanState(room,state){
   p.previousWalk=fresh?p.walk:previous[i].walk;
  }
  if(fresh){
-  $('select').hidden=true;$('fight').hidden=false;$('trainingPanel').hidden=true;$('twoKeys').hidden=true;
-  $('touch').hidden=false;$('pause').disabled=true;$('rematch').hidden=true;
+  showFight(true);$('trainingPanel').hidden=true;$('twoKeys').hidden=true;
+  $('touch').hidden=false;$('rematch').hidden=true;
  }
  receiveLanSounds(room,incoming);
  const pauseChanged=paused!==state.paused, justEnded=match?.phase!=='over'&&incoming.phase==='over';
@@ -78,7 +78,7 @@ function receiveLanInputs(room,data){
   for(const code of binds[1])keys.delete(code);
   if(room.connected&&live&&!paused&&match.phase!=='over')togglePause();
  }
- if(connected&&live){
+ if(connected&&live&&!paused){
   for(const [index,down] of data.events){
    const code=binds[1][index];
    if(down)pressControl(code);else keys.delete(code);
