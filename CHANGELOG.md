@@ -16,6 +16,7 @@
 - El dash, el aterrizaje y la recuperación de los golpes tienen poses intermedias propias.
 - El modo gráfico ligero reduce la resolución de dibujado y las partículas visibles. La calidad automática lo activa cuando el rendimiento se mantiene por debajo de 42 FPS.
 - El fondo y los brillos se reutilizan. Se redujeron las escrituras en el marcador y los redibujados en LAN.
+- Los sprites de combate se cargan según se necesitan y las poses repetidas comparten imagen. Se evitan redibujados idénticos durante las pausas de impacto cuando el juego no está midiendo FPS.
 - Los asaltos se juegan sin límite por defecto. Se pueden elegir 60, 90 o 120 segundos en Ajustes. En LAN se usa la opción del anfitrión.
 - El Orbe DNS puede lanzarse con la barra de energía vacía.
 

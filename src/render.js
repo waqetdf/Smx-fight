@@ -233,8 +233,9 @@ function battleSprite(sprite,pose,anchor,health){
  const level=woundLevel(health/maxHealth*100);
  if(!level)return sprite;
  let cache=damagedSprites.get(sprite);
- if(!cache){cache=[];damagedSprites.set(sprite,cache)}
- if(cache[level])return cache[level];
+ if(!cache){cache=new Map();damagedSprites.set(sprite,cache)}
+ const key=level+'|'+(pose===6?'defeat':anchor);
+ if(cache.has(key))return cache.get(key);
  const layer=document.createElement('canvas'), w=sprite.naturalWidth??sprite.width,h=sprite.naturalHeight??sprite.height;
  layer.width=w;layer.height=h;
  const paint=layer.getContext('2d');
@@ -256,7 +257,7 @@ function battleSprite(sprite,pose,anchor,health){
    if(level===3)paint.fillRect(x+dir*3,y+8,1,3);
   }
  }
- cache[level]=layer;
+ cache.set(key,layer);
  return layer;
 }
 function ring(x,y,rx,ry,color,width=2,from=0,to=Math.PI*2,rotation=0,counterclockwise=false){
@@ -534,14 +535,15 @@ function attackArt(p,sprite,anchor,blend){
  const bend=Math.round(swing*rig.turn);
  let variants=attackComposites.get(sprite);
  if(!variants){variants=new Map();attackComposites.set(sprite,variants)}
- if(variants.has(bend))return variants.get(bend);
+ const arm=clamp(Math.round(width*(anchor+rig.armOffset)),1,width-1);
+ const key=rig.neck+'|'+rig.hips+'|'+arm+'|'+bend;
+ if(variants.has(key))return variants.get(key);
  const result=document.createElement('canvas');
  result.width=width;result.height=height;
  const paint=result.getContext('2d');
  if(!paint)return sprite;
  paint.imageSmoothingEnabled=false;
  const neck=Math.round(height*rig.neck), hip=Math.round(height*rig.hips);
- const arm=clamp(Math.round(width*(anchor+rig.armOffset)),1,width-1);
  const part=(x,y,w,h)=>paint.drawImage(sprite,x,y,w,h,x,y,w,h);
  // Disjoint, matching pose fragments prevent duplicated art at impact.
  part(0,hip,width,height-hip);
@@ -554,7 +556,8 @@ function attackArt(p,sprite,anchor,blend){
   part(arm-1,neck,width-arm+1,hip-neck);
   paint.restore();
  }else part(arm,neck,width-arm,hip-neck);
- variants.set(bend,result);
+ if(variants.size>=9)variants.delete(variants.keys().next().value);
+ variants.set(key,result);
  return result;
 }
 function composeWalkPose(p,pose){
@@ -663,8 +666,11 @@ function fighter(p,blend=1,facing=p.face){
   }else if(bridge.from==='dash'&&bridge.progress<.68)pose=optionalFrame(p,dashExitPose,11);
   else if(['hit','air','dash'].includes(bridge.from))pose=11;
  }
- const sprite=spriteFrames[pose][p.id];
- if(!sprite?.complete||!sprite.naturalWidth)return;
+ let sprite=spriteFrames[pose][p.id];
+ if(!sprite?.complete||!sprite.naturalWidth){
+  pose=idlePose(p);sprite=spriteFrames[pose][p.id];
+  if(!sprite?.complete||!sprite.naturalWidth)return;
+ }
  const style=p.f.motion;
  const intro=pose===5?1-easeOut(clamp((106-match.wait+blend)/style.entry,0,1)):0;
  const x=displayX(p,blend)-facing*intro*72;
@@ -1349,7 +1355,11 @@ function draw(blend=1){
  if(fpsEnabled||quality==='auto'&&!autoLight)noteRenderedFrame(globalThis.performance?.now()??0);
 }
 const simulationStep=1000/60;
-let last=0,elapsed=0,nextPaint=0;
+let last=0,elapsed=0,nextPaint=0,lastPaintedMatch,lastPaintedAge=-1;
+function unchangedImpactFrame(){
+ return match.hitStop>0&&!fpsEnabled&&(quality!=='auto'||autoLight)&&
+  match===lastPaintedMatch&&match.age===lastPaintedAge;
+}
 function frame(now){
  if(fpsSampleStart!==null&&(!live||paused||match.phase==='over')){lowFpsSamples=0;resetFpsMeter()}
  pollGamepads();
@@ -1360,7 +1370,10 @@ function frame(now){
   if(live&&!paused&&match.phase!=='over'){
    elapsed+=delta*timeScale();
    while(elapsed>=simulationStep){update();syncTransitions();elapsed-=simulationStep}
-   if(render||match.phase==='over')draw(match.hitStop?1:elapsed/simulationStep);
+   if((render||match.phase==='over')&&!unchangedImpactFrame()){
+    draw(match.hitStop?1:elapsed/simulationStep);
+    lastPaintedMatch=match;lastPaintedAge=match.age;
+   }
   }else elapsed=0;
  }
  requestAnimationFrame(frame);

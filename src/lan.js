@@ -68,6 +68,7 @@ function receiveLanState(room,state){
   $('winner').textContent='Gana '+match.p[match.wins.indexOf(2)].f.name;
   $('score').textContent=match.wins.join(' — ');
  }
+ if(fresh)warmMatchSprites(match.ids);
  if(fresh||pauseChanged||justEnded)draw(paused||justEnded?1:0);
 }
 function receiveLanInputs(room,data){

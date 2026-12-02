@@ -20,7 +20,7 @@ function start(ids){
  const training=trainingMode&&!lanRoom?{}:null;
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training,timeLimit:training?0:roundTime};live=true;paused=false;
  $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
- $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();if(match.training)beginTraining();draw();$('pause').focus();
+ $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();warmMatchSprites(ids);if(match.training)beginTraining();draw();$('pause').focus();
 }
 $('start').onclick=()=>{
  if(lanRoom?.role==='guest'||local&&rival===null)return;

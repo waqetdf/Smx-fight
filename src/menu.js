@@ -1,18 +1,53 @@
 const fighters = __FIGHTERS__;
-const spriteFrames = fighters[0].frames.map((_, slot) => fighters.map(fighter => {
- const source=fighter.frames[slot]?.src;
- if(!source)return null;
- const sprite=new Image();
- sprite.src=source;
+const characterImages=new Map();
+function characterImage(source){
+ let sprite=characterImages.get(source);
+ if(!sprite){
+  sprite=new Image();
+  sprite.decoding='async';sprite.src=source;
+  characterImages.set(source,sprite);
+ }
  return sprite;
-}));
-const standSprites = fighters.map(fighter => Object.fromEntries(
- Object.entries(fighter.standSprites??{}).map(([pose,src])=>{
-  const sprite=new Image();
-  sprite.src=src;
-  return [pose,sprite];
- })
-));
+}
+function lazySprite(target,key,source){
+ if(!source){target[key]=null;return}
+ Object.defineProperty(target,key,{enumerable:true,configurable:true,get(){
+  const sprite=characterImage(source);
+  Object.defineProperty(target,key,{value:sprite,enumerable:true});
+  return sprite;
+ }});
+}
+const spriteFrames=fighters[0].frames.map((_,slot)=>{
+ const images=[];
+ for(const [id,fighter] of fighters.entries())lazySprite(images,id,fighter.frames[slot]?.src);
+ return images;
+});
+const standSprites=fighters.map(fighter=>{
+ const images={};
+ for(const [pose,src] of Object.entries(fighter.standSprites??{}))lazySprite(images,pose,src);
+ return images;
+});
+let warmupGeneration=0;
+function warmMatchSprites(ids){
+ const generation=++warmupGeneration, queue=[];
+ for(const id of new Set(ids)){
+  const fighter=fighters[id];
+  for(const slot of [fighter.idlePose,5,24,15,47])void spriteFrames[slot][id];
+  for(const [slot,frame] of fighter.frames.entries()){
+   if(frame)queue.push(()=>spriteFrames[slot][id]);
+  }
+  for(const name of Object.keys(standSprites[id]))queue.push(()=>standSprites[id][name]);
+ }
+ if(typeof requestIdleCallback!=='function')return;
+ let cursor=0;
+ const batch=()=>{
+  if(generation!==warmupGeneration||!live)return;
+  const end=Math.min(queue.length,cursor+7);
+  for(;cursor<end;cursor++)queue[cursor]();
+  if(cursor<queue.length)requestIdleCallback(batch,{timeout:160});
+ };
+ requestIdleCallback(batch,{timeout:160});
+}
 const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas');
 let ctx=canvas.getContext('2d');
@@ -111,9 +146,9 @@ attackRigToggle.onchange=()=>{
 };
 const walkRigAtlases=fighters.map(fighter=>{
  if(!fighter.walkRig)return null;
- const image=new Image();
- image.src=fighter.walkRig.src;
- return {image,poses:new Map()};
+ const atlas={poses:new Map()};
+ lazySprite(atlas,'image',fighter.walkRig.src);
+ return atlas;
 });
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
