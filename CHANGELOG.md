@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- Se sustituyeron las cuatro estocadas de Shodan por cortes de katana en
+  tierra, en el aire y en el superataque.
+
 - Se corrigió el anclaje de cadera y apoyo de las poses y se ajustó la
   altura de marcha. Cada ataque de Shodan usa una secuencia propia de
   preparación, corte y recuperación sincronizada con el impacto.

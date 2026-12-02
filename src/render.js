@@ -147,19 +147,19 @@ const shodanHeavyPoses=[
  [attackWindupPose,1,55,13,attackReleasePose],
  [attackWindupPose,lightApproachPose,lightClearPose,16,attackRecoilPose],
  [attackWindupPose,10,17,9,attackRecoilPose],
- [attackWindupPose,55,71,14,attackFollowthroughPose]
+ [attackWindupPose,10,17,14,attackRecoilPose]
 ];
 const shodanMovePoses={
  special:[attackWindupPose,55,15,7,attackRecoilPose],
  launcher:[launcherWindupPose,launcherWindupPose,attackWindupPose,launcherPose,18],
  rush:[15,15,55,14,dashExitPose],
- 'air-light':[18,18,18,20,19],
+ 'air-light':[18,18,67,20,19],
  'air-heavy':[18,67,21,21,19],
  'air-finisher':[19,19,66,66,19],
 };
 function shodanAttackPose(p){
  const a=p.attack, {start,end}=a.data;
- if(a.type==='super')return superSlots[superPhase(a)];
+ if(a.type==='super')return [68,17,69,72,70][superPhase(a)];
  const frames=(a.step==null?shodanMovePoses[a.type]:
   (a.type==='heavy'?shodanHeavyPoses:shodanLightPoses)[a.step]);
  if(!frames)return null;
@@ -1362,13 +1362,11 @@ function superEffects(p,x,y,blend){
    ring(reach-30,0,29+progress*41,56+progress*20,'#ffc8db',5);
    break;
   case 'iai':
-   for(let i=0;i<4;i++){
-    const delay=i*3;
-    if(t<delay)continue;
-    ctx.save();ctx.rotate((i%2?1:-1)*(.18+i*.06));
-    line([[28,-23+i*13],[reach-24,-36+i*16],[reach+17,-27+i*14]],shodanRed,i===0?8:4);
-    line([[39,-23+i*13],[reach-27,-36+i*16]],'#ffb6b5',2);
-    ctx.restore();
+   for(let i=0;i<3;i++){
+    const sweep=t-i*4;
+    if(sweep<0||sweep>15)continue;
+    const turn=-1.05+easeOut(sweep/15)*1.95;
+    cutRibbon(22+i*12,-21+i*12,reach*.68,77,.36,turn-.85,turn,shodanRed,13-i*3);
    }
    break;
   case 'stand':
