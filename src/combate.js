@@ -65,7 +65,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(e.target===fpsToggle||e.target===qualityControl||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
+ if(e.target===fpsToggle||e.target===walkRigToggle||e.target===qualityControl||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
  const control=keyboardAction(e.code);
  if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
  e.preventDefault();

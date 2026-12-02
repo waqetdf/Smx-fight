@@ -154,3 +154,13 @@ En partidas locales puedes usar dos mandos, o asignar el primer mando a
 y LAN, el primer mando controla al jugador local. Con un mando de diseño
 estándar, la cruceta o el stick mueven, A/✕ lanza, X/□ es golpe, Y/△ es fuerte,
 B/○ es especial, LB/L1 bloquea, RB/R1 hace dash y RT/R2 activa la definitiva.
+
+
+## Marcha por piezas
+
+Cada personaje tiene un atlas `walk-parts.png` y un archivo
+`walk-rig.json` con las regiones del atlas y las posiciones de las capas.
+El juego monta cabeza, torso, brazo visible y variantes de tren inferior,
+y guarda cada pose compuesta en caché para dibujarla como una sola imagen.
+Puedes desactivar **Ajustes → Marcha por piezas** para usar las poses
+completas originales. Los ataques conservan sus sprites dedicados.

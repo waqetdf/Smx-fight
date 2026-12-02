@@ -134,6 +134,33 @@ def load_character(folder, embed=True):
             portrait=data_url(portrait, "image/webp",
                               lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
         )
+        rig_file = folder / "walk-rig.json"
+        if rig_file.is_file():
+            rig = json.loads(rig_file.read_text(encoding="utf-8"))
+            require(all(type(rig.get(k)) is int and 0 < rig[k] <= 512
+                        for k in ("width", "height", "origin", "floor")),
+                    "Revisa las dimensiones y anclajes del rig de marcha")
+            require(rig["origin"] < rig["width"] and rig["floor"] <= rig["height"],
+                    "El origen del rig debe estar dentro de su lienzo")
+            parts = rig.get("parts")
+            require(isinstance(parts, dict) and all(
+                isinstance(rect, list) and len(rect) == 4
+                and all(type(value) is int and 0 <= value <= 4096 for value in rect)
+                and rect[2] > 0 and rect[3] > 0 for rect in parts.values()
+            ), "Revisa las regiones del atlas de marcha")
+            rig_frames = rig.get("frames")
+            require(isinstance(rig_frames, dict) and all(
+                name in POSES and name.startswith("walk-") and isinstance(layers, list)
+                and 0 < len(layers) <= 16 and all(
+                    isinstance(layer, list) and len(layer) == 3 and layer[0] in parts
+                    and all(type(value) is int and -256 <= value <= 512 for value in layer[1:])
+                    for layer in layers
+                ) for name, layers in rig_frames.items()
+            ), "Revisa las capas del rig de marcha")
+            rig["frames"] = {POSES.index(name): layers for name, layers in rig_frames.items()}
+            rig["src"] = data_url(folder / "walk-parts.png", "image/png",
+                                  lambda data: data.startswith(PNG), embed)
+            profile["walkRig"] = rig
         if profile["kind"] == "stand":
             require("specialMove" in profile, "Configura el especial del Stand")
             stand_aliases = profile.get("standAliases", {})

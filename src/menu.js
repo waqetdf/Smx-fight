@@ -78,6 +78,21 @@ qualityControl.onchange=()=>{
 document.addEventListener?.('visibilitychange',()=>{
  lowFpsSamples=0;resetFpsMeter();
 });
+const walkRigToggle=$('walkRigToggle');
+let walkRigEnabled=true;
+try{walkRigEnabled=localStorage.getItem('smx-walk-rig')!=='0'}catch{}
+walkRigToggle.checked=walkRigEnabled;
+walkRigToggle.onchange=()=>{
+ walkRigEnabled=walkRigToggle.checked;
+ try{localStorage.setItem('smx-walk-rig',walkRigEnabled?'1':'0')}catch{}
+ if(live)draw(1);
+};
+const walkRigAtlases=fighters.map(fighter=>{
+ if(!fighter.walkRig)return null;
+ const image=new Image();
+ image.src=fighter.walkRig.src;
+ return {image,poses:new Map()};
+});
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
  $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);

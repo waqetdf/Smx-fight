@@ -229,7 +229,7 @@ function battleSprite(sprite,pose,anchor,health){
  let cache=damagedSprites.get(sprite);
  if(!cache){cache=[];damagedSprites.set(sprite,cache)}
  if(cache[level])return cache[level];
- const layer=document.createElement('canvas'), w=sprite.naturalWidth,h=sprite.naturalHeight;
+ const layer=document.createElement('canvas'), w=sprite.naturalWidth??sprite.width,h=sprite.naturalHeight??sprite.height;
  layer.width=w;layer.height=h;
  const paint=layer.getContext('2d');
  paint.imageSmoothingEnabled=false;
@@ -515,6 +515,23 @@ function guardFX(p,blend){
  ctx.restore();
 }
 function displayX(p,blend){return (p.previousX??p.x)+(p.x-(p.previousX??p.x))*blend}
+function composeWalkPose(p,pose){
+ const rig=p.f.walkRig, atlas=walkRigAtlases[p.id], layers=rig?.frames[pose];
+ if(!walkRigEnabled||!layers||!atlas?.image.complete||!atlas.image.naturalWidth)return null;
+ const cached=atlas.poses.get(pose);
+ if(cached)return cached;
+ const image=document.createElement('canvas');
+ image.width=rig.width;image.height=rig.height;
+ const paint=image.getContext('2d');
+ if(!paint)return null;
+ paint.imageSmoothingEnabled=false;
+ for(const [part,x,y] of layers){
+  const [sx,sy,w,h]=rig.parts[part];
+  paint.drawImage(atlas.image,sx,sy,w,h,x,y,w,h);
+ }
+ atlas.poses.set(pose,image);
+ return image;
+}
 function spriteSize(p,pose,sprite){
  const idle=spriteFrames[idlePose(p)][p.id];
  const fitWalking=forwardWalk.includes(pose)&&idle.naturalHeight;
@@ -654,10 +671,13 @@ function fighter(p,blend=1,facing=p.face){
    }
   }
  }
- const {w,h}=spriteSize(p,pose,sprite);
+ const composite=walking?composeWalkPose(p,pose):null;
+ const rig=p.f.walkRig;
+ const {w,h}=composite?{w:Math.round(rig.width*1.84),h:Math.round(rig.height*1.84)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
- const anchor=p.f.frames[pose].anchor;
- const art=battleSprite(sprite,pose,anchor,p.health), left=-Math.round(w*anchor);
+ const anchor=composite?rig.origin/rig.width:p.f.frames[pose].anchor;
+ const art=battleSprite(composite??sprite,pose,anchor,p.health), left=-Math.round(w*anchor);
+ const top=composite?-Math.round(rig.floor*1.84):-h;
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);
   const trail=clamp((dashSpeeds.length+2-(p.dodge?.frame??p.attack.t)+blend)/16,.1,1);
@@ -681,7 +701,7 @@ function fighter(p,blend=1,facing=p.face){
  const hasStand=p.f.kind==='stand';
  const standInFront=p.guard||p.attack;
  if(hasStand&&!standInFront)drawStand(p,blend);
- ctx.drawImage(art,left,-h,w,h);
+ ctx.drawImage(art,left,top,w,h);
  if(hasStand&&standInFront)drawStand(p,blend);
  if(p.guard)guardFX(p,blend);
  if(hasBladeTracking(p))bladeSweep(p,pose,blend);
