@@ -541,6 +541,22 @@ function finishRoundIfNeeded(){
   match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();soundEffect('finish');
  }
 }
+function expireEffects(effects,frames){
+ // Effects are appended in chronological order.
+ let expired=0;
+ while(expired<effects.length&&match.age-effects[expired].at>=frames)expired++;
+ if(expired)effects.splice(0,expired);
+}
+function advanceParticles(){
+ const particles=match.fx;
+ let count=0;
+ for(const particle of particles){
+  if(--particle.life<=0)continue;
+  particle.x+=particle.vx;particle.y+=particle.vy;particle.vy+=.27;
+  particles[count++]=particle;
+ }
+ particles.length=count;
+}
 function update(){
  if(!live||paused||match.phase==='over')return;
  if(match.hitStop>0){match.hitStop--;return}
@@ -555,14 +571,14 @@ function update(){
    if(u.nextPrediction>match.age)u.nextPrediction++;
   }
  }
- match.slamFX=match.slamFX.filter(effect=>match.age-effect.at<24);
- match.finisherFX=match.finisherFX.filter(effect=>match.age-effect.at<25);
- match.hitFX=match.hitFX.filter(effect=>match.age-effect.at<17);
- match.motionFX=match.motionFX.filter(effect=>match.age-effect.at<22);
- match.perfectFX=match.perfectFX.filter(effect=>match.age-effect.at<22);
+ expireEffects(match.slamFX,24);
+ expireEffects(match.finisherFX,25);
+ expireEffects(match.hitFX,17);
+ expireEffects(match.motionFX,22);
+ expireEffects(match.perfectFX,22);
  for(const p of match.p){p.previousX=p.x;p.previousY=p.y;p.previousWalk=p.walk}
  if(match.shake>0)match.shake--;
- for(const f of match.fx){f.x+=f.vx;f.y+=f.vy;f.vy+=.27;f.life--}match.fx=match.fx.filter(f=>f.life>0);
+ advanceParticles();
  if(match.phase==='intro'){if(--match.wait===0){match.phase='play';soundEffect('round')}return}
  if(match.phase==='end'){
    for(const p of match.p){
