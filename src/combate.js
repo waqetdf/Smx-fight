@@ -204,20 +204,33 @@ const specials=Object.fromEntries(Object.entries({
  dash:{start:9,end:34,damage:22,range:172}
 }).map(([kind,move])=>[kind,pacedMove(move,2,2)]));
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
+const hudPlayers=[0,1].map(i=>Object.fromEntries(
+ ['name','hp','meter','overcharge','dashMeter','ultimate','round'].map(key=>[key,$(key+i)])
+));
+const hudClock=$('clock');
+function hudText(element,value){
+ if(element.textContent!==value)element.textContent=value;
+}
+function hudBar(element,percent){
+ const value=(Math.round(percent*100)/100)+'%';
+ if(element.style.width!==value)element.style.width=value;
+}
 function hud(){
  match.p.forEach((p,i)=>{
-  $('name'+i).textContent=p.f.name;$('hp'+i).style.width=(p.health/maxHealth*100)+'%';$('meter'+i).style.width=(p.power/maxEnergy*100)+'%';
-  $('overcharge'+i).style.width=(p.power>=maxEnergy?p.overcharge/maxEnergy*100:0)+'%';
-  const dashMeter=$('dashMeter'+i);
-  const remaining=dashRemaining(p);
-  dashMeter.max=dashRecharge;
-  dashMeter.value=dashRecharge-remaining;
-  dashMeter.dataset.ready=String(remaining===0);
-  const ultimate=$('ultimate'+i),u=activeUltimate(p);
-  ultimate.textContent=p.attack?.type==='super'?p.attack.data.name:
-   superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'';
-  $('round'+i).textContent='◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]);
- });$('clock').textContent=match.training?'∞':Math.ceil(match.timer);
+  const ui=hudPlayers[i], remaining=dashRemaining(p), u=activeUltimate(p);
+  hudText(ui.name,p.f.name);
+  hudBar(ui.hp,p.health/maxHealth*100);
+  hudBar(ui.meter,p.power/maxEnergy*100);
+  hudBar(ui.overcharge,p.power>=maxEnergy?p.overcharge/maxEnergy*100:0);
+  if(ui.dashMeter.max!==dashRecharge)ui.dashMeter.max=dashRecharge;
+  if(ui.dashMeter.value!==dashRecharge-remaining)ui.dashMeter.value=dashRecharge-remaining;
+  const ready=String(remaining===0);
+  if(ui.dashMeter.dataset.ready!==ready)ui.dashMeter.dataset.ready=ready;
+  hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
+   superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
+  hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
+ });
+ hudText(hudClock,match.training?'∞':String(Math.ceil(match.timer)));
 }
 function input(index,p,q){
  if(index===1&&match.training)return trainingInput(p);

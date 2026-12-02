@@ -14,7 +14,8 @@ const standSprites = fighters.map(fighter => Object.fromEntries(
  })
 ));
 const $=id=>document.getElementById(id);
-const canvas=document.querySelector('canvas'), ctx=canvas.getContext('2d');
+const canvas=document.querySelector('canvas');
+let ctx=canvas.getContext('2d');
 const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;

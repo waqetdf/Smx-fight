@@ -59,6 +59,7 @@ function receiveLanState(room,state){
   $('touch').hidden=false;$('pause').disabled=true;$('rematch').hidden=true;
  }
  receiveLanSounds(room,incoming);
+ const pauseChanged=paused!==state.paused, justEnded=match?.phase!=='over'&&incoming.phase==='over';
  match=incoming;live=true;paused=state.paused;room.received=performance.now();
  hud();
  const over=match.phase==='over';
@@ -67,7 +68,7 @@ function receiveLanState(room,state){
   $('winner').textContent='Gana '+match.p[match.wins.indexOf(2)].f.name;
   $('score').textContent=match.wins.join(' — ');
  }
- draw(0);
+ if(fresh||pauseChanged||justEnded)draw(paused||justEnded?1:0);
 }
 function receiveLanInputs(room,data){
  const connected=!!data.connected;
@@ -145,10 +146,10 @@ function leaveLan(message='Saliste de la sala.'){
  $('lanHost').disabled=false;$('lanJoin').disabled=false;
  lanMessage(message);
 }
-function lanGuestFrame(now){
+function lanGuestFrame(now,render=true){
  const room=lanRoom;
  if(room?.role!=='guest')return false;
- if(live&&match)draw(paused?1:clamp((now-room.received)/lanInterval,0,1));
+ if(render&&live&&match&&!paused&&match.phase!=='over')draw(clamp((now-room.received)/lanInterval,0,1));
  return true;
 }
 
