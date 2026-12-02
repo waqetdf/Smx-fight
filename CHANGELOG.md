@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- Nueva recuperación en el último fotograma del superataque. Aumenta el
+  alcance de los ataques terrestres, los aéreos y el superataque de Shodan.
+
 - La caída normal tiene una postura más controlada. Juanan desciende y
   aterriza con la katana envainada al terminar el remate aéreo.
 

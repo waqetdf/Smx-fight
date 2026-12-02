@@ -97,6 +97,11 @@ function shodanTransforming(p){return (p.shodanUntil??0)>match.age}
 function shodanRevealed(p){
  return p.ultimate?.kind==='iai'&&(p.shodanUntil??0)-match.age<=shodanDuration-shodanReveal;
 }
+const shodanReach={light:18,heavy:24,special:40,launcher:24,air:20,rush:18,super:32};
+function shodanAttackReach(p,type,step){
+ if(!shodanRevealed(p))return 0;
+ return (shodanReach[type]??0)+(type==='light'&&step===0?36:0);
+}
 function fighterColor(p){return shodanRevealed(p)?shodanRed:p.f.color}
 function ultimateInfo(p){return ultimates[p.f.slug]}
 function activeUltimate(p){return match.phase==='play'?p.ultimate:null}
@@ -127,8 +132,10 @@ function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=ma
 function launchSuper(p){
  p.nextSuperAt=match.age+superRecharge;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[ultimateInfo(p).kind]};
+ const reachBonus=shodanAttackReach(p,'super');
+ if(reachBonus)data.range+=reachBonus;
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
- if(shodanRevealed(p))p.attack.protectedCounter=true;
+ if(reachBonus)p.attack.protectedCounter=true;
  observeAction(p,'super');
  soundEffect('superCharge',p.x);
 }
