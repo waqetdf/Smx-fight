@@ -32,7 +32,7 @@ function roster(){
   trainingMode?(selecting?'Elige al rival de práctica':'Elige a tu luchador'):
   local?(selecting?'Elige al jugador 2':'Elige al jugador 1'):'Jugador 1 · rival aleatorio';
  $('roster').replaceChildren(...fighters.map((f,i)=>{
-   const el=document.createElement('button'); el.className='card'; el.style.setProperty('--tone',f.color);
+   const el=document.createElement('button'); el.className='card';el.dataset.fighter=f.slug; el.style.setProperty('--tone',f.color);
    el.setAttribute('aria-pressed',i===selected||(local&&i===rival));
    el.innerHTML='<img alt=""><span><strong></strong></span>';
    el.querySelector('img').src=f.portrait;el.querySelector('strong').textContent=f.name;
@@ -48,6 +48,7 @@ function roster(){
  }));
  const featuredIndex=!lanRoom&&local&&selecting&&rival!==null?rival:selected;
  const featured=fighters[featuredIndex];
+ $('featured').dataset.fighter=featured.slug;
  $('featuredPortrait').src=featured.portrait;
  $('featured').style.setProperty('--fighter-tone',featured.color);
  $('featuredRole').textContent=featured.role;

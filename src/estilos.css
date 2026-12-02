@@ -87,3 +87,6 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .bindings-grid>div:first-child,#bindingsList>div{display:grid;grid-template-columns:1fr minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:4px}
 #bindingsList button{padding:5px 7px;min-width:0;overflow-wrap:anywhere}
 #bindingStatus:empty{display:none}
+#select .card[data-fighter="joestar-calvenstein"] img{object-position:center top}
+#select .card[data-fighter="joestar-calvenstein"] strong{font-size:clamp(10px,1.3vw,17px);overflow-wrap:anywhere}
+.featured[data-fighter="joestar-calvenstein"] img{object-position:center top}
