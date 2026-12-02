@@ -168,7 +168,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i><b class="overcharge" id="overcharge0"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock"></div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i><b class="overcharge" id="overcharge1"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
+<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i><b class="overcharge" id="overcharge0"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i><b class="overcharge" id="overcharge1"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
 <section id="trainingPanel" class="training-panel" aria-label="Opciones de entrenamiento" hidden>
  <div class="training-tools">
   <label>Rival <select id="trainingDummy">
@@ -964,7 +964,7 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  resetFpsMeter();
@@ -1184,7 +1184,7 @@ function hud(){
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
  });
- hudText(hudClock,match.training?'∞':String(Math.ceil(match.timer)));
+ hudText(hudClock,'∞');
 }
 function input(index,p,q){
  if(index===1&&match.training)return trainingInput(p);
@@ -1485,7 +1485,7 @@ function finishRoundIfNeeded(){
   return;
  }
  const [first,second]=match.p;
- if(first.health<=0||second.health<=0||match.timer<=0){
+ if(first.health<=0||second.health<=0){
   const won=first.health===second.health?-1:Number(second.health>first.health);
   if(won>=0)match.wins[won]++;
   match.p.forEach((p,i)=>{
@@ -1493,7 +1493,7 @@ function finishRoundIfNeeded(){
    if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
    p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
   });
-  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();soundEffect('finish');
+  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':'¡K.O.!';clearInput();soundEffect('finish');
  }
 }
 function expireEffects(effects,frames){
@@ -1553,7 +1553,6 @@ function update(){
   if(updateTokenBarrage())finishRoundIfNeeded();
   hud();return;
  }
- if(!match.training)match.timer=Math.max(0,match.timer-1/60);
  refillTrainingEnergy();
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));

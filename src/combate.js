@@ -11,7 +11,7 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  resetFpsMeter();
@@ -231,7 +231,7 @@ function hud(){
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
  });
- hudText(hudClock,match.training?'∞':String(Math.ceil(match.timer)));
+ hudText(hudClock,'∞');
 }
 function input(index,p,q){
  if(index===1&&match.training)return trainingInput(p);
@@ -532,7 +532,7 @@ function finishRoundIfNeeded(){
   return;
  }
  const [first,second]=match.p;
- if(first.health<=0||second.health<=0||match.timer<=0){
+ if(first.health<=0||second.health<=0){
   const won=first.health===second.health?-1:Number(second.health>first.health);
   if(won>=0)match.wins[won]++;
   match.p.forEach((p,i)=>{
@@ -540,7 +540,7 @@ function finishRoundIfNeeded(){
    if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
    p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
   });
-  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':match.timer<=0?'¡Tiempo!':'¡K.O.!';clearInput();soundEffect('finish');
+  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':'¡K.O.!';clearInput();soundEffect('finish');
  }
 }
 function expireEffects(effects,frames){
@@ -600,7 +600,6 @@ function update(){
   if(updateTokenBarrage())finishRoundIfNeeded();
   hud();return;
  }
- if(!match.training)match.timer=Math.max(0,match.timer-1/60);
  refillTrainingEnergy();
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
