@@ -14,6 +14,12 @@
 
 ## Redención Shodan
 
+- El primer ligero gana alcance. El especial de Shodan recorre más
+  distancia, atraviesa la guardia y protege a Juanan durante la ejecución.
+  El superataque de Shodan también queda protegido.
+- Redibujadas las poses de subida, corte aéreo y caída de Shodan.
+  El remate conserva sus seis cortes y el envainado.
+
 - El primer ligero eleva y adelanta la katana en sus tres poses iniciales.
   El segundo ligero usa un revés, el segundo fuerte un barrido bajo y el
   tercer fuerte un corte ascendente a dos manos, con sprites propios.

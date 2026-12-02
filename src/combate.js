@@ -456,23 +456,28 @@ function resolveContacts(contacts){
  }
 }
 function attack(p,type,step=0,queued=[]){
+ const shodan=shodanRevealed(p);
  let data=p.f.specialMove?pacedMove(p.f.specialMove,2,2):specials[p.f.kind];
  if(type!=='special'){
   const move=(type==='heavy'?heavyChain:chain)[step], beat=p.f.motion.beat[step]-(type==='light'&&hasOds(p,3)?3:0);
   data={
    ...move,
-   range:move.range+(p.f.attackReach?.[type]??0)+(p.f.kind==='stand'?25:0),
+   range:move.range+(p.f.attackReach?.[type]??0)+(p.f.kind==='stand'?25:0)+(shodan&&type==='light'&&step===0?36:0),
    drive:p.f.kind==='stand'?0:move.drive,
    height:type==='heavy'?p.f.heavyImpactHeights[step]:move.height,
    start:move.start+beat,
    link:move.link===undefined?undefined:move.link+beat,
    end:move.end+beat
   };
+ }else if(shodan){
+  data={...data,range:data.range+16,end:Math.max(data.end,data.start+27),
+   dashFrames:15,dashSpeed:13,unblockable:true};
  }
  data=compiledHeavy(p,data,type);
  if(type==='special'){p.nextSpecialAt=match.age+specialRecharge(p);soundEffect('special',p.x)}
  p.walk=0;p.moveVelocity=0;
  p.attack={type,data,t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
+ if(shodan&&type==='special')p.attack.protectedCounter=true;
  observeAction(p,type);
 }
 function launchBlockCounter(p){
@@ -585,7 +590,7 @@ function defenseFrame(p,a){
  if(step===lastStrike)return data.start+(type==='heavy'?23:21);
  if(type==='rush')return data.start+8;
  if(type==='super')return data.start+17;
- if(type==='special')return data.start+(p.f.kind==='dash'?10:8);
+ if(type==='special')return data.start+(p.f.kind==='dash'?(data.dashFrames??9)+1:8);
  return data.start+(a.done?2:5);
 }
 function finishRoundIfNeeded(){
@@ -764,7 +769,8 @@ function update(){
    const space=Math.max(0,(target.x-p.x)*p.face-72);
    p.x+=p.face*Math.min(space,4+d.drive);
   }
-  if(a.type==='special'&&p.f.kind==='dash'&&a.t>=d.start&&a.t<d.start+9)p.x=clamp(p.x+p.face*11,52,W-52);
+  if(a.type==='special'&&p.f.kind==='dash'&&a.t>=d.start&&a.t<d.start+(d.dashFrames??9))
+   p.x=clamp(p.x+p.face*(d.dashSpeed??11),52,W-52);
  }
  separateFighters();faceOpponent();
  match.p.forEach((p,i)=>{
@@ -787,7 +793,7 @@ function update(){
   const relativeY=q.y-p.y;
   const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
   const reach=d.range&&vertical&&!a.done&&a.t>=d.start
-   &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?9:4);
+   &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):4);
   if(!reach||(d.landing&&q.y===0))return;
   const actual=(q.x-p.x)*p.face>=-8&&Math.abs(q.x-p.x)<=d.range;
   if(invulnerable(q)){

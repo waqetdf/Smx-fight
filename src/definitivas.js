@@ -128,6 +128,7 @@ function launchSuper(p){
  p.nextSuperAt=match.age+superRecharge;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[ultimateInfo(p).kind]};
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
+ if(shodanRevealed(p))p.attack.protectedCounter=true;
  observeAction(p,'super');
  soundEffect('superCharge',p.x);
 }
