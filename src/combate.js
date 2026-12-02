@@ -1,12 +1,12 @@
 function player(id,side){
- return {id,f:fighters[id],x:side?820:300,y:0,vy:0,face:side?-1:1,health:maxHealth,power:35,overcharge:0,attack:null,stun:0,flash:0,guard:false,walk:0,v:0,ai:0,choice:0};
+ return {id,f:fighters[id],x:side?820:300,y:0,vy:0,face:side?-1:1,health:maxHealth,power:35,attack:null,stun:0,flash:0,guard:false,walk:0,v:0,ai:0,choice:0};
 }
 function beginRound(){
  const previous=match.p;
  match.p=match.ids.map((id,i)=>{
   const p=player(id,i), old=previous?.[i];
   if(old?.ultimate){
-   p.power=old.power;p.overcharge=old.overcharge;
+   p.power=old.power;p.nextSuperAt=old.nextSuperAt;
    p.ultimate={...old.ultimate,marks:[]};
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
@@ -162,11 +162,11 @@ function advanceDash(p,commands,special){
   return;
  }
  dash.queued.push(...commands.slice(0,4-dash.queued.length));
- if(special&&p.power>=specialCost(p))dash.special=true;
+ if(special&&specialReady(p))dash.special=true;
  dash.frame++;
  p.x+=dash.direction*(dashSpeeds[dash.frame-1]??0);
  const canRush=perfectReady(p)&&dash.queued.length;
- const canSpecial=dash.special&&p.power>=specialCost(p);
+ const canSpecial=dash.special&&specialReady(p);
  if(canRush||dash.frame>=dashCancelFrame&&(dash.queued.length||canSpecial)){
   p.dodge=null;
   if(canRush)launchRush(p);
@@ -207,8 +207,23 @@ const specials=Object.fromEntries(Object.entries({
 }).map(([kind,move])=>[kind,pacedMove(move,2,2)]));
 const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const hudPlayers=[0,1].map(i=>Object.fromEntries(
- ['name','hp','meter','overcharge','dashMeter','ultimate','round'].map(key=>[key,$(key+i)])
+ ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
+const hudAbilities=[0,1].map(i=>['special','dash','super'].map(key=>({
+ ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
+})));
+function hudAbility(ui,name,icon,color,remaining,duration){
+ const state=remaining===null?'locked':remaining>0?'cooling':'ready';
+ if(ui.ring.dataset.state!==state)ui.ring.dataset.state=state;
+ const fill=remaining===null?0:Math.round(clamp(1-remaining/duration,0,1)*100);
+ if(ui.fill!==fill){ui.fill=fill;ui.ring.style.setProperty('--ready',fill+'%')}
+ if(ui.color!==color){ui.color=color;ui.ring.style.setProperty('--ability-color',color)}
+ hudText(ui.icon,icon);
+ const seconds=remaining>0?String(Math.ceil(remaining/60)):'';
+ hudText(ui.time,seconds);
+ const label=name+' · '+(seconds?seconds+' s':state==='locked'?'Requiere definitiva':'Listo');
+ if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
+}
 const hudClock=$('clock');
 function hudText(element,value){
  if(element.textContent!==value)element.textContent=value;
@@ -223,11 +238,14 @@ function hud(){
   hudText(ui.name,p.f.name);
   hudBar(ui.hp,p.health/maxHealth*100);
   hudBar(ui.meter,p.power/maxEnergy*100);
-  hudBar(ui.overcharge,p.power>=maxEnergy?p.overcharge/maxEnergy*100:0);
-  if(ui.dashMeter.max!==dashRecharge)ui.dashMeter.max=dashRecharge;
-  if(ui.dashMeter.value!==dashRecharge-remaining)ui.dashMeter.value=dashRecharge-remaining;
-  const ready=String(remaining===0);
-  if(ui.dashMeter.dataset.ready!==ready)ui.dashMeter.dataset.ready=ready;
+  ui.energy.hidden=!!p.ultimate;
+  const [special,dash,superAttack] = hudAbilities[i];
+  const [specialIcon,superIcon]=abilityIcons[p.f.slug]??['✦','✶'];
+  const final=ultimateInfo(p);
+  hudAbility(special,p.f.special,specialIcon,p.f.color,Math.max(0,(p.nextSpecialAt??0)-match.age),specialRecharge(p));
+  hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
+  hudAbility(superAttack,final?superMoves[final.kind].name:'Superataque',superIcon,'#ff836b',
+   p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,superRecharge);
   hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
@@ -262,7 +280,7 @@ function input(index,p,q){
   &&q.attack.t===q.attack.data.start-2&&p.choice<.16;
  return [advance&&p.face<0||retreat&&p.face>0,advance&&p.face>0||retreat&&p.face<0,
  p.choice>.95&&dist<=112&&!a&&!q.attack,cover,commands,
- p.choice>.86&&dist<390&&p.power>=specialCost(p),evade,chainTap||(cover&&!p.guard&&!p.stun),p.choice>.7&&(ultimateReady(p)||superReady(p)&&dist<230)];
+ p.choice>.86&&dist<390&&specialReady(p),evade,chainTap||(cover&&!p.guard&&!p.stun),p.choice>.7&&(ultimateReady(p)||superReady(p)&&dist<230)];
 }
 function burst(x,y,color,n=18){
  for(let j=0;j<n;j++){const a=Math.random()*Math.PI*2,s=2+Math.random()*10;match.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:14+Math.random()*15,color})}
@@ -279,7 +297,8 @@ function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,co
   q.guardTap=undefined;
  }
  q.health=clamp(q.health-ultimateDamageModifier(p,q,amount*p.f.power*(block?.22:1),block),0,maxHealth);
- addPower(q,block?9:13);addPower(p,hasOds(p,7)?16:8);
+ addPower(q,block?9:13);addPower(p,8);
+ if(!block&&hasOds(p,7)&&!specialReady(p))p.nextSpecialAt=Math.max(match.age,p.nextSpecialAt-24);
  if(!block&&!compiledHit)compileAction(p,attackType);
  q.stun=Math.max((q.guardLockUntil??0)-match.age,block?8:linked?35:15);
  q.flash=block?0:8;q.v=dir*(block?3.5:linked?3:8);
@@ -414,7 +433,7 @@ function attack(p,type,step=0,queued=[]){
   };
  }
  data=compiledHeavy(p,data,type);
- if(type==='special'){p.power-=specialCost(p);soundEffect('special',p.x)}
+ if(type==='special'){p.nextSpecialAt=match.age+specialRecharge(p);soundEffect('special',p.x)}
  p.walk=0;p.moveVelocity=0;
  p.attack={type,data,t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
  observeAction(p,type);
@@ -677,7 +696,7 @@ function update(){
     if(ultimate&&superReady(p))launchSuper(p);
     else if(ultimate&&ultimateReady(p))activateUltimate(p);
     else if(jump)launchAttack(p);
-    else if(special&&p.power>=specialCost(p))attack(p,'special');
+    else if(special&&specialReady(p))attack(p,'special');
     else if(commands.length){
      if(perfectReady(p))launchRush(p);
      else attack(p,commands[0],0,commands.slice(1,lastStrike+1));

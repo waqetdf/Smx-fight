@@ -73,14 +73,14 @@ const odsIcons=__ODS_ICONS__.map(src=>{
  return icon;
 });
 const ods=[
- ['Fin de la pobreza','Impulso de energía','#e5243b'],
+ ['Fin de la pobreza','Cisco adelanta la recarga del superataque','#e5243b'],
  ['Hambre cero','Cisco recupera vida','#dda63a'],
  ['Salud y bienestar','El escudo reduce el daño recibido','#4c9f38'],
  ['Educación de calidad','Los golpes ligeros arrancan antes','#c5192d'],
- ['Igualdad de género','Ambos reciben la misma energía','#ff3a21'],
+ ['Igualdad de género','Otorga al rival hasta 40 puntos de energía','#ff3a21'],
  ['Agua limpia y saneamiento','Reinicia la recarga del dash de Cisco','#26bde2'],
- ['Energía asequible','El ataque especial cuesta menos','#fcc30b'],
- ['Trabajo decente','Cisco genera más energía al golpear','#a21942'],
+ ['Energía asequible','El especial de Cisco se recarga antes','#fcc30b'],
+ ['Trabajo decente','Los golpes de Cisco adelantan su recarga especial','#a21942'],
  ['Industria e innovación','Proyectiles de Cisco más rápidos','#fd6925'],
  ['Reducción de desigualdades','Protección para quien tenga menos vida','#dd1367'],
  ['Ciudades sostenibles','Plataforma central de protección','#fd9d24'],
@@ -89,7 +89,7 @@ const ods=[
  ['Vida submarina','Corriente que ralentiza el paso del rival','#0a97d9'],
  ['Vida de ecosistemas terrestres','La vegetación del centro cura a ambos','#56c02b'],
  ['Paz, justicia e instituciones','Los ataques hacen menos daño para ambos','#00689d'],
- ['Alianzas para lograr los objetivos','Energía y dash listos para ambos','#19486a'],
+ ['Alianzas para lograr los objetivos','Adelanta la recarga de las habilidades y reinicia ambos dash','#19486a'],
 ];
 const maxHealth=220, maxEnergy=100;
 function ultimateInfo(p){return ultimates[p.f.slug]}
@@ -103,18 +103,23 @@ function hasOds(p,phase){
  return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase));
 }
 function anyOds(phase){return match.p.some(p=>hasOds(p,phase))}
-function specialCost(p){return hasOds(p,6)?30:(p.f.specialEnergy??50)}
-function addPower(p,amount){
- const total=p.power+amount;
- p.power=clamp(total,0,maxEnergy);
- if(total>maxEnergy&&activeUltimate(p))
-  p.overcharge=Math.min(maxEnergy,p.overcharge+total-maxEnergy);
-}
+const abilityIcons={
+ 'alquimista-dns':['✧','◉',150],
+ 'cisco-man':['ϟ','☷',210],
+ 'condesa-wordpress':['✚','♛',240],
+ 'java-smasher':['⬡','✹',270],
+ 'juanan-samurai-fofa':['⟋','⨯',225],
+ 'joestar-calvenstein':['❖','✺',225],
+};
+const superRecharge=720;
+function specialRecharge(p){return Math.round((abilityIcons[p.f.slug]?.[2]??225)*(hasOds(p,6)?.6:1))}
+function specialReady(p){return (p.nextSpecialAt??0)<=match.age}
+function addPower(p,amount){if(!p.ultimate)p.power=clamp(p.power+amount,0,maxEnergy)}
 function heal(p,amount){if(p.health>0)p.health=Math.min(maxHealth,p.health+amount)}
 function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultimate}
-function superReady(p){return !!activeUltimate(p)&&p.power>=maxEnergy&&p.overcharge>=maxEnergy}
+function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
- p.power=0;p.overcharge=0;p.walk=0;p.moveVelocity=0;
+ p.nextSuperAt=match.age+superRecharge;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[ultimateInfo(p).kind]};
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'super');
@@ -122,7 +127,7 @@ function launchSuper(p){
 }
 function activateUltimate(p){
  const info=ultimateInfo(p);
- p.power=0;
+ p.power=0;p.nextSuperAt=match.age+superRecharge;
  p.ultimate={kind:info.kind,at:match.age,
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0,marks:[]};
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
@@ -212,11 +217,16 @@ function updateOds(p,q,u){
  const newlyUnlocked=!(u.odsUnlocked&bit);
  u.odsUnlocked|=bit;
  if(newlyUnlocked){
-  if(phase===0)addPower(p,20);
+  if(phase===0)p.nextSuperAt=Math.max(match.age,p.nextSuperAt-120);
   if(phase===1)heal(p,8);
-  if(phase===4)p.power=q.power=Math.max(p.power,q.power);
+  if(phase===4)addPower(q,Math.max(0,40-q.power));
+  if(phase===6)p.nextSpecialAt=Math.floor(match.age+Math.max(0,(p.nextSpecialAt??0)-match.age)*.6);
   if(phase===5)p.nextDashAt=match.age;
-  if(phase===16){addPower(p,15);addPower(q,15);p.nextDashAt=q.nextDashAt=match.age}
+  if(phase===16)for(const fighter of [p,q]){
+   fighter.nextDashAt=match.age;
+   fighter.nextSpecialAt=Math.max(match.age,(fighter.nextSpecialAt??0)-90);
+   if(fighter.ultimate)fighter.nextSuperAt=Math.max(match.age,fighter.nextSuperAt-90);
+  }
  }
  burst(p.x,floor+p.y-185,ods[phase][2],13);
  soundEffect('sector',p.x);
@@ -227,10 +237,6 @@ function wpZones(u){
  return [clamp(u.x-direction*105,78,W-78),clamp(u.x+direction*105,78,W-78)];
 }
 function updateUltimates(){
- for(const p of match.p){
-  const u=activeUltimate(p), elapsed=match.age-(u?.at??match.age);
-  if(u&&p.health>0&&elapsed>0&&elapsed%10===0)addPower(p,2);
- }
  for(const [i,p] of match.p.entries()){
   const u=activeUltimate(p);
   if(u?.kind==='ods'&&p.health>0)updateOds(p,match.p[1-i],u);

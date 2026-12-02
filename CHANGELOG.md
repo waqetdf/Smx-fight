@@ -1,5 +1,15 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Recargas de habilidades y marcha
+
+### Cambios
+
+- La definitiva consume energía y dura hasta el final de la partida. El
+  especial, el dash y el superataque muestran sus recargas con círculos e
+  iconos bajo la vida. El superataque se desbloquea al activar la definitiva.
+- La marcha usa una cadencia más lenta y dos poses articulares intermedias
+  entre cada par de poses base. El desplazamiento mantiene su velocidad.
+
 ## 2 de diciembre de 2026
 
 ### Novedades

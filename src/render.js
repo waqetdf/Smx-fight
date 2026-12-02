@@ -115,7 +115,8 @@ const fighterWalks=fighters.map(fighter=>{
  const forward=walks.forward.filter(pose=>!fighter.skipWalkSlots.includes(pose));
  return {forward,back:[forward[0],...forward.slice(1).reverse()]};
 });
-const walkCadence=.52;
+const walkCadence=.41;
+const walkSubframes=3;
 const walkFramesPerStep=forwardWalk.length*.3*walkCadence;
 function idlePose(p){return fighters[p.id].idlePose}
 function walkCycle(p,blend=1){
@@ -560,31 +561,59 @@ function attackArt(p,sprite,anchor,blend){
  variants.set(key,result);
  return result;
 }
-function composeWalkPose(p,pose){
- const rig=p.f.walkRig, atlas=walkRigAtlases[p.id], layers=rig?.frames[pose];
- if(!walkRigEnabled||!layers||!atlas?.image.complete||!atlas.image.naturalWidth)return null;
- const cached=atlas.poses.get(pose);
+function walkTuning(p,pose,blend){
+ if(!p.walk)return {base:pose,next:null};
+ const walk=fighterWalks[p.id], sequence=p.walk>0?walk.forward:walk.back;
+ const position=walkCycle(p,blend)*sequence.length/walks.forward.length;
+ const step=Math.floor(position), current=sequence[step%sequence.length];
+ if(current!==pose)return {base:pose,next:null};
+ const fraction=Math.floor((position-step)*walkSubframes);
+ if(!fraction)return {base:pose,next:null};
+ const following=sequence[(step+1)%sequence.length];
+ return fraction===1?{base:pose,next:following}:{base:following,next:pose};
+}
+function walkLimb(part){return part.match(/-(front|rear)-(thigh|shin|boot)$/)?.[0]}
+function composeWalkPose(p,pose,blend=1){
+ const rig=p.f.walkRig, atlas=walkRigAtlases[p.id];
+ if(!walkRigEnabled||!rig?.frames[pose]||!atlas?.image.complete||!atlas.image.naturalWidth)return null;
+ const tuning=walkTuning(p,pose,blend);
+ const following=rig.frames[tuning.next];
+ const base=following?tuning.base:pose, layers=rig.frames[base];
+ const key=following?base+'>'+tuning.next:base;
+ const cached=atlas.poses.get(key);
  if(cached)return cached;
  const image=document.createElement('canvas');
  image.width=rig.width;image.height=rig.height;
  const paint=image.getContext('2d');
  if(!paint)return null;
  paint.imageSmoothingEnabled=false;
+ const articulated=layers.some(([, , , joints])=>joints?.some(([, , degrees])=>degrees!==0));
+ if(following&&!articulated){
+  // Keep the baked joints intact and pivot the silhouette around the planted foot.
+  const lean=(base===pose?1:-1)*Math.PI/180;
+  paint.translate(rig.width/2,rig.height);paint.rotate(lean);paint.translate(-rig.width/2,-rig.height);
+ }
  for(const [part,x,y,joints] of layers){
   const [sx,sy,w,h]=rig.parts[part];
+  const limb=following&&joints&&walkLimb(part);
+  const target=limb&&following.find(([name])=>name.endsWith(limb))?.[3];
   if(joints){
    paint.save();
-   for(const [pivotX,pivotY,degrees] of joints){
-    if(!degrees)continue;
-    paint.translate(pivotX,pivotY);
-    paint.rotate(degrees*Math.PI/180);
-    paint.translate(-pivotX,-pivotY);
+   if(target&&articulated){
+    // All parts of one leg follow the same small hip translation.
+    const follow=clamp((target[0][0]-joints[0][0])/10,-1,1);
+    paint.translate(follow,0);
+   }
+   for(const [i,[pivotX,pivotY,degrees]] of joints.entries()){
+    const angle=target?.[i]&&articulated?degrees+(target[i][2]-degrees)/walkSubframes:degrees;
+    if(!angle)continue;
+    paint.translate(pivotX,pivotY);paint.rotate(angle*Math.PI/180);paint.translate(-pivotX,-pivotY);
    }
   }
   paint.drawImage(atlas.image,sx,sy,w,h,x,y,w,h);
   if(joints)paint.restore();
  }
- atlas.poses.set(pose,image);
+ atlas.poses.set(key,image);
  return image;
 }
 function idleScale(p){return p.f.frames[idlePose(p)]?.scale??1}
@@ -731,7 +760,7 @@ function fighter(p,blend=1,facing=p.face){
    }
   }
  }
- const composite=walking?composeWalkPose(p,pose):null;
+ const composite=walking?composeWalkPose(p,pose,blend):null;
  const rig=p.f.walkRig;
  const rigScale=1.84*idleScale(p);
  const {w,h}=composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);

@@ -68,7 +68,7 @@ Para un especial con reglas totalmente nuevas, añade su comportamiento en el mo
 Joestar y su Stand comparten los controles. Joestar se mueve y se defiende,
 mientras el Stand flota pegado a su hombro y ejecuta todos los golpes,
 el lanzador, el combo aéreo y el contraataque. Los rivales tienen que alcanzar
-a Joestar para hacerle daño. Ráfaga Esmeralda consume 50 puntos de energía.
+a Joestar para hacerle daño. Ráfaga Esmeralda tiene 3,75 segundos de recarga.
 Las hojas de sprites aportan 16 poses para Joestar y 18 para el Stand.
 `standAnchors` mantiene al Stand junto a Joestar. Al bloquear, el Stand se
 coloca delante de él.
@@ -88,10 +88,12 @@ de tiempo** puedes elegir 60, 90 o 120 segundos por asalto para la siguiente
 partida. Al agotarse el tiempo, vence quien tenga más vida. En LAN se usa
 la configuración del anfitrión.
 
-Con la definitiva activa, la energía se recupera con el tiempo y con el
-combate. Al llenarse la barra azul, el excedente empieza a llenar la barra
-roja. Con ambas llenas, pulsa el mismo botón para lanzar el superataque.
-Consume las dos barras y puedes volver a cargarlas durante la definitiva.
+Debajo de la vida aparecen los círculos de recarga del especial, el dash
+y el superataque. El especial está disponible desde el inicio y tarda entre
+2,5 y 4,5 segundos en recargarse según el luchador. El superataque empieza a
+recargarse al activar la definitiva y se vuelve a recargar cada vez que se
+usa. Su recarga base es de 12 segundos. Cuando su círculo esté listo, pulsa
+el mismo botón de la definitiva para usarlo.
 
 - Alquimista del DNS — **Zona de Propagación**. Activa tres nodos en secuencia.
 - Cisco Man — **Rueda de los ODS**. Recorre los 17 sectores, uno cada cinco segundos
@@ -117,7 +119,7 @@ El choque simultáneo y el remate de un combo aéreo separan a los dos
 luchadores. En el remate, el atacante retrocede y el rival sale despedido
 en diagonal hacia el suelo.
 
-### Superataques de barra roja
+### Superataques
 
 Cada superataque tiene cinco poses propias: preparación, aproximación,
 impacto, salida y recuperación. En el caso de Joestar, se anima el Stand.
@@ -146,8 +148,8 @@ Elige **Entrenamiento**, selecciona tu luchador y el rival de práctica.
 Durante la sesión puedes dejar al rival quieto, hacer que mantenga la guardia
 o que repita un golpe normal o fuerte. No hay límite de tiempo. La vida se
 repone al llegar a cero y **T** reinicia las posiciones y el estado del combate.
-Activa **Energía ilimitada** para practicar definitivas y superataques con la
-barra llena. El historial muestra las últimas diez pulsaciones de J1.
+Activa **Energía y recargas instantáneas** para tener la barra de definitiva
+llena y practicar las habilidades sin esperar. El historial muestra las últimas diez pulsaciones de J1.
 
 ## Mandos y controles configurables
 

@@ -24,8 +24,9 @@ function trainingInput(p){
 function refillTrainingEnergy(){
  if(!match.training||!trainingSettings.infiniteEnergy)return;
  const player=match.p[0];
- player.power=maxEnergy;
- if(player.ultimate)player.overcharge=maxEnergy;
+ if(!player.ultimate)player.power=maxEnergy;
+ player.nextSpecialAt=player.nextDashAt=match.age;
+ if(player.ultimate)player.nextSuperAt=match.age;
 }
 function recordTrainingControl(code){
  if(!match.training||match.tokenBarrage)return;

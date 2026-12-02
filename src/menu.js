@@ -185,7 +185,7 @@ function roster(){
  $('featuredRole').textContent=featured.role;
  $('featuredName').textContent=featured.name;
  const ultimate=ultimates[featured.slug];
- $('details').textContent='Especial · '+featured.special+(featured.specialEnergy===0?' (sin coste)':'')+(ultimate?' | Definitiva · '+ultimate.name+' — '+ultimate.description:'');
+ $('details').textContent='Especial · '+featured.special+(ultimate?' | Definitiva · '+ultimate.name+' — '+ultimate.description:'');
  if(ultimate)$('details').textContent+=' | Barra roja · '+superMoves[ultimate.kind].name;
  $('start').textContent=trainingMode?'Entrenar':'Combatir';
  $('start').hidden=lanRoom?.role==='guest';

@@ -46,14 +46,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 }
 @media(prefers-reduced-motion:reduce){.card img{transition:none}}
 
-.dash-status{display:flex;align-items:center;gap:6px;margin-top:5px;color:#c3eaff;font-size:clamp(9px,1.2vw,13px);font-weight:850;letter-spacing:.08em}
-.right .dash-status{flex-direction:row-reverse}
-.dash-meter{appearance:none;display:block;width:clamp(34px,10vw,112px);height:5px;border:0;background:#172636;color:#6db9ed}
-.dash-meter::-webkit-progress-bar{background:#172636}
-.dash-meter::-webkit-progress-value{background:#6db9ed}
-.dash-meter::-moz-progress-bar{background:#6db9ed}
-.dash-meter[data-ready="true"]::-webkit-progress-value{background:#bffcff}
-.dash-meter[data-ready="true"]::-moz-progress-bar{background:#bffcff}
+
 
 .menu-settings .mode #lanToggle{grid-column:1/-1}
 .lan-panel{margin-top:10px;padding:12px;border:1px solid #ffffff36;background:#171827}
@@ -66,9 +59,14 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 @media(max-width:620px){#select .selection{flex-wrap:wrap}}
 .ultimate-status{color:#ffe8a6;font-size:clamp(9px,1.35vw,15px);font-weight:850;line-height:1.15}
 .ultimate-status:empty{display:none}
-.charge{position:relative}
-.charge .overcharge{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#ae152d,#ff3f49,#ffac74);width:0}
-.right .charge .overcharge{inset:0 0 0 auto}
+.abilities{display:flex;gap:clamp(3px,.55vw,8px);margin:3px 0}
+.right .abilities{flex-direction:row-reverse}
+.ability-ring{width:clamp(20px,3.2vw,38px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--ability-color,#fff) var(--ready,0%),#3a3b52 0);color:var(--ability-color,#fff);font:800 clamp(12px,1.8vw,22px)/1 system-ui,sans-serif;isolation:isolate}
+.ability-ring::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:#101324;z-index:-1}
+.ability-ring[data-state="locked"]{opacity:.5}
+.ability-ring[data-state="cooling"] span{opacity:.58}
+.ability-ring small{position:absolute;right:-2px;bottom:-1px;padding:1px 3px;border-radius:7px;background:#101324;color:#fff;font:700 9px/1 system-ui,sans-serif}
+.ability-ring small:empty{display:none}
 .training-panel{margin-top:10px;padding:12px 14px;background:#151722;border:1px solid #ffffff30;display:grid;gap:12px}
 .training-tools,.training-inputs,#trainingHistory{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .training-tools{gap:12px 20px}
