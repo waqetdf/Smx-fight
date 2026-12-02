@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- La caída normal tiene una postura más controlada. Juanan desciende y
+  aterriza con la katana envainada al terminar el remate aéreo.
+
 - El primer ligero gana alcance. El especial de Shodan recorre más
   distancia, atraviesa la guardia y protege a Juanan durante la ejecución.
   El superataque de Shodan también queda protegido.

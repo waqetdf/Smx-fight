@@ -394,6 +394,7 @@ function updateShodanFinisher(){
   return;
  }
  match.shodanFinisher=null;
+ source.shodanSheathed=true;
  ejectPair(source,target,dir,19,24);
  source.airLift=target.airLift=false;
  source.vy=-3;target.vy=16;
@@ -499,6 +500,7 @@ function launchAttack(p,previousHeavy=null){
  observeAction(p,'launcher');
 }
 function airAttack(p,type){
+ p.shodanSheathed=false;
  p.airChain.count++;p.airChain.until=-1;
  const finisher=p.airChain.count===maxAirFollowups;
  const move=finisher?{...airFinisher,pose:p.f.frames[airFinisher.pose]?airFinisher.pose:airMoves.heavy.pose}:airMoves[type];
@@ -559,6 +561,10 @@ function travel(p,dx){
  }
 }
 function landSlam(p){
+ if(p.shodanSheathed){
+  p.shodanSheathed=false;
+  p.shodanSheathedLandUntil=match.age+8;
+ }
  if(!p.slam)return;
  const {color}=p.slam;
  p.slam=null;p.stun=Math.max(p.stun,22);
@@ -830,6 +836,8 @@ function update(){
  for(const [i,p] of match.p.entries()){
   const a=p.attack;
   if(!a)continue;
+  if(a.type==='air-finisher'&&a.t===a.data.start+6&&!a.done&&shodanRevealed(p))
+   p.shodanSheathed=true;
   const target=match.p[1-i];
   if(a.launcherQueued&&a.hitAt!==undefined&&a.t>=a.hitAt+4&&a.t<=a.hitAt+12&&target.health>0&&target.y===0){
    launchAttack(p,a);

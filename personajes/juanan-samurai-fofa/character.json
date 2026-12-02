@@ -13,7 +13,8 @@
     "light-1-raise-a", "light-1-raise-b", "light-1-raise-c",
     "light-2-backhand-ready", "light-2-backhand-cut", "light-2-backhand-end",
     "heavy-2-sweep-ready", "heavy-2-sweep-cut", "heavy-2-sweep-end",
-    "heavy-3-rise-ready", "heavy-3-rise-cut", "heavy-3-rise-end"
+    "heavy-3-rise-ready", "heavy-3-rise-cut", "heavy-3-rise-end",
+    "finisher-fall-sheathed", "finisher-land-sheathed"
   ],
   "motion": {
     "steps": 5,

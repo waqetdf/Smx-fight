@@ -201,6 +201,10 @@ function spritePose(p,blend=1){
   return match.age-(p.guardRaised??-100)<4?guardEntryPose:guardPose;
  }
  const a=p.attack;
+ if(shodanRevealed(p)){
+  if(p.y<0&&p.shodanSheathed&&(!a||a.type==='air-finisher'))return 'finisher-fall-sheathed';
+  if(!a&&p.y===0&&!p.walk&&p.shodanSheathedLandUntil>match.age)return 'finisher-land-sheathed';
+ }
  if(a&&shodanRevealed(p)){
   const pose=shodanAttackPose(p);
   if(pose!=null)return pose;
@@ -817,7 +821,7 @@ function shodanCape(p,blend){
 function fighter(p,blend=1,facing=p.face){
  let pose=spritePose(p,blend);
  const bridge=transition(p,blend);
- if(bridge&&p.y===0&&!p.down&&!p.attack&&!p.dodge&&!p.guard&&pose!==landPose){
+ if(bridge&&p.y===0&&!p.down&&!p.attack&&!p.dodge&&!p.guard&&pose!==landPose&&pose!=='finisher-land-sheathed'){
   if(bridge.from==='attack'||(bridge.from==='guard'&&!p.walk)){
    if(bridge.progress<.65)pose=attackRecoilPose;
   }else if(bridge.from==='dash'&&bridge.progress<.68)pose=optionalFrame(p,dashExitPose,11);
