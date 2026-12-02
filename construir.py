@@ -143,11 +143,22 @@ def load_character(folder, embed=True):
         form_directory = folder / "shodan"
         if form_directory.is_dir():
             forms = json.loads((form_directory / "frames.json").read_text(encoding="utf-8"))
+            originals = {sprite.stem for sprite in (folder / "sprites").glob("*.png")}
+            require(set(forms) == originals | {"transform-reveal"},
+                    "Cada sprite original necesita su propia pose Shodan")
             for name, frame in forms.items():
-                require(re.fullmatch(r"[a-z0-9-]+", name), "Nombre de pose Shodan incorrecto")
+                require(name == "transform-reveal" or name in POSES, "Pose Shodan desconocida")
+                require(number(frame.get("ratio"), .25, 3), f"Proporción Shodan incorrecta: {name}")
+                blade = frame.get("blade")
+                if blade is not None:
+                    require(isinstance(blade, list) and len(blade) == 3 and all(
+                        isinstance(point, list) and len(point) == 2 and
+                        all(number(value, 0, 1) for value in point) for point in blade
+                    ), f"Anclajes de espada Shodan incorrectos: {name}")
                 frame["src"] = data_url(form_directory / (name + ".png"), "image/png",
                                         lambda data: data.startswith(PNG), embed)
-            profile["shodanFrames"] = forms
+            profile["shodanFrames"] = [forms.get(name) for name in POSES]
+            profile["shodanReveal"] = forms["transform-reveal"]
         attack_rig = profile.get("attackRig")
         if attack_rig is not None:
             require(isinstance(attack_rig, dict) and all(

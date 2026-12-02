@@ -363,8 +363,8 @@ function cutRibbon(x,y,rx,ry,angle,from,to,color,width){
 function hasBladeTracking(p){
  return !!(shodanRevealed(p)&&p.f.shodanFrames)||p.f.frames[1]?.blade;
 }
-function bladeLine(p,pose,blend=1){
- const form=shodanFrame(p,pose,blend);
+function bladeLine(p,pose){
+ const form=shodanFrame(p,pose);
  if(form){
   if(!form.blade)return null;
   const {w,h}=shodanSize(p,form);
@@ -380,11 +380,11 @@ function bladeSweep(p,pose,blend){
  if(!a||a.type==='air-finisher')return;
  const time=a.t+blend-1-a.data.start;
  if(time< -5||time>=12)return;
- const blade=bladeLine(p,pose,blend);
+ const blade=bladeLine(p,pose);
  if(!blade)return;
  const sample={...p,attack:{...a,t:Math.max(0,a.t-4)}};
  const previousPose=spritePose(sample,blend);
- const past=previousPose===pose?null:bladeLine(p,previousPose,blend);
+ const past=previousPose===pose?null:bladeLine(p,previousPose);
  ctx.save();
  const fade=1-clamp(Math.max(0,time)/12,0,1);
  if(past){
@@ -692,27 +692,10 @@ function drawStand(p,blend){
  ctx.drawImage(art,left,top,w,h);
  ctx.restore();
 }
-function shodanFrame(p,pose,blend){
+function shodanFrame(p,pose){
  if(!shodanRevealed(p)||!p.f.shodanFrames)return null;
- const a=p.attack;
- let name='idle';
- if(shodanTransforming(p))name=match.age-(p.shodanUntil-shodanDuration)<46?'overhead':'idle';
- else if(p.down||p.flash)name=p.down?'recovery':'recoil';
- else if(p.guard)name='guard';
- else if(p.dodge)name='dash';
- else if(a){
-  const before=a.t<a.data.start, after=a.t>a.data.start+10;
-  if(p.y<0)name=before?'overhead':'air';
-  else if(a.type==='launcher')name=before?'iai':'overhead';
-  else if(before)name=a.step>0||a.type==='super'?'overhead':'iai';
-  else if(after)name='recovery';
-  else name=a.type==='heavy'&&a.step%2===1?'overhead':'slash';
- }else if(p.y<0)name='air';
- else if(p.walk&&forwardWalk.includes(pose)){
-  const step=Math.floor(walkCycle(p,blend)*4/walks.forward.length)%4;
-  name=['walk-a','walk-b','walk-c','walk-b'][p.walk>0?step:(4-step)%4];
- }
- return p.f.shodanFrames[name];
+ if(shodanTransforming(p)&&p.shodanUntil-match.age>20)return p.f.shodanReveal;
+ return p.f.shodanFrames[pose]??p.f.shodanFrames[idlePose(p)];
 }
 function shodanSize(p,frame){
  const idle=spriteFrames[idlePose(p)][p.id];
@@ -742,17 +725,19 @@ function fighter(p,blend=1,facing=p.face){
   }else if(bridge.from==='dash'&&bridge.progress<.68)pose=optionalFrame(p,dashExitPose,11);
   else if(['hit','air','dash'].includes(bridge.from))pose=11;
  }
- let sprite=spriteFrames[pose][p.id];
+ let form=shodanFrame(p,pose);
+ let sprite=form?characterImage(form.src):spriteFrames[pose][p.id];
  if(!sprite?.complete||!sprite.naturalWidth){
-  pose=idlePose(p);sprite=spriteFrames[pose][p.id];
+  if(form){
+   form=p.f.shodanFrames[idlePose(p)];
+   sprite=characterImage(form.src);
+  }else{
+   pose=idlePose(p);
+   sprite=spriteFrames[pose][p.id];
+  }
   if(!sprite?.complete||!sprite.naturalWidth)return;
  }
- const form=shodanFrame(p,pose,blend);
- if(form){
-  const image=characterImage(form.src);
-  if(image.complete&&image.naturalWidth)sprite=image;
- }
- const usingForm=!!form&&sprite===characterImage(form.src);
+ const usingForm=!!form;
  const style=p.f.motion;
  const intro=pose===5?1-easeOut(clamp((106-match.wait+blend)/style.entry,0,1)):0;
  const x=displayX(p,blend)-facing*intro*72;
@@ -770,7 +755,7 @@ function fighter(p,blend=1,facing=p.face){
   const direction=bridge.from==='attack'||bridge.from==='hit'?-1:1;
   ctx.translate(direction*settle*5,settle*(p.guard?4:2));
  }
- if(p.down&&(pose!==6||usingForm)){
+ if(p.down&&pose!==6){
   const progress=easeOut(clamp((125-match.wait+blend)/style.drop,0,1));
   ctx.translate(-23*progress,-79);
   ctx.rotate(-progress*1.35);
