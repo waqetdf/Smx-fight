@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Controles de combate
+
+- Esc ya no pausa el combate ni desconecta al invitado LAN. Las teclas
+  asignadas siguen funcionando aunque el foco cambie a un control de la
+  interfaz. Al volver a la ventana se puede jugar sin reanudar manualmente.
+
 ## Redención Shodan
 
 - La primera definitiva de Juanan lo vuelve invulnerable durante la transformación.

@@ -171,7 +171,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
+<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
 <section id="trainingPanel" class="training-panel" aria-label="Opciones de entrenamiento" hidden>
  <div class="training-tools">
   <label>Rival <select id="trainingDummy">
@@ -1049,7 +1049,7 @@ function start(ids){
  const training=trainingMode&&!lanRoom?{}:null;
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training,timeLimit:training?0:roundTime};live=true;paused=false;
  $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
- $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();warmMatchSprites(ids);if(match.training)beginTraining();draw();$('pause').focus();
+ $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();warmMatchSprites(ids);if(match.training)beginTraining();draw();canvas.focus({preventScroll:true});
 }
 $('start').onclick=()=>{
  if(lanRoom?.role==='guest'||local&&rival===null)return;
@@ -1059,7 +1059,13 @@ $('start').onclick=()=>{
 $('rematch').onclick=()=>start(match.ids);
 function exit(){if(lanRoom?.role==='guest'){leaveLan();return}live=false;paused=false;clearInput();$('fight').hidden=true;$('select').hidden=false;$('start').focus()}
 $('exit').onclick=$('change').onclick=exit;
-function togglePause(){if(!live||match.phase==='over')return;paused=!paused;clearInput();$('pause').textContent=paused?'Continuar':'Pausa';draw()}
+function togglePause(){
+ if(!live||match.phase==='over')return;
+ paused=!paused;clearInput();
+ $('pause').textContent=paused?'Continuar':'Pausa';
+ if(!paused)canvas.focus({preventScroll:true});
+ draw();
+}
 $('pause').onclick=togglePause;
 const attackKeys=new Map(binds.flatMap((group,i)=>[[group[4],[i,'light']],[group[5],[i,'heavy']]]));
 const dashKeys=new Set(binds.map(group=>group[7]));
@@ -1086,25 +1092,22 @@ function pressControl(code){
  keys.add(code);
 }
 window.addEventListener('keydown',e=>{
- if(captureKeyboard(e)||!live)return;
- if(e.code==='Escape'&&!e.repeat){
-  if(lanRoom?.role==='guest')leaveLan();else togglePause();
-  return;
- }
- if(match?.training&&e.code==='KeyT'){
+ if(!live){captureKeyboard(e);return}
+ if(e.code==='Escape'&&match.phase!=='over'){e.preventDefault();return}
+ if(paused||match.phase==='over'||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(match.training&&e.code==='KeyT'){
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(e.target===fpsToggle||e.target===walkRigToggle||e.target===attackRigToggle||e.target===qualityControl||e.target===roundTimeControl||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
  const control=keyboardAction(e.code);
  if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
  e.preventDefault();
  if(!e.repeat)localControl(control,'key-'+e.code,true);
-});
+},true);
 window.addEventListener('keyup',e=>{
  const control=keyboardAction(e.code);
  if(control)localControl(control,'key-'+e.code,false);
-});
+},true);
 window.addEventListener('blur',()=>{
  releaseLocalControls();releaseLanControls();
  if(lanRoom?.role==='host'){
@@ -1115,7 +1118,7 @@ window.addEventListener('blur',()=>{
   }
   return;
  }
- clearInput();if(!lanRoom&&live&&!paused&&match.phase==='play')togglePause();
+ clearInput();
 });
 for(const labels of [['←','→','Lanzador','Cubre'],['Golpe','Fuerte','Especial','Dash','Definitiva']]){
  const row=document.createElement('div');$('touch').append(row);
