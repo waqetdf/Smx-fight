@@ -14,6 +14,10 @@
 
 ## Redención Shodan
 
+- Se corrigió el anclaje de cadera y apoyo de las poses y se ajustó la
+  altura de marcha. Cada ataque de Shodan usa una secuencia propia de
+  preparación, corte y recuperación sincronizada con el impacto.
+
 - La primera definitiva de Juanan lo vuelve invulnerable durante la transformación.
   Juanan se quita la capa y mantiene la nueva forma con katana y efectos rojos.
 - Juanan tiene 50 poses Shodan de combate, incluidas las

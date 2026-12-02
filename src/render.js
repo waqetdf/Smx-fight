@@ -136,6 +136,45 @@ const lightWindupPose=60,lightApproachPose=61,lightClearPose=62,lightTurnPose=63
 const dashExitPose=73,landPose=74,attackFollowthroughPose=75;
 function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
 function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
+// Each Shodan strike owns a preparation, a contact pose and a follow-through.
+const shodanLightPoses=[
+ [lightWindupPose,lightApproachPose,lightClearPose,8,attackReleasePose],
+ [1,lightApproachPose,lightClearPose,9,attackRecoilPose],
+ [attackWindupPose,1,55,13,attackReleasePose],
+ [attackReleasePose,10,10,lightTurnPose,attackRecoilPose]
+];
+const shodanHeavyPoses=[
+ [attackWindupPose,1,55,13,attackReleasePose],
+ [attackWindupPose,lightApproachPose,lightClearPose,16,attackRecoilPose],
+ [attackWindupPose,10,17,9,attackRecoilPose],
+ [attackWindupPose,55,71,14,attackFollowthroughPose]
+];
+const shodanMovePoses={
+ special:[attackWindupPose,55,15,7,attackRecoilPose],
+ launcher:[launcherWindupPose,launcherWindupPose,attackWindupPose,launcherPose,18],
+ rush:[15,15,55,14,dashExitPose],
+ 'air-light':[18,18,18,20,19],
+ 'air-heavy':[18,67,21,21,19],
+ 'air-finisher':[19,19,66,66,19],
+};
+function shodanAttackPose(p){
+ const a=p.attack, {start,end}=a.data;
+ if(a.type==='super')return superSlots[superPhase(a)];
+ const frames=(a.step==null?shodanMovePoses[a.type]:
+  (a.type==='heavy'?shodanHeavyPoses:shodanLightPoses)[a.step]);
+ if(!frames)return null;
+ const [ready,load,release,impact,follow]=frames;
+ if(a.t<start){
+  const progress=a.t/start;
+  if(progress<.38)return ready;
+  if(progress<.82)return load;
+  return release;
+ }
+ if(a.type==='air-finisher')return a.t<end-4?impact:follow;
+ if(a.t<start+7)return a.data.landing?a.data.pose:impact;
+ if(a.t<end-4)return follow;
+ return p.y<0?19:idlePose(p);
+}
 function spritePose(p,blend=1){
  if(p.down)return match.phase==='end'&&125-match.wait<p.f.motion.drop?idlePose(p):6;
  if(match.phase==='intro'&&match.wait>18)return 5;
@@ -151,6 +190,10 @@ function spritePose(p,blend=1){
   return match.age-(p.guardRaised??-100)<4?guardEntryPose:guardPose;
  }
  const a=p.attack;
+ if(a&&shodanRevealed(p)){
+  const pose=shodanAttackPose(p);
+  if(pose!=null)return pose;
+ }
  if(!a&&justLanded(p)&&p.f.frames[landPose])return landPose;
  if(a?.type==='launcher'){
   if(a.t<a.data.start)return p.f.frames[launcherWindupPose]?launcherWindupPose:attackWindupPose;
@@ -577,7 +620,7 @@ function attackArt(p,sprite,anchor,blend){
  const lean=step/attackSubframes;
  if(trackedBlade){
   // A continuous transform keeps the sword in the same hand, including overhead poses.
-  const pivot=Math.round(height*.77);
+  const pivot=shodanRevealed(p)?p.f.shodanCanvas.baseline:Math.round(height*.77);
   paint.translate(0,pivot);paint.transform(1,0,-lean*.045,1,0,0);paint.translate(0,-pivot);
   paint.drawImage(sprite,0,0);
  }else{
