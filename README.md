@@ -8,6 +8,8 @@ Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fighters.html`
 
 ## Jugar con dos equipos en la misma red
 
+Consulta [README.txt](README.txt) para los pasos en Windows y Linux.
+
 1. En el equipo anfitrión, ejecuta `python3 servidor_lan.py` desde la carpeta del proyecto.
 2. En ambos equipos, abre en el navegador la dirección de red que imprime el servidor (por ejemplo `http://192.168.1.20:8765/`).
 3. El anfitrión pulsa **Jugar por LAN**, luego **Crear sala**, y comparte el código de seis caracteres. El otro jugador usa **Unirse** con ese código.
