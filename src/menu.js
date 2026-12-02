@@ -78,6 +78,19 @@ qualityControl.onchange=()=>{
 document.addEventListener?.('visibilitychange',()=>{
  lowFpsSamples=0;resetFpsMeter();
 });
+const roundTimeControl=$('roundTime'), roundTimeOptions=[0,60,90,120];
+let roundTime=0;
+try{
+ const saved=Number(localStorage.getItem('smx-round-time'));
+ if(roundTimeOptions.includes(saved))roundTime=saved;
+}catch{}
+roundTimeControl.value=String(roundTime);
+roundTimeControl.onchange=()=>{
+ const seconds=Number(roundTimeControl.value);
+ if(!roundTimeOptions.includes(seconds))return;
+ roundTime=seconds;
+ try{localStorage.setItem('smx-round-time',String(roundTime))}catch{}
+};
 const walkRigToggle=$('walkRigToggle');
 let walkRigEnabled=true;
 try{walkRigEnabled=localStorage.getItem('smx-walk-rig')!=='0'}catch{}

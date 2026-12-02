@@ -78,8 +78,11 @@ golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 Pulsa **R** (J1) o **I** (J2 con teclado compartido) cuando la barra de
 energía esté llena. En LAN ambos equipos usan **R**. La definitiva consume
 100 de energía y dura hasta el final de la partida, entre asaltos incluidos.
-Los luchadores comienzan cada asalto con 220 puntos de vida. Los asaltos
-terminan por KO y el marcador muestra ∞ porque no hay límite de tiempo.
+Los luchadores comienzan cada asalto con 220 puntos de vida. Por defecto
+los asaltos terminan por KO y el marcador muestra ∞. En **Ajustes → Límite
+de tiempo** puedes elegir 60, 90 o 120 segundos por asalto para la siguiente
+partida. Al agotarse el tiempo, vence quien tenga más vida. En LAN se usa
+la configuración del anfitrión.
 
 Con la definitiva activa, la energía se recupera con el tiempo y con el
 combate. Al llenarse la barra azul, el excedente empieza a llenar la barra

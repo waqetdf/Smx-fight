@@ -11,13 +11,14 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.timer=match.timeLimit?match.timeLimit*60:null;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  resetFpsMeter();
  captureControl=null;
  unlockSound();
- match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training:trainingMode&&!lanRoom?{}:null};live=true;paused=false;
+ const training=trainingMode&&!lanRoom?{}:null;
+ match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training,timeLimit:training?0:roundTime};live=true;paused=false;
  $('select').hidden=true;$('fight').hidden=false;$('result').hidden=true;$('twoKeys').hidden=!local||!!match.training;$('touch').hidden=local&&!match.training;$('trainingPanel').hidden=!match.training;$('pause').disabled=false;
  $('pause').textContent='Pausa';$('rematch').hidden=false;beginRound();if(match.training)beginTraining();draw();$('pause').focus();
 }
@@ -65,7 +66,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(e.target===fpsToggle||e.target===walkRigToggle||e.target===qualityControl||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
+ if(e.target===fpsToggle||e.target===walkRigToggle||e.target===qualityControl||e.target===roundTimeControl||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
  const control=keyboardAction(e.code);
  if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
  e.preventDefault();
@@ -231,7 +232,12 @@ function hud(){
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
  });
- hudText(hudClock,'∞');
+ const timed=match.timer!=null;
+ hudText(hudClock,timed?String(Math.ceil(match.timer/60)):'∞');
+ const clockLabel=timed?'Tiempo restante del asalto':'Sin límite de tiempo';
+ if(hudClock.dataset.label!==clockLabel){
+  hudClock.dataset.label=clockLabel;hudClock.setAttribute('aria-label',clockLabel);
+ }
 }
 function input(index,p,q){
  if(index===1&&match.training)return trainingInput(p);
@@ -532,7 +538,8 @@ function finishRoundIfNeeded(){
   return;
  }
  const [first,second]=match.p;
- if(first.health<=0||second.health<=0){
+ const timedOut=match.timer===0, knockout=first.health<=0||second.health<=0;
+ if(knockout||timedOut){
   const won=first.health===second.health?-1:Number(second.health>first.health);
   if(won>=0)match.wins[won]++;
   match.p.forEach((p,i)=>{
@@ -540,7 +547,7 @@ function finishRoundIfNeeded(){
    if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
    p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
   });
-  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':'¡K.O.!';clearInput();soundEffect('finish');
+  match.phase='end';match.wait=125;match.roundResult=won<0?'Empate':knockout?'¡K.O.!':'¡Tiempo!';clearInput();soundEffect('finish');
  }
 }
 function expireEffects(effects,frames){
@@ -600,6 +607,7 @@ function update(){
   if(updateTokenBarrage())finishRoundIfNeeded();
   hud();return;
  }
+ if(match.timer!=null)match.timer=Math.max(0,match.timer-1);
  refillTrainingEnergy();
  faceOpponent();
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
