@@ -20,6 +20,40 @@ const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;
 let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
+const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter');
+let fpsEnabled=false,fpsSampleStart=null,fpsFrames=0;
+try{fpsEnabled=localStorage.getItem('smx-fps')==='1'}catch{}
+fpsToggle.checked=fpsEnabled;
+function resetFpsMeter(){
+ if(fpsSampleStart!==null)fpsMeter.textContent='— FPS';
+ fpsSampleStart=null;fpsFrames=0;
+ if(!fpsMeter.hidden)fpsMeter.hidden=true;
+}
+function noteRenderedFrame(now){
+ if(!fpsEnabled||paused||match.phase==='over'||document.hidden)return;
+ if(fpsSampleStart===null){
+  fpsSampleStart=now;fpsFrames=0;fpsMeter.hidden=false;
+  fpsMeter.textContent='— FPS';
+  return;
+ }
+ fpsFrames++;
+ const elapsed=now-fpsSampleStart;
+ if(elapsed<500)return;
+ const label=Math.round(fpsFrames*1000/elapsed)+' FPS';
+ if(fpsMeter.textContent!==label)fpsMeter.textContent=label;
+ fpsSampleStart=now;fpsFrames=0;
+}
+$('settingsToggle').onclick=()=>{
+ const panel=$('settingsPanel');
+ panel.hidden=!panel.hidden;
+ $('settingsToggle').setAttribute('aria-expanded',String(!panel.hidden));
+};
+fpsToggle.onchange=()=>{
+ fpsEnabled=fpsToggle.checked;
+ try{localStorage.setItem('smx-fps',fpsEnabled?'1':'0')}catch{}
+ resetFpsMeter();
+};
+document.addEventListener?.('visibilitychange',resetFpsMeter);
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
  $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);

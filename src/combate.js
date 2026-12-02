@@ -14,6 +14,7 @@ function beginRound(){
  });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
+ resetFpsMeter();
  captureControl=null;
  unlockSound();
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training:trainingMode&&!lanRoom?{}:null};live=true;paused=false;
@@ -64,7 +65,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
+ if(e.target===$('showFps')||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
  const control=keyboardAction(e.code);
  if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
  e.preventDefault();

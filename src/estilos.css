@@ -90,3 +90,9 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 #select .card[data-fighter="joestar-calvenstein"] img{object-position:center top}
 #select .card[data-fighter="joestar-calvenstein"] strong{font-size:clamp(10px,1.3vw,17px);overflow-wrap:anywhere}
 .featured[data-fighter="joestar-calvenstein"] img{object-position:center top}
+
+.header-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.settings-panel{margin-top:10px;padding:12px 14px;background:#151722;border:1px solid #ffffff30}
+.settings-panel label{display:flex;align-items:center;gap:8px}
+.settings-panel input{accent-color:var(--acid)}
+.fps-meter{position:absolute;z-index:2;right:9px;bottom:9px;padding:4px 8px;background:#10121bee;border:1px solid #ffffff45;color:#f1ffb1;font:700 clamp(10px,1.3vw,15px)/1.2 monospace;pointer-events:none}

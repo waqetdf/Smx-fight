@@ -1246,10 +1246,12 @@ function draw(blend=1){
  const label=paused?'Pausa':match.phase==='intro'?'Asalto '+match.round:match.roundResult;
  const display=$('banner');
  if(display.dataset.label!==label){display.dataset.label=label;display.textContent=label}
+ if(fpsEnabled)noteRenderedFrame(performance.now());
 }
 const simulationStep=1000/60;
 let last=0,elapsed=0,nextPaint=0;
 function frame(now){
+ if(fpsEnabled&&(!live||paused||match.phase==='over'))resetFpsMeter();
  pollGamepads();
  const render=now+1>=nextPaint;
  if(render)nextPaint=Math.max(nextPaint+simulationStep,now+simulationStep/2);

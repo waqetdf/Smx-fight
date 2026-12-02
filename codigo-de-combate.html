@@ -92,9 +92,21 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 #select .card[data-fighter="joestar-calvenstein"] img{object-position:center top}
 #select .card[data-fighter="joestar-calvenstein"] strong{font-size:clamp(10px,1.3vw,17px);overflow-wrap:anywhere}
 .featured[data-fighter="joestar-calvenstein"] img{object-position:center top}
+
+.header-actions{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap}
+.settings-panel{margin-top:10px;padding:12px 14px;background:#151722;border:1px solid #ffffff30}
+.settings-panel label{display:flex;align-items:center;gap:8px}
+.settings-panel input{accent-color:var(--acid)}
+.fps-meter{position:absolute;z-index:2;right:9px;bottom:9px;padding:4px 8px;background:#10121bee;border:1px solid #ffffff45;color:#f1ffb1;font:700 clamp(10px,1.3vw,15px)/1.2 monospace;pointer-events:none}
 </style>
 <main>
-<header><div class="brand"><b>SMX</b> FIGHTERS</div><button class="quiet" id="sound" aria-pressed="true">Sonido activado</button></header>
+<header><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
+<button class="quiet" id="sound" aria-pressed="true">Sonido activado</button>
+<button class="quiet" id="settingsToggle" aria-expanded="false" aria-controls="settingsPanel">Ajustes</button>
+</div></header>
+<section class="settings-panel" id="settingsPanel" aria-label="Ajustes del juego" hidden>
+<label><input type="checkbox" id="showFps"> Mostrar medidor de FPS</label>
+</section>
 <section id="select" aria-labelledby="menu-title">
 <div class="menu-hero">
  <div class="menu-console">
@@ -146,7 +158,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i><b class="overcharge" id="overcharge0"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock"></div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i><b class="overcharge" id="overcharge1"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
+<div class="arena"><canvas width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="charge"><i id="meter0"></i><b class="overcharge" id="overcharge0"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter0" aria-label="Recarga de dash del jugador 1"></progress></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock"></div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="charge"><i id="meter1"></i><b class="overcharge" id="overcharge1"></b></div><div class="dash-status"><span aria-hidden="true">DASH</span><progress class="dash-meter" id="dashMeter1" aria-label="Recarga de dash del jugador 2"></progress></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button><button class="quiet" id="change">Cambiar luchadores</button></div></div>
 <section id="trainingPanel" class="training-panel" aria-label="Opciones de entrenamiento" hidden>
  <div class="training-tools">
   <label>Rival <select id="trainingDummy">
@@ -182,6 +194,40 @@ const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;
 let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
+const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter');
+let fpsEnabled=false,fpsSampleStart=null,fpsFrames=0;
+try{fpsEnabled=localStorage.getItem('smx-fps')==='1'}catch{}
+fpsToggle.checked=fpsEnabled;
+function resetFpsMeter(){
+ if(fpsSampleStart!==null)fpsMeter.textContent='— FPS';
+ fpsSampleStart=null;fpsFrames=0;
+ if(!fpsMeter.hidden)fpsMeter.hidden=true;
+}
+function noteRenderedFrame(now){
+ if(!fpsEnabled||paused||match.phase==='over'||document.hidden)return;
+ if(fpsSampleStart===null){
+  fpsSampleStart=now;fpsFrames=0;fpsMeter.hidden=false;
+  fpsMeter.textContent='— FPS';
+  return;
+ }
+ fpsFrames++;
+ const elapsed=now-fpsSampleStart;
+ if(elapsed<500)return;
+ const label=Math.round(fpsFrames*1000/elapsed)+' FPS';
+ if(fpsMeter.textContent!==label)fpsMeter.textContent=label;
+ fpsSampleStart=now;fpsFrames=0;
+}
+$('settingsToggle').onclick=()=>{
+ const panel=$('settingsPanel');
+ panel.hidden=!panel.hidden;
+ $('settingsToggle').setAttribute('aria-expanded',String(!panel.hidden));
+};
+fpsToggle.onchange=()=>{
+ fpsEnabled=fpsToggle.checked;
+ try{localStorage.setItem('smx-fps',fpsEnabled?'1':'0')}catch{}
+ resetFpsMeter();
+};
+document.addEventListener?.('visibilitychange',resetFpsMeter);
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
  $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);
@@ -872,6 +918,7 @@ function beginRound(){
  });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.timer=60;match.phase='intro';match.wait=105;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
+ resetFpsMeter();
  captureControl=null;
  unlockSound();
  match={ids,round:1,wins:[0,0],age:0,audioEvents:[],training:trainingMode&&!lanRoom?{}:null};live=true;paused=false;
@@ -922,7 +969,7 @@ window.addEventListener('keydown',e=>{
   e.preventDefault();if(!e.repeat)resetTraining();
   return;
  }
- if(match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
+ if(e.target===$('showFps')||match?.training&&['SELECT','INPUT'].includes(e.target?.tagName))return;
  const control=keyboardAction(e.code);
  if(!control||((match.training||lanRoom)&&binds[1].includes(control)))return;
  e.preventDefault();
@@ -3041,10 +3088,12 @@ function draw(blend=1){
  const label=paused?'Pausa':match.phase==='intro'?'Asalto '+match.round:match.roundResult;
  const display=$('banner');
  if(display.dataset.label!==label){display.dataset.label=label;display.textContent=label}
+ if(fpsEnabled)noteRenderedFrame(performance.now());
 }
 const simulationStep=1000/60;
 let last=0,elapsed=0,nextPaint=0;
 function frame(now){
+ if(fpsEnabled&&(!live||paused||match.phase==='over'))resetFpsMeter();
  pollGamepads();
  const render=now+1>=nextPaint;
  if(render)nextPaint=Math.max(nextPaint+simulationStep,now+simulationStep/2);
