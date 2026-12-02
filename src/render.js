@@ -107,7 +107,8 @@ function drawParticles(blend){
   }
  }
 }
-const forwardWalk=[47,52,48,53,45,51];
+const forwardWalk=[47,76,52,48,77,53,45,78,51];
+const walkFallbacks={76:47,77:48,78:45};
 const walks={forward:forwardWalk,back:[forwardWalk[0],...forwardWalk.slice(1).reverse()]};
 const walkCadence=.52;
 const walkFramesPerStep=forwardWalk.length*.3*walkCadence;
@@ -186,7 +187,8 @@ function spritePose(p,blend=1){
  if(p.y<0)return p.vy<1?18:19;
  if(p.walk&&!a){
   const phase=Math.floor(walkCycle(p,blend))%walks.forward.length;
-  return (p.walk>0?walks.forward:walks.back)[phase];
+  const pose=(p.walk>0?walks.forward:walks.back)[phase];
+  return optionalFrame(p,pose,walkFallbacks[pose]);
  }
  return idlePose(p);
 }

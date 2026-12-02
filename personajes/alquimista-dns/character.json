@@ -178,6 +178,15 @@
     },
     "attack-followthrough": {
       "anchor": 0.49
+    },
+    "walk-contact": {
+      "anchor": 0.51
+    },
+    "walk-midstep": {
+      "anchor": 0.49
+    },
+    "walk-pushoff": {
+      "anchor": 0.5
     }
   },
   "launcher": {

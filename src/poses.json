@@ -74,5 +74,8 @@
   "super-followthrough",
   "dash-exit",
   "land",
-  "attack-followthrough"
+  "attack-followthrough",
+  "walk-contact",
+  "walk-midstep",
+  "walk-pushoff"
 ]

@@ -13,7 +13,8 @@ POSES = json.loads((ROOT / "src/poses.json").read_text(encoding="utf-8"))
 SUPER_POSES = ("super-windup", "super-impact", "super-recoil")
 SUPER_TRANSITIONS = ("super-approach", "super-followthrough")
 OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second",
-                  "dash-exit", "land", "attack-followthrough"}
+                  "dash-exit", "land", "attack-followthrough",
+                  "walk-contact", "walk-midstep", "walk-pushoff"}
 KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
 SHAPES = {"magic", "fist", "staff", "armor", "blade"}
 STAND_POSES = (

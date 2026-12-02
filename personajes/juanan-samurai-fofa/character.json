@@ -465,6 +465,15 @@
     },
     "attack-followthrough": {
       "anchor": 0.53
+    },
+    "walk-contact": {
+      "anchor": 0.58
+    },
+    "walk-midstep": {
+      "anchor": 0.6
+    },
+    "walk-pushoff": {
+      "anchor": 0.59
     }
   },
   "lightArcs": [
