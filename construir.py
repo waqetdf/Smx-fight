@@ -140,6 +140,14 @@ def load_character(folder, embed=True):
             portrait=data_url(portrait, "image/webp",
                               lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
         )
+        form_directory = folder / "shodan"
+        if form_directory.is_dir():
+            forms = json.loads((form_directory / "frames.json").read_text(encoding="utf-8"))
+            for name, frame in forms.items():
+                require(re.fullmatch(r"[a-z0-9-]+", name), "Nombre de pose Shodan incorrecto")
+                frame["src"] = data_url(form_directory / (name + ".png"), "image/png",
+                                        lambda data: data.startswith(PNG), embed)
+            profile["shodanFrames"] = forms
         attack_rig = profile.get("attackRig")
         if attack_rig is not None:
             require(isinstance(attack_rig, dict) and all(

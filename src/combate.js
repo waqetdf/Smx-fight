@@ -7,7 +7,7 @@ function beginRound(){
   const p=player(id,i), old=previous?.[i];
   if(old?.ultimate){
    p.power=old.power;p.nextSuperAt=old.nextSuperAt;
-   p.ultimate={...old.ultimate,marks:[]};
+   p.ultimate={...old.ultimate};
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
@@ -143,7 +143,7 @@ const airMoves={
  heavy:pacedMove({start:9,end:29,range:129,damage:14,pose:21,drive:2.4,height:69,landing:12,above:133},13,7)
 };
 function phasing(p){return !!p.dodge&&p.dodge.frame<=dashSpeeds.length}
-function invulnerable(p){return !!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
+function invulnerable(p){return shodanTransforming(p)||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
 function blockCounterReady(p){return (p.blockCounterUntil??0)>match.age}
 function startDash(p,direction){
  p.nextDashAt=match.age+dashRecharge;
@@ -242,7 +242,7 @@ function hud(){
   const [special,dash,superAttack] = hudAbilities[i];
   const [specialIcon,superIcon]=abilityIcons[p.f.slug]??['✦','✶'];
   const final=ultimateInfo(p);
-  hudAbility(special,p.f.special,specialIcon,p.f.color,Math.max(0,(p.nextSpecialAt??0)-match.age),specialRecharge(p));
+  hudAbility(special,p.f.special,specialIcon,fighterColor(p),Math.max(0,(p.nextSpecialAt??0)-match.age),specialRecharge(p));
   hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
   hudAbility(superAttack,final?superMoves[final.kind].name:'Superataque',superIcon,'#ff836b',
    p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,superRecharge);
@@ -308,9 +308,9 @@ function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,co
   q.comboStunUntil=linked?match.age+35:0;q.comboGuardTap=undefined;
  }
  const x=q.x-dir*23,y=floor+q.y-110;
- match.hitFX.push({x,y,dir,at:match.age,blocked:block,color:block?'#85d5ff':p.f.color,
+ match.hitFX.push({x,y,dir,at:match.age,blocked:block,color:block?'#85d5ff':fighterColor(p),
   shape:p.f.motion.shape,size:clamp(amount/12,.75,1.7)});
- burst(x,y,block?'#85d5ff':p.f.color,block?6:11);
+ burst(x,y,block?'#85d5ff':fighterColor(p),block?6:11);
  match.shake=block?3:7;soundEffect(block?'block':(amount>=11?'heavy':'hit'),q.x);
 }
 function perfectBlock(p,dir){
@@ -386,13 +386,13 @@ function resolveContacts(contacts){
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
    if(hit.airFinisher){
     const x=(source.x+target.x)/2, y=floor+(source.y+target.y)/2-111;
-    match.finisherFX.push({target:1-i,shape:source.f.motion.shape,color:source.f.color,x,y,at:match.age});
+    match.finisherFX.push({target:1-i,shape:source.f.motion.shape,color:fighterColor(source),x,y,at:match.age});
     ejectPair(source,target,hit.dir,19,24);
     source.airLift=false;source.airChain=null;source.vy=Math.min(source.vy,-3);
-    burst(x,y,source.f.color,26);burst(x,y,'#fff2ca',12);
+    burst(x,y,fighterColor(source),26);burst(x,y,'#fff2ca',12);
     target.vy=Math.max(target.vy,16);
     target.airLift=false;
-    target.slam={color:source.f.color};
+    target.slam={color:fighterColor(source)};
     target.stun=Math.max(target.stun,28);
     match.hitStop=6;match.shake=19;
     soundEffect('slam',x);
@@ -490,7 +490,7 @@ function separateFighters(){
 function motionBurst(p,type,dir=p.face){
  if(type==='step')soundEffect('step',p.x);
  match.motionFX.push({x:p.x,y:floor+p.y,dir,type,at:match.age,
-  shape:p.f.motion.shape,color:p.f.color});
+  shape:p.f.motion.shape,color:fighterColor(p)});
 }
 function travel(p,dx){
  const airborne=p.y<0||p.vy<0;
@@ -594,7 +594,7 @@ function update(){
   if(!u)continue;
   u.at++;
   if(match.tokenBarrage){
-   for(const mark of u.marks)mark.at++;
+   if(shodanTransforming(p))p.shodanUntil++;
    if(u.responseAt!=null)u.responseAt++;
    if(u.nextPrediction>match.age)u.nextPrediction++;
   }
@@ -639,6 +639,7 @@ function update(){
  }
  match.p.forEach((p,i)=>{
   const [left,right,jump,guard,commands,special,dash,guardPressed,ultimate]=inputs[i];
+  if(shodanTransforming(p))return;
   const preciseGuard=Number(guardPressed)===1&&match.age-(p.lastGuardPress??-Infinity)>=guardTapInterval;
   if(guardPressed){
    p.lastGuardPress=match.age;
@@ -731,16 +732,16 @@ function update(){
   if(a.t===d.start){
    if(d.compiled){match.shake=12;burst(p.x+p.face*120,floor+p.y-108,'#ddff89',22);soundEffect('heavy',p.x)}
    if(a.type==='super'){
-    match.shake=d.grounded?21:15;burst(p.x+p.face*90,floor+p.y-d.height,p.f.color,29);
+    match.shake=d.grounded?21:15;burst(p.x+p.face*90,floor+p.y-d.height,fighterColor(p),29);
     soundEffect('super',p.x);
    }
    if(a.type==='special'&&p.f.kind==='quake')match.shake=13;
    if(d.speed){
     const superHit=a.type==='super', kind=superHit?'super-'+p.f.kind:p.f.kind;
     match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(hasOds(p,8)?1.4:1),
-     d,color:p.f.color,kind,superHit,until:d.flight?match.age+d.flight:undefined});
+     d,color:fighterColor(p),kind,superHit,until:d.flight?match.age+d.flight:undefined});
    }
-   else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),p.f.color,9);if(a.type!=='super')soundEffect(a.type==='launcher'?'launcher':'swing',p.x)}
+   else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),fighterColor(p),9);if(a.type!=='super')soundEffect(a.type==='launcher'?'launcher':'swing',p.x)}
   }
   const relativeY=q.y-p.y;
   const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);

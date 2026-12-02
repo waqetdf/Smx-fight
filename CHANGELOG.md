@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Redención Shodan
+
+- La primera definitiva de Juanan lo vuelve invulnerable durante la transformación.
+  Juanan se quita la capa y mantiene la nueva forma con katana y efectos rojos.
+
 ## Recargas de habilidades y marcha
 
 ### Cambios

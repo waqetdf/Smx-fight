@@ -107,8 +107,8 @@ el mismo botón de la definitiva para usarlo.
 - Java Smasher — **Compilación en caliente**. Conecta un Golpe y un Fuerte
   y haz un dash en cualquier orden. El siguiente Fuerte gasta la mejora y gana
   alcance y daño. Las tres luces del traje muestran el progreso.
-- Juanan — **Cortes del Instante**. Marca tres posiciones del rival y las corta
-  con retardo.
+- Juanan — **Redención Shodan**. Se quita la capa con invulnerabilidad y mantiene
+  la forma de Shodan, con katana roja y estelas carmesí, hasta el final de la partida.
 - Joestar — **Siguiente token**. El Stand observa las cuatro últimas acciones
   terrestres del rival. Si alguna se repite, muestra la más frecuente como
   predicción. Si la siguiente acción coincide, el Stand genera un proyectil

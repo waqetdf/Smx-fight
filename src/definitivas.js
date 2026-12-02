@@ -3,7 +3,7 @@ const ultimates={
  'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
  'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
  'java-smasher':{kind:'java',name:'Compilación en caliente',description:'Conecta Golpe y Fuerte y haz un dash, en cualquier orden, para compilar el próximo Fuerte.'},
- 'juanan-samurai-fofa':{kind:'iai',name:'Cortes del Instante',description:'Graba tres posiciones del rival y las corta con retardo.'},
+ 'juanan-samurai-fofa':{kind:'iai',name:'Redención Shodan',description:'Juanan se quita la capa con invulnerabilidad y mantiene su forma carmesí hasta el final de la partida.'},
  'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
@@ -92,6 +92,12 @@ const ods=[
  ['Alianzas para lograr los objetivos','Adelanta la recarga de las habilidades y reinicia ambos dash','#19486a'],
 ];
 const maxHealth=220, maxEnergy=100;
+const shodanDuration=66, shodanReveal=29, shodanRed='#ff394d';
+function shodanTransforming(p){return (p.shodanUntil??0)>match.age}
+function shodanRevealed(p){
+ return p.ultimate?.kind==='iai'&&(p.shodanUntil??0)-match.age<=shodanDuration-shodanReveal;
+}
+function fighterColor(p){return shodanRevealed(p)?shodanRed:p.f.color}
 function ultimateInfo(p){return ultimates[p.f.slug]}
 function activeUltimate(p){return match.phase==='play'?p.ultimate:null}
 function odsPhase(p){
@@ -129,7 +135,11 @@ function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;p.nextSuperAt=match.age+superRecharge;
  p.ultimate={kind:info.kind,at:match.age,
-  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0,marks:[]};
+  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0};
+ if(info.kind==='iai'){
+  p.shodanUntil=match.age+shodanDuration;
+  p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
+ }
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  burst(p.x,floor+p.y-125,p.f.color,26);
  soundEffect('ultimate',p.x);
@@ -267,16 +277,13 @@ function updateUltimates(){
     break;
    case 'stand':updatePrediction(p,u,i);break;
    case 'iai':
-    if([12,75,138].includes(t%420))u.marks.push({x:q.x,y:q.y,dir:p.face,at:match.age+36});
+    if(match.age===p.shodanUntil-shodanDuration+shodanReveal){
+     burst(p.x,floor+p.y-107,shodanRed,26);
+     match.shake=Math.max(match.shake,8);
+     soundEffect('superCharge',p.x);
+    }
     break;
   }
-  for(const mark of u.marks){
-   if(match.age!==mark.at)continue;
-   if(Math.abs(mark.x-q.x)<90&&Math.abs(mark.y-q.y)<80)
-    ultimateDamage(p,q,15,mark.dir);
-   burst(mark.x,floor+mark.y-106,p.f.color,20);
-  }
-  u.marks=u.marks.filter(mark=>match.age-mark.at<12);
  }
  if(wind){separateFighters();faceOpponent()}
 }
