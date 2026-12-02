@@ -212,6 +212,10 @@ def load_character(folder, embed=True):
                     and number(launcher.get("range"), 70, 180)
                     and number(launcher.get("damage"), 1, 25),
                     "Configura start, range y damage en 'launcher'")
+        if "specialEnergy" in profile:
+            require(type(profile["specialEnergy"]) is int and
+                    0 <= profile["specialEnergy"] <= 100,
+                    "'specialEnergy' debe ser un entero de 0 a 100")
         if "specialMove" in profile:
             move = profile["specialMove"]
             require(isinstance(move, dict) and all(number(move.get(k), 1, 600)

@@ -103,7 +103,7 @@ function hasOds(p,phase){
  return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase));
 }
 function anyOds(phase){return match.p.some(p=>hasOds(p,phase))}
-function specialCost(p){return hasOds(p,6)?30:50}
+function specialCost(p){return hasOds(p,6)?30:(p.f.specialEnergy??50)}
 function addPower(p,amount){
  const total=p.power+amount;
  p.power=clamp(total,0,maxEnergy);

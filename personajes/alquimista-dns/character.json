@@ -2,6 +2,7 @@
   "name": "Alquimista del DNS",
   "role": "Distancia",
   "special": "Orbe DNS",
+  "specialEnergy": 0,
   "color": "#bc77ff",
   "speed": 4.7,
   "power": 1,
