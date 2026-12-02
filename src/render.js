@@ -521,6 +521,42 @@ function guardFX(p,blend){
  ctx.restore();
 }
 function displayX(p,blend){return (p.previousX??p.x)+(p.x-(p.previousX??p.x))*blend}
+const attackComposites=new WeakMap();
+function attackArt(p,sprite,anchor,blend){
+ const rig=p.f.attackRig,a=p.attack;
+ if(!attackRigEnabled||!rig||!a)return sprite;
+ const width=sprite.naturalWidth,height=sprite.naturalHeight;
+ if(width<12||height<12)return sprite;
+ const time=a.t+blend-1, relative=time-a.data.start;
+ // Preserve the drawn silhouette and all weapon positions at contact.
+ const swing=relative<0?-Math.sin(clamp(time/a.data.start,0,1)*Math.PI):
+  relative<9?0:Math.sin(clamp((relative-9)/(a.data.end-a.data.start-9||1),0,1)*Math.PI);
+ const bend=Math.round(swing*rig.turn);
+ let variants=attackComposites.get(sprite);
+ if(!variants){variants=new Map();attackComposites.set(sprite,variants)}
+ if(variants.has(bend))return variants.get(bend);
+ const result=document.createElement('canvas');
+ result.width=width;result.height=height;
+ const paint=result.getContext('2d');
+ if(!paint)return sprite;
+ paint.imageSmoothingEnabled=false;
+ const neck=Math.round(height*rig.neck), hip=Math.round(height*rig.hips);
+ const arm=clamp(Math.round(width*(anchor+rig.armOffset)),1,width-1);
+ const part=(x,y,w,h)=>paint.drawImage(sprite,x,y,w,h,x,y,w,h);
+ // Disjoint, matching pose fragments prevent duplicated art at impact.
+ part(0,hip,width,height-hip);
+ part(0,0,width,neck);
+ part(0,neck,arm,hip-neck);
+ if(bend){
+  const shoulder=neck+Math.round((hip-neck)*.26);
+  paint.save();paint.translate(arm,shoulder);paint.rotate(bend*Math.PI/180);paint.translate(-arm,-shoulder);
+  // A one-pixel overlap keeps the inner shoulder closed during rotation.
+  part(arm-1,neck,width-arm+1,hip-neck);
+  paint.restore();
+ }else part(arm,neck,width-arm,hip-neck);
+ variants.set(bend,result);
+ return result;
+}
 function composeWalkPose(p,pose){
  const rig=p.f.walkRig, atlas=walkRigAtlases[p.id], layers=rig?.frames[pose];
  if(!walkRigEnabled||!layers||!atlas?.image.complete||!atlas.image.naturalWidth)return null;
@@ -583,14 +619,15 @@ function drawStand(p,blend){
  const pose=standPose(a,time,!!sprites['super-impact'],!!sprites['attack-followthrough']);
  const fallback=pose==='super-approach'?'super-windup':pose==='super-followthrough'?'super-impact':pose;
  const asset=p.f.standAliases?.[pose]??(sprites[pose]?pose:fallback);
- const art=sprites[asset];
- if(!art?.complete||!art.naturalWidth)return;
+ const sprite=sprites[asset];
+ if(!sprite?.complete||!sprite.naturalWidth)return;
  // Blocking puts the Stand ahead of Joestar in facing-relative coordinates.
  const guardImpact=clamp(1-(match.age-(p.guardImpact??-100)+blend)/9,0,1);
  const x=p.guard?34-7*guardImpact:-30+deploy*8;
  const y=(p.guard?-149:-166)+Math.sin((match.age+blend)*.13)*3+deploy*4;
- const w=Math.round(art.naturalWidth*1.84),h=Math.round(art.naturalHeight*1.84);
+ const w=Math.round(sprite.naturalWidth*1.84),h=Math.round(sprite.naturalHeight*1.84);
  const [anchorX,anchorY]=p.f.standAnchors[asset];
+ const art=attackArt(p,sprite,anchorX,blend);
  const left=x-w*anchorX, top=y-h*anchorY;
  ctx.save();
  ctx.globalAlpha=p.down?.28:active||p.guard?1:.73;
@@ -694,7 +731,8 @@ function fighter(p,blend=1,facing=p.face){
  const {w,h}=composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=composite?rig.origin/rig.width:p.f.frames[pose].anchor;
- const art=battleSprite(composite??sprite,pose,anchor,p.health), left=-Math.round(w*anchor);
+ const source=composite??(p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
+ const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
  const top=composite?-Math.round(rig.floor*rigScale):-h;
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);

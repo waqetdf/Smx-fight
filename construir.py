@@ -140,6 +140,13 @@ def load_character(folder, embed=True):
             portrait=data_url(portrait, "image/webp",
                               lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
         )
+        attack_rig = profile.get("attackRig")
+        if attack_rig is not None:
+            require(isinstance(attack_rig, dict) and all(
+                number(attack_rig.get(key), low, high)
+                for key, low, high in (("neck", .15, .4), ("hips", .45, .8),
+                                       ("armOffset", .08, .35), ("turn", 1, 6))
+            ), "'attackRig' necesita cuello, cadera y anclaje del brazo válidos")
         rig_file = folder / "walk-rig.json"
         if rig_file.is_file():
             rig = json.loads(rig_file.read_text(encoding="utf-8"))

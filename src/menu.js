@@ -100,6 +100,15 @@ walkRigToggle.onchange=()=>{
  try{localStorage.setItem('smx-walk-rig',walkRigEnabled?'1':'0')}catch{}
  if(live)draw(1);
 };
+const attackRigToggle=$('attackRigToggle');
+let attackRigEnabled=true;
+try{attackRigEnabled=localStorage.getItem('smx-attack-rig')!=='0'}catch{}
+attackRigToggle.checked=attackRigEnabled;
+attackRigToggle.onchange=()=>{
+ attackRigEnabled=attackRigToggle.checked;
+ try{localStorage.setItem('smx-attack-rig',attackRigEnabled?'1':'0')}catch{}
+ if(live)draw(1);
+};
 const walkRigAtlases=fighters.map(fighter=>{
  if(!fighter.walkRig)return null;
  const image=new Image();

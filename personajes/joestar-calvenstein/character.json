@@ -213,5 +213,11 @@
   "skipWalkPoses": [
     "walk-4",
     "walk-6"
-  ]
+  ],
+  "attackRig": {
+    "neck": 0.22,
+    "hips": 0.57,
+    "armOffset": 0.17,
+    "turn": 4
+  }
 }

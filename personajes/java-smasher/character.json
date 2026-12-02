@@ -193,5 +193,11 @@
     "start": 15,
     "range": 112,
     "damage": 12
+  },
+  "attackRig": {
+    "neck": 0.24,
+    "hips": 0.54,
+    "armOffset": 0.15,
+    "turn": 3
   }
 }

@@ -170,4 +170,7 @@ y botas. Cada pierna usa pivotes encadenados de cadera, rodilla y tobillo.
 Las poses respetan la escala del sprite de reposo y se guardan en caché
 para dibujarlas como una sola imagen.
 Puedes desactivar **Ajustes → Marcha por piezas** para usar las poses
-completas originales. Los ataques conservan sus sprites dedicados.
+completas originales. Los ataques reutilizan sus sprites dedicados para componer las capas de
+cabeza, torso, tren inferior y brazo delantero. El brazo se articula antes y
+después del golpe. En el fotograma de impacto se conserva el contorno original.
+**Ajustes → Ataques por piezas** permite alternar con los sprites completos.

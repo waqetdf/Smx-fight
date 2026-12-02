@@ -207,5 +207,11 @@
     "damage": 18,
     "speed": 8,
     "radius": 28
+  },
+  "attackRig": {
+    "neck": 0.25,
+    "hips": 0.58,
+    "armOffset": 0.21,
+    "turn": 2
   }
 }
