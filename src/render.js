@@ -538,42 +538,72 @@ function guardFX(p,blend){
  ctx.restore();
 }
 function displayX(p,blend){return (p.previousX??p.x)+(p.x-(p.previousX??p.x))*blend}
-const attackComposites=new WeakMap();
+const attackComposites=new WeakMap(), attackCache=new Map();
+const attackSubframes=16, attackCacheLimit=20*1024*1024;
+let attackCacheBytes=0;
+function attackTuning(attack,blend,trackedBlade=false){
+ const time=attack.t+blend-1, {start,end}=attack.data;
+ // Leave the authored contact poses and blade trails registered to their impact frames.
+ const anticipationEnd=start-(trackedBlade?5:1);
+ const recoveryStart=start+(trackedBlade?12:6);
+ if(time>=anticipationEnd&&time<recoveryStart)return 0;
+ const winding=time<anticipationEnd;
+ const progress=winding?time/Math.max(1,anticipationEnd):(time-recoveryStart)/Math.max(1,end-recoveryStart);
+ return Math.round(Math.sin(clamp(progress,0,1)*Math.PI)*attackSubframes)*(winding?-1:1);
+}
 function attackArt(p,sprite,anchor,blend){
  const rig=p.f.attackRig,a=p.attack;
  if(!attackRigEnabled||!rig||!a)return sprite;
+ const trackedBlade=hasBladeTracking(p);
+ const step=attackTuning(a,blend,trackedBlade);
+ if(!step)return sprite;
  const width=sprite.naturalWidth,height=sprite.naturalHeight;
  if(width<12||height<12)return sprite;
- const time=a.t+blend-1, relative=time-a.data.start;
- // Preserve the drawn silhouette and all weapon positions at contact.
- const swing=relative<0?-Math.sin(clamp(time/a.data.start,0,1)*Math.PI):
-  relative<9?0:Math.sin(clamp((relative-9)/(a.data.end-a.data.start-9||1),0,1)*Math.PI);
- const bend=Math.round(swing*rig.turn);
  let variants=attackComposites.get(sprite);
  if(!variants){variants=new Map();attackComposites.set(sprite,variants)}
  const arm=clamp(Math.round(width*(anchor+rig.armOffset)),1,width-1);
- const key=rig.neck+'|'+rig.hips+'|'+arm+'|'+bend;
- if(variants.has(key))return variants.get(key);
+ const key=rig.neck+'|'+rig.hips+'|'+arm+'|'+step+'|'+!!trackedBlade;
+ const cached=variants.get(key);
+ if(cached){
+  attackCache.delete(cached);attackCache.set(cached,true);
+  return cached.canvas;
+ }
  const result=document.createElement('canvas');
  result.width=width;result.height=height;
  const paint=result.getContext('2d');
  if(!paint)return sprite;
  paint.imageSmoothingEnabled=false;
  const neck=Math.round(height*rig.neck), hip=Math.round(height*rig.hips);
- const part=(x,y,w,h)=>paint.drawImage(sprite,x,y,w,h,x,y,w,h);
- // Disjoint, matching pose fragments prevent duplicated art at impact.
- part(0,hip,width,height-hip);
- part(0,0,width,neck);
- part(0,neck,arm,hip-neck);
- if(bend){
+ const lean=step/attackSubframes;
+ if(trackedBlade){
+  // A continuous transform keeps the sword in the same hand, including overhead poses.
+  const pivot=Math.round(height*.77);
+  paint.translate(0,pivot);paint.transform(1,0,-lean*.045,1,0,0);paint.translate(0,-pivot);
+  paint.drawImage(sprite,0,0);
+ }else{
   const shoulder=neck+Math.round((hip-neck)*.26);
-  paint.save();paint.translate(arm,shoulder);paint.rotate(bend*Math.PI/180);paint.translate(-arm,-shoulder);
-  // A one-pixel overlap keeps the inner shoulder closed during rotation.
-  part(arm-1,neck,width-arm+1,hip-neck);
+  const reach=lean*height*.022, head=lean*height*.013;
+  const part=(x,y,w,h,dx=0)=>paint.drawImage(sprite,x,y,w,h,x+dx,y,w,h);
+  part(0,hip,width,height-hip);
+  part(0,0,width,neck+1,head);
+  part(0,neck,Math.min(width,arm+2),hip-neck+1,head*.5);
+  paint.save();paint.translate(arm+reach,shoulder);
+  paint.rotate(lean*(rig.turn+1)*Math.PI/180);paint.translate(-arm,-shoulder);
+  const overlap=Math.min(arm,Math.max(2,Math.ceil(Math.abs(reach))+1));
+  part(arm-overlap,neck,width-arm+overlap,hip-neck+1);
   paint.restore();
- }else part(arm,neck,width-arm,hip-neck);
- if(variants.size>=9)variants.delete(variants.keys().next().value);
- variants.set(key,result);
+ }
+ const bytes=width*height*4;
+ if(bytes<=attackCacheLimit){
+  while(attackCacheBytes+bytes>attackCacheLimit){
+   const oldest=attackCache.keys().next().value;
+   oldest.variants.delete(oldest.key);attackCache.delete(oldest);
+   attackCacheBytes-=oldest.bytes;
+  }
+  const entry={canvas:result,variants,key,bytes};
+  variants.set(key,entry);attackCache.set(entry,true);
+  attackCacheBytes+=bytes;
+ }
  return result;
 }
 function walkTuning(p,pose,blend){
@@ -814,7 +844,7 @@ function fighter(p,blend=1,facing=p.face){
  const {w,h,baseline}=usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=usingForm?.5:composite?rig.origin/rig.width:p.f.frames[pose].anchor;
- const source=composite??(usingForm||p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
+ const source=composite??(p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
  const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
  const top=usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):-h;
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){

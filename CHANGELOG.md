@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Animaciones de ataque
+
+- Los ataques por piezas, activados por defecto, usan hasta 16 niveles de
+  interpolación en la preparación y otros 16 en la recuperación. El motor
+  conserva las poses de impacto y reutiliza las composiciones en caché.
+
 ## Controles de combate
 
 - Esc ya no pausa el combate ni desconecta al invitado LAN. Las teclas
