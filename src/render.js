@@ -138,13 +138,13 @@ function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
 function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
 // Opening arcs are visible before contact. The finisher still ends by sheathing.
 const shodanLightPoses=[
- [9,1,attackReleasePose,8,attackReleasePose],
+ [9,lightClearPose,attackReleasePose,1,attackReleasePose],
  [10,17,13,9,attackRecoilPose],
  [16,1,attackReleasePose,13,attackReleasePose],
  [10,17,13,lightTurnPose,attackRecoilPose]
 ];
 const shodanHeavyPoses=[
- [9,1,8,13,attackReleasePose],
+ [10,17,13,lightTurnPose,attackRecoilPose],
  [attackFollowthroughPose,9,lightTurnPose,16,attackRecoilPose],
  [10,17,13,9,attackRecoilPose],
  [10,17,13,14,attackRecoilPose]
@@ -153,7 +153,7 @@ const shodanMovePoses={
  special:[attackFollowthroughPose,10,13,7,attackRecoilPose],
  launcher:[launcherWindupPose,9,13,launcherPose,18],
  rush:[15,attackFollowthroughPose,13,14,dashExitPose],
- 'air-light':[67,21,21,20,19],
+ 'air-light':[18,18,18,20,19],
  'air-heavy':[67,20,21,21,19],
  'air-finisher':[67,21,66,66,19],
 };
@@ -1179,6 +1179,20 @@ function drawSlamFX(blend){
  }
 }
 function drawAirFinisher(blend){
+ const staggered=match.shodanFinisher;
+ if(staggered){
+  const target=match.p[1-staggered.owner], age=match.age-staggered.at+clamp(blend,0,.99);
+  const slash=Math.min(shodanCutCount-1,Math.floor(age/shodanCutSpacing));
+  const progress=(age%shodanCutSpacing)/shodanCutSpacing;
+  const length=53+slash*8;
+  ctx.save();
+  ctx.translate(displayX(target,blend),floor+target.y-110+(slash%3-1)*14);
+  ctx.rotate((slash%2===0?-1:1)*(.46+slash*.11));
+  ctx.globalAlpha=1-progress*.88;
+  line([[-length,-5],[-length*.14,0],[length,6]],shodanRed,slash===shodanCutCount-1?10:6);
+  line([[-length*.8,-4],[-length*.14,0],[length*.88,5]],'#ffd4cf',2);
+  ctx.restore();
+ }
  for(const fx of match.finisherFX){
   const age=match.age-fx.at+blend,t=clamp(age/25,0,1),p=match.p[fx.target];
   const y=(p.previousY??p.y)+(p.y-(p.previousY??p.y))*blend;

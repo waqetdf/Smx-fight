@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- Nuevos cortes iniciales de Golpe y Fuerte. Se recuperó el aéreo ligero
+  anterior. El remate muestra seis cortes separados antes de la caída.
+
 - Shodan inicia los ataques con arcos de katana antes del fotograma de impacto.
 
 - Se sustituyeron las cuatro estocadas de Shodan por cortes de katana en

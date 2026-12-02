@@ -11,7 +11,7 @@ function beginRound(){
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.timer=match.timeLimit?match.timeLimit*60:null;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.shodanFinisher=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.timer=match.timeLimit?match.timeLimit*60:null;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  resetFpsMeter();
@@ -370,6 +370,39 @@ function interruptCombo(source,target,hit){
  match.priority=null;
  return true;
 }
+const shodanCutSpacing=7, shodanCutCount=6;
+function shodanCutBeat(target){
+ target.flash=3;match.shake=5;
+ soundEffect('swing',target.x);
+}
+function beginShodanFinisher(owner,dir){
+ const source=match.p[owner],target=match.p[1-owner];
+ match.shodanFinisher={owner,dir,at:match.age};
+ match.priority={index:owner,until:match.age+shodanCutSpacing*shodanCutCount};
+ for(const p of [source,target]){
+  p.v=p.vy=0;p.airChain=null;p.guard=false;
+ }
+ shodanCutBeat(target);
+}
+function updateShodanFinisher(){
+ const {owner,dir,at}=match.shodanFinisher;
+ const source=match.p[owner],target=match.p[1-owner],elapsed=match.age-at;
+ clearActionInputs();
+ if(elapsed<shodanCutSpacing*shodanCutCount){
+  if(target.flash)target.flash--;
+  if(elapsed%shodanCutSpacing===0)shodanCutBeat(target);
+  return;
+ }
+ match.shodanFinisher=null;
+ ejectPair(source,target,dir,19,24);
+ source.airLift=target.airLift=false;
+ source.vy=-3;target.vy=16;
+ target.flash=0;target.slam={color:shodanRed};
+ target.stun=Math.max(target.stun,28);
+ match.shake=12;
+ burst(target.x,floor+target.y-100,shodanRed,15);
+ finishRoundIfNeeded();
+}
 function resolveContacts(contacts){
  if(contacts[0].length&&contacts[1].length){clash();return}
  for(const [i,hits] of contacts.entries()){
@@ -388,6 +421,7 @@ function resolveContacts(contacts){
    if(hit.attackType==='heavy'&&target.y===0&&source.attack?.type==='heavy')source.attack.hitAt=source.attack.t;
    if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
    if(hit.airFinisher){
+    if(shodanRevealed(source)){beginShodanFinisher(i,hit.dir);return}
     const x=(source.x+target.x)/2, y=floor+(source.y+target.y)/2-111;
     match.finisherFX.push({target:1-i,shape:source.f.motion.shape,color:fighterColor(source),x,y,at:match.age});
     ejectPair(source,target,hit.dir,19,24);
@@ -592,11 +626,11 @@ function update(){
  if(!live||paused||match.phase==='over')return;
  if(match.hitStop>0){match.hitStop--;return}
  match.age++;
- if(match.phase!=='play'||match.tokenBarrage)for(const p of match.p){
+ if(match.phase!=='play'||match.tokenBarrage||match.shodanFinisher)for(const p of match.p){
   const u=p.ultimate;
   if(!u)continue;
   u.at++;
-  if(match.tokenBarrage){
+  if(match.tokenBarrage||match.shodanFinisher){
    if(shodanTransforming(p))p.shodanUntil++;
    if(u.responseAt!=null)u.responseAt++;
    if(u.nextPrediction>match.age)u.nextPrediction++;
@@ -623,6 +657,10 @@ function update(){
      match.phase='over';const i=match.wins.indexOf(2);$('winner').textContent=i===1&&!local?'Gana la CPU':'Gana '+match.p[i].f.name;
      $('score').textContent=match.wins.join(' — ');$('result').hidden=false;$('pause').disabled=true;$('rematch').focus();
    }else{match.round++;beginRound()}}return;
+ }
+ if(match.shodanFinisher){
+  for(const shot of match.shots){if(shot.until!=null)shot.until++}
+  updateShodanFinisher();hud();return;
  }
  if(match.tokenBarrage){
   for(const shot of match.shots){if(shot.until!=null)shot.until++}
@@ -781,7 +819,7 @@ function update(){
   return s.x>-80&&s.x<W+80;
  });
  resolveContacts(contacts);
- if(match.tokenBarrage){hud();return}
+ if(match.tokenBarrage||match.shodanFinisher){hud();return}
  updateUltimates();
  for(const [i,p] of match.p.entries()){
   const a=p.attack;
