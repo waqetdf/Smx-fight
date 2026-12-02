@@ -23,8 +23,7 @@ El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe 
 4. Vuelve a ejecutar `python3 construir.py`. El constructor detecta la nueva carpeta y el luchador aparece en la selección, en el modo local y en el grupo de rivales de la CPU.
 
 La marcha admite tres poses intermedias opcionales, `walk-contact.png`,
-`walk-midstep.png` y `walk-pushoff.png`. El ciclo de nueve poses funciona
-al avanzar y al retroceder.
+`walk-midstep.png` y `walk-pushoff.png`. El ciclo funciona al avanzar y al retroceder. Calvenstein usa siete poses.
 
 Los sprites opcionales `dash-exit.png`, `land.png` y
 `attack-followthrough.png` añaden poses de transición. El Stand puede usar

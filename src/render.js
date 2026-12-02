@@ -110,6 +110,11 @@ function drawParticles(blend){
 const forwardWalk=[47,76,52,48,77,53,45,78,51];
 const walkFallbacks={76:47,77:48,78:45};
 const walks={forward:forwardWalk,back:[forwardWalk[0],...forwardWalk.slice(1).reverse()]};
+const fighterWalks=fighters.map(fighter=>{
+ if(!fighter.skipWalkSlots?.length)return walks;
+ const forward=walks.forward.filter(pose=>!fighter.skipWalkSlots.includes(pose));
+ return {forward,back:[forward[0],...forward.slice(1).reverse()]};
+});
 const walkCadence=.52;
 const walkFramesPerStep=forwardWalk.length*.3*walkCadence;
 function idlePose(p){return fighters[p.id].idlePose}
@@ -186,8 +191,9 @@ function spritePose(p,blend=1){
  }
  if(p.y<0)return p.vy<1?18:19;
  if(p.walk&&!a){
-  const phase=Math.floor(walkCycle(p,blend))%walks.forward.length;
-  const pose=(p.walk>0?walks.forward:walks.back)[phase];
+  const cycle=fighterWalks[p.id], count=cycle.forward.length;
+  const phase=Math.floor(walkCycle(p,blend)*count/walks.forward.length)%count;
+  const pose=(p.walk>0?cycle.forward:cycle.back)[phase];
   return optionalFrame(p,pose,walkFallbacks[pose]);
  }
  return idlePose(p);

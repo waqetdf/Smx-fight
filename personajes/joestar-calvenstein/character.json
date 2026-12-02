@@ -164,13 +164,7 @@
     "walk-3": {
       "anchor": 0.57
     },
-    "walk-4": {
-      "anchor": 0.43
-    },
     "walk-5": {
-      "anchor": 0.59
-    },
-    "walk-6": {
       "anchor": 0.59
     },
     "dash": {
@@ -215,5 +209,9 @@
     "walk-pushoff": {
       "anchor": 0.52
     }
-  }
+  },
+  "skipWalkPoses": [
+    "walk-4",
+    "walk-6"
+  ]
 }

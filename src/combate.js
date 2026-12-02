@@ -478,9 +478,10 @@ function travel(p,dx){
  if(!p.moveVelocity||airborne)p.walk=0;
  else if(!p.walk)p.walk=direction;
  else if(Math.sign(p.walk)!==direction){
-  const phase=Math.floor(walkCycle(p))%walks.forward.length;
-  const reversed=(walks.forward.length-phase)%walks.forward.length;
-  p.walk=direction*(1+(reversed+.01)*p.f.motion.steps/walkFramesPerStep);
+  const count=fighterWalks[p.id].forward.length, ratio=walks.forward.length/count;
+  const phase=Math.floor(walkCycle(p)/ratio)%count;
+  const reversed=(count-phase)%count;
+  p.walk=direction*(1+(reversed+.01)*ratio*p.f.motion.steps/walkFramesPerStep);
  }
  else p.walk+=direction*Math.min(1,Math.abs(p.moveVelocity)/p.f.speed+.18);
  if(p.walk&&Math.sign(oldStep)===Math.sign(p.walk)){

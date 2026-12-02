@@ -97,9 +97,15 @@ def load_character(folder, embed=True):
                 and all(number(value, -600, 600) for value in arc)
                 and arc[2] > 4 and arc[3] > 4 for arc in light_arcs
             ), "'lightArcs' necesita cuatro arcos válidos")
+        skipped_walk = profile.get("skipWalkPoses", [])
+        require(isinstance(skipped_walk, list) and all(
+            isinstance(name, str) and name.startswith("walk-") and name in POSES
+            for name in skipped_walk
+        ) and len(set(skipped_walk)) <= 6, "'skipWalkPoses' debe conservar al menos tres poses")
+        profile["skipWalkSlots"] = [POSES.index(name) for name in skipped_walk]
         frames = []
         for name in POSES:
-            if name is None or (name == "idle-alternate" and idle != name):
+            if name is None or name in skipped_walk or (name == "idle-alternate" and idle != name):
                 frames.append(None)
                 continue
             sprite = folder / "sprites" / f"{aliases.get(name, name)}.png"
