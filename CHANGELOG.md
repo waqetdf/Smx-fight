@@ -14,6 +14,8 @@
 
 ## Redención Shodan
 
+- Shodan inicia los ataques con arcos de katana antes del fotograma de impacto.
+
 - Se sustituyeron las cuatro estocadas de Shodan por cortes de katana en
   tierra, en el aire y en el superataque.
 

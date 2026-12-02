@@ -136,30 +136,34 @@ const lightWindupPose=60,lightApproachPose=61,lightClearPose=62,lightTurnPose=63
 const dashExitPose=73,landPose=74,attackFollowthroughPose=75;
 function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
 function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
-// Each Shodan strike owns a preparation, a contact pose and a follow-through.
+// Opening arcs are visible before contact. The finisher still ends by sheathing.
 const shodanLightPoses=[
- [lightWindupPose,lightApproachPose,lightClearPose,8,attackReleasePose],
- [1,lightApproachPose,lightClearPose,9,attackRecoilPose],
- [attackWindupPose,1,55,13,attackReleasePose],
- [attackReleasePose,10,10,lightTurnPose,attackRecoilPose]
+ [9,1,attackReleasePose,8,attackReleasePose],
+ [10,17,13,9,attackRecoilPose],
+ [16,1,attackReleasePose,13,attackReleasePose],
+ [10,17,13,lightTurnPose,attackRecoilPose]
 ];
 const shodanHeavyPoses=[
- [attackWindupPose,1,55,13,attackReleasePose],
- [attackWindupPose,lightApproachPose,lightClearPose,16,attackRecoilPose],
- [attackWindupPose,10,17,9,attackRecoilPose],
- [attackWindupPose,10,17,14,attackRecoilPose]
+ [9,1,8,13,attackReleasePose],
+ [attackFollowthroughPose,9,lightTurnPose,16,attackRecoilPose],
+ [10,17,13,9,attackRecoilPose],
+ [10,17,13,14,attackRecoilPose]
 ];
 const shodanMovePoses={
- special:[attackWindupPose,55,15,7,attackRecoilPose],
- launcher:[launcherWindupPose,launcherWindupPose,attackWindupPose,launcherPose,18],
- rush:[15,15,55,14,dashExitPose],
- 'air-light':[18,18,67,20,19],
- 'air-heavy':[18,67,21,21,19],
- 'air-finisher':[19,19,66,66,19],
+ special:[attackFollowthroughPose,10,13,7,attackRecoilPose],
+ launcher:[launcherWindupPose,9,13,launcherPose,18],
+ rush:[15,attackFollowthroughPose,13,14,dashExitPose],
+ 'air-light':[67,21,21,20,19],
+ 'air-heavy':[67,20,21,21,19],
+ 'air-finisher':[67,21,66,66,19],
 };
 function shodanAttackPose(p){
  const a=p.attack, {start,end}=a.data;
- if(a.type==='super')return [68,17,69,72,70][superPhase(a)];
+ if(a.type==='super'){
+  const phase=superPhase(a);
+  if(phase===0&&a.t<start*.37)return 10;
+  return [68,17,69,72,70][phase];
+ }
  const frames=(a.step==null?shodanMovePoses[a.type]:
   (a.type==='heavy'?shodanHeavyPoses:shodanLightPoses)[a.step]);
  if(!frames)return null;
