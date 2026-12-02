@@ -1,0 +1,45 @@
+# Historial de actualizaciones de SMX Fighters
+
+## 2 de diciembre de 2026
+
+### Novedades
+
+- Marcha y ataques por piezas para los seis luchadores, incluido el Stand de Calvenstein. Ambos sistemas se pueden activar o desactivar por separado en Ajustes.
+- Retratos en pixel art en el selector. El encuadre de Calvenstein muestra también a su Stand.
+- Menú de Ajustes con medidor de FPS, calidad gráfica y límite de tiempo por asalto.
+- Guía para iniciar el multijugador LAN en Windows y Linux. [README.txt](README.txt)
+
+### Cambios
+
+- La marcha usa poses intermedias y articulaciones de cadera, rodilla y tobillo. La escala toma como referencia la pose de reposo.
+- Calvenstein usa siete poses de marcha. Se corrigió el corte de la pierna en `walk-midstep` y se retiraron `walk-4` y `walk-6`.
+- El dash, el aterrizaje y la recuperación de los golpes tienen poses intermedias propias.
+- El modo gráfico ligero reduce la resolución de dibujado y las partículas visibles. La calidad automática lo activa cuando el rendimiento se mantiene por debajo de 42 FPS.
+- El fondo y los brillos se reutilizan. Se redujeron las escrituras en el marcador y los redibujados en LAN.
+- Los asaltos se juegan sin límite por defecto. Se pueden elegir 60, 90 o 120 segundos en Ajustes. En LAN se usa la opción del anfitrión.
+- El Orbe DNS puede lanzarse con la barra de energía vacía.
+
+[Ver cambios en GitHub](https://github.com/waqetdf/Smx-fight/compare/ed0abbd...1221c36)
+
+## 1 de diciembre de 2026
+
+### Novedades
+
+- Seis luchadores con definitivas propias y superataques de barra roja.
+- Combates contra la CPU, multijugador local con teclado compartido y salas LAN para dos ordenadores.
+- Modo Entrenamiento con rival configurable, reinicio rápido, historial de botones y energía ilimitada opcional.
+- Compatibilidad con dos mandos o teclado contra mando, con teclas y botones reasignables.
+- Efectos de sonido de combate, incluidos los impactos del Stand, con sincronización LAN.
+
+### Cambios
+
+- Los seis luchadores empiezan cada asalto con 220 puntos de vida.
+- Las definitivas permanecen activas durante toda la partida. La energía excedente llena la barra roja y permite lanzar el superataque.
+- La rueda ODS de Cisco Man muestra los iconos en español, gira cada cinco segundos y acumula los efectos persistentes que desbloquea.
+- El Stand de Calvenstein predice acciones con **Siguiente token**. Su superataque **Aluvión de tokens** aplica cinco ráfagas cuando conecta.
+- Java Smasher puede preparar un golpe fuerte mejorado con **Compilación en caliente**.
+- El Orbe y los golpes de la Alquimista del DNS tienen más alcance.
+- Un golpe fuerte puede enlazarse con el lanzador. Los remates aéreos y los choques simultáneos separan a los luchadores.
+- Los superataques tienen cinco poses dedicadas por luchador. También se renovaron las poses aéreas de Calvenstein y su Stand.
+
+[Ver historial de commits en GitHub](https://github.com/waqetdf/Smx-fight/commits/main/)

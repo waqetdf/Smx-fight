@@ -2,6 +2,8 @@
 
 Juego de lucha 2D con seis personajes, combate contra la CPU y dos jugadores locales.
 
+Consulta el [historial de actualizaciones](CHANGELOG.md) para ver las novedades y los cambios de cada fecha.
+
 ## Construir y jugar
 
 Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fighters.html` en el navegador. El archivo incluye todo lo necesario para jugar sin conexión. El constructor usa únicamente la biblioteca estándar de Python.
