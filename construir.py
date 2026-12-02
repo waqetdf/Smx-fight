@@ -151,9 +151,16 @@ def load_character(folder, embed=True):
             ) and len(set(skipped_shodan)) <= 6, "Conserva al menos tres poses de marcha Shodan")
             require(set(forms) == (originals - set(skipped_shodan)) | {"transform-reveal"},
                     "Cada sprite original necesita su propia pose Shodan")
+            canvas = profile.get("shodanCanvas")
+            require(isinstance(canvas, dict) and all(
+                type(canvas.get(key)) is int and 1 <= canvas[key] <= 1024
+                for key in ("width", "height", "baseline", "bodyHeight")
+            ) and canvas["bodyHeight"] <= canvas["baseline"] < canvas["height"],
+                "El lienzo y la línea de apoyo Shodan deben ser comunes")
+            dimensions = (canvas["width"].to_bytes(4, "big") +
+                          canvas["height"].to_bytes(4, "big"))
             for name, frame in forms.items():
                 require(name == "transform-reveal" or name in POSES, "Pose Shodan desconocida")
-                require(number(frame.get("ratio"), .25, 3), f"Proporción Shodan incorrecta: {name}")
                 blade = frame.get("blade")
                 if blade is not None:
                     require(isinstance(blade, list) and len(blade) == 3 and all(
@@ -161,7 +168,8 @@ def load_character(folder, embed=True):
                         all(number(value, 0, 1) for value in point) for point in blade
                     ), f"Anclajes de espada Shodan incorrectos: {name}")
                 frame["src"] = data_url(form_directory / (name + ".png"), "image/png",
-                                        lambda data: data.startswith(PNG), embed)
+                                        lambda data: data.startswith(PNG) and
+                                        data[16:24] == dimensions, embed)
             profile["shodanFrames"] = [forms.get(name) for name in POSES]
             profile["shodanReveal"] = forms["transform-reveal"]
         attack_rig = profile.get("attackRig")

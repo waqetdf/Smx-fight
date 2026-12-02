@@ -376,8 +376,8 @@ function bladeLine(p,pose){
  const form=shodanFrame(p,pose);
  if(form){
   if(!form.blade)return null;
-  const {w,h}=shodanSize(p,form);
-  return form.blade.map(([x,y])=>[x*w-w/2,(y-.97)*h]);
+  const {w,h,baseline}=shodanSize(p);
+  return form.blade.map(([x,y])=>[x*w-w/2,y*h-baseline]);
  }
  const frame=p.f.frames[pose],sprite=spriteFrames[pose]?.[p.id];
  if(!frame?.blade||!sprite?.naturalWidth)return null;
@@ -706,10 +706,11 @@ function shodanFrame(p,pose){
  if(shodanTransforming(p)&&p.shodanUntil-match.age>20)return p.f.shodanReveal;
  return p.f.shodanFrames[pose]??p.f.shodanFrames[idlePose(p)];
 }
-function shodanSize(p,frame){
- const idle=spriteFrames[idlePose(p)][p.id];
- const h=Math.round((idle.naturalHeight||112)*1.84*idleScale(p));
- return {w:Math.round(frame.ratio*h),h};
+function shodanSize(p){
+ const idle=spriteFrames[idlePose(p)][p.id], canvas=p.f.shodanCanvas;
+ const scale=(idle.naturalHeight||112)*1.84*idleScale(p)/canvas.bodyHeight;
+ return {w:Math.round(canvas.width*scale),h:Math.round(canvas.height*scale),
+  baseline:Math.round(canvas.baseline*scale)};
 }
 function shodanCape(p,blend){
  if(!shodanTransforming(p))return;
@@ -810,12 +811,12 @@ function fighter(p,blend=1,facing=p.face){
  const composite=walking&&!usingForm?composeWalkPose(p,pose,blend):null;
  const rig=p.f.walkRig;
  const rigScale=1.84*idleScale(p);
- const {w,h}=usingForm?shodanSize(p,form):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
+ const {w,h,baseline}=usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=usingForm?.5:composite?rig.origin/rig.width:p.f.frames[pose].anchor;
  const source=composite??(usingForm||p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
  const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
- const top=usingForm?-Math.round(.97*h):composite?-Math.round(rig.floor*rigScale):-h;
+ const top=usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):-h;
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);
   const trail=clamp((dashSpeeds.length+2-(p.dodge?.frame??p.attack.t)+blend)/16,.1,1);
@@ -823,7 +824,7 @@ function fighter(p,blend=1,facing=p.face){
   ctx.save();
   for(let i=3;i>=1;i--){
    ctx.globalAlpha=trail*(safe?.24:.12)/i;
-   ctx.drawImage(art,left-trailSide*i*15*trail,-h,w,h);
+   ctx.drawImage(art,left-trailSide*i*15*trail,top,w,h);
   }
   if(rush){
    ctx.globalAlpha=.8;

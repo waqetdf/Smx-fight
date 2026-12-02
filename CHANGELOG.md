@@ -7,6 +7,8 @@
 - Juanan tiene 50 poses Shodan de combate, incluidas las
   transiciones, la marcha, los ataques aéreos y la derrota.
 - Retirado el cuarto fotograma de marcha Shodan en ambas direcciones.
+- Redibujadas las 51 poses Shodan, incluida la transformación, con un lienzo
+  común de 288 × 224 píxeles, escala corporal y línea de apoyo compartidas.
 - Se corrigió el agarre de la katana Shodan en el cuarto fotograma de marcha y se redibujó su hoja.
 
 ## Recargas de habilidades y marcha
