@@ -124,10 +124,12 @@ def load_character(folder, embed=True):
             frames.append(frame)
 
 
+        pixel_portrait = folder / "portrait-pixel.webp"
+        portrait = pixel_portrait if pixel_portrait.is_file() else folder / "portrait.webp"
         profile.update(
             slug=folder.name, order=order, motion=motion, guard=guard,
             heavyImpactHeights=impacts, idlePose=POSES.index(idle), frames=frames,
-            portrait=data_url(folder / "portrait.webp", "image/webp",
+            portrait=data_url(portrait, "image/webp",
                               lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
         )
         if profile["kind"] == "stand":

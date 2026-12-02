@@ -18,7 +18,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .menu-settings .mode button[aria-pressed=true]{color:var(--acid);border-color:var(--acid);background:#292c20}
 .menu-settings .cta{display:block;width:100%;max-width:390px;margin-top:12px;min-height:50px}
 .featured{position:relative;min-width:0;isolation:isolate;overflow:hidden;border-left:1px solid #ffffff2f;background:#262138;--fighter-tone:#bc77ff}
-.featured img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:center 25%}
+.featured img{position:absolute;width:100%;height:100%;inset:0;object-fit:cover;object-position:center 10%}
 .featured::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,#0d0e1730,transparent 38%,#101019f5 100%);pointer-events:none}
 .featured-info{position:absolute;inset:auto 0 0;z-index:1;padding:clamp(16px,3vw,34px);border-bottom:4px solid var(--fighter-tone)}
 .featured-info h2{font:italic 900 clamp(24px,4vw,48px)/.96 Impact,Haettenschweiler,'Arial Narrow',sans-serif;text-transform:uppercase;margin:4px 0 8px}
@@ -39,7 +39,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
  .menu-console h1 span,.menu-console h1 em{display:inline-block;margin-right:7px}
  .menu-settings .mode,.menu-settings .cta{max-width:none}
  .featured{height:clamp(170px,35vw,230px);border-left:0;border-top:1px solid #ffffff2f}
- .featured img{object-position:center 22%}
+ .featured img{object-position:center 7%}
  #select #roster{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
  #select .card{grid-column:span 2;height:102px}
  .selection small{font-size:.75rem}

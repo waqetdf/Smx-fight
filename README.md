@@ -19,7 +19,7 @@ El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe 
 
 1. Duplica una carpeta de `personajes/` y dale un nombre propio, por ejemplo `personajes/nueva-luchadora/`.
 2. Edita `character.json`. Cambia `name`, `role`, `special`, `color`, `speed` y `power`. Si omites `order`, se añade al final.
-3. Sustituye `portrait.webp` y los PNG transparentes de `sprites/`. Conserva los nombres de las acciones. Por ejemplo, `light-1.png` es el primer golpe normal y `walk-1.png` a `walk-6.png` son el ciclo de marcha. Cada PNG contiene una pose orientada hacia la derecha.
+3. Sustituye `portrait.webp` y, si usas una versión en pixel art para el menú, añade `portrait-pixel.webp`. Sustituye también los PNG transparentes de `sprites/`. Conserva los nombres de las acciones. Por ejemplo, `light-1.png` es el primer golpe normal y `walk-1.png` a `walk-6.png` son el ciclo de marcha. Cada PNG contiene una pose orientada hacia la derecha.
 4. Vuelve a ejecutar `python3 construir.py`. El constructor detecta la nueva carpeta y el luchador aparece en la selección, en el modo local y en el grupo de rivales de la CPU.
 
 Cada luchador tiene sus propios ajustes de animación y combate. Puedes usar los del personaje duplicado como punto de partida.
