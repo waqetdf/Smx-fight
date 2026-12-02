@@ -7,6 +7,7 @@
   "power": 0.92,
   "kind": "dash",
   "order": 5,
+  "shodanSkipWalkPoses": ["walk-4"],
   "motion": {
     "steps": 5,
     "bob": 1.6,

@@ -144,7 +144,12 @@ def load_character(folder, embed=True):
         if form_directory.is_dir():
             forms = json.loads((form_directory / "frames.json").read_text(encoding="utf-8"))
             originals = {sprite.stem for sprite in (folder / "sprites").glob("*.png")}
-            require(set(forms) == originals | {"transform-reveal"},
+            skipped_shodan = profile.get("shodanSkipWalkPoses", [])
+            require(isinstance(skipped_shodan, list) and all(
+                isinstance(name, str) and name.startswith("walk-") and name in originals
+                for name in skipped_shodan
+            ) and len(set(skipped_shodan)) <= 6, "Conserva al menos tres poses de marcha Shodan")
+            require(set(forms) == (originals - set(skipped_shodan)) | {"transform-reveal"},
                     "Cada sprite original necesita su propia pose Shodan")
             for name, frame in forms.items():
                 require(name == "transform-reveal" or name in POSES, "Pose Shodan desconocida")

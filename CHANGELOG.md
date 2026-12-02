@@ -4,9 +4,9 @@
 
 - La primera definitiva de Juanan lo vuelve invulnerable durante la transformación.
   Juanan se quita la capa y mantiene la nueva forma con katana y efectos rojos.
-- Las 51 poses originales de Juanan tienen su equivalente Shodan, incluidas las
+- Juanan tiene 50 poses Shodan de combate, incluidas las
   transiciones, la marcha, los ataques aéreos y la derrota.
-- Redibujado el cuarto fotograma de marcha Shodan con la katana en la mano adelantada.
+- Retirado el cuarto fotograma de marcha Shodan en ambas direcciones.
 - Se corrigió el agarre de la katana Shodan en el cuarto fotograma de marcha y se redibujó su hoja.
 
 ## Recargas de habilidades y marcha

@@ -115,6 +115,14 @@ const fighterWalks=fighters.map(fighter=>{
  const forward=walks.forward.filter(pose=>!fighter.skipWalkSlots.includes(pose));
  return {forward,back:[forward[0],...forward.slice(1).reverse()]};
 });
+const shodanWalks=fighters.map((fighter,id)=>{
+ if(!fighter.shodanFrames)return null;
+ const {forward,back}=fighterWalks[id];
+ return {
+  forward:forward.filter(pose=>fighter.shodanFrames[pose]),
+  back:back.filter(pose=>fighter.shodanFrames[pose])
+ };
+});
 const walkCadence=.41;
 const walkSubframes=3;
 const walkFramesPerStep=forwardWalk.length*.3*walkCadence;
@@ -192,7 +200,8 @@ function spritePose(p,blend=1){
  }
  if(p.y<0)return p.vy<1?18:19;
  if(p.walk&&!a){
-  const cycle=fighterWalks[p.id], count=cycle.forward.length;
+  const cycle=(shodanRevealed(p)&&shodanWalks[p.id])||fighterWalks[p.id];
+  const count=cycle.forward.length;
   const phase=Math.floor(walkCycle(p,blend)*count/walks.forward.length)%count;
   const pose=(p.walk>0?cycle.forward:cycle.back)[phase];
   return optionalFrame(p,pose,walkFallbacks[pose]);
