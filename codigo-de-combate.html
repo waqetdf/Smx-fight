@@ -2175,13 +2175,13 @@ function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
 function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
 // Opening arcs are visible before contact. The finisher still ends by sheathing.
 const shodanLightPoses=[
- [9,lightClearPose,attackReleasePose,1,attackReleasePose],
+ [9,lightClearPose,attackReleasePose,1,attackFollowthroughPose],
  [10,17,13,9,attackRecoilPose],
  [16,1,attackReleasePose,13,attackReleasePose],
  [10,17,13,lightTurnPose,attackRecoilPose]
 ];
 const shodanHeavyPoses=[
- [10,17,13,lightTurnPose,attackRecoilPose],
+ [10,17,13,lightTurnPose,attackFollowthroughPose],
  [attackFollowthroughPose,9,lightTurnPose,16,attackRecoilPose],
  [10,17,13,9,attackRecoilPose],
  [10,17,13,14,attackRecoilPose]
@@ -2210,6 +2210,12 @@ function shodanAttackPose(p){
   if(progress<.38)return ready;
   if(progress<.82)return load;
   return release;
+ }
+ if(a.step===0){
+  const elapsed=a.t-start, heavy=a.type==='heavy';
+  if(elapsed<(heavy?3:2))return impact;
+  if(elapsed<(heavy?6:5))return heavy?attackRecoilPose:lightTurnPose;
+  return follow;
  }
  if(a.type==='air-finisher')return a.t<end-4?impact:follow;
  if(a.t<start+7)return a.data.landing?a.data.pose:impact;

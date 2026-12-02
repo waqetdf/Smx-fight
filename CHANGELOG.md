@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- El primer Golpe y el primer Fuerte completan el arco de la katana hasta
+  detrás de la espalda antes de enlazar el siguiente golpe.
+
 - Nuevos cortes iniciales de Golpe y Fuerte. Se recuperó el aéreo ligero
   anterior. El remate muestra seis cortes separados antes de la caída.
 
