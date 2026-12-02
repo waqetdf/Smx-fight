@@ -525,17 +525,28 @@ function composeWalkPose(p,pose){
  const paint=image.getContext('2d');
  if(!paint)return null;
  paint.imageSmoothingEnabled=false;
- for(const [part,x,y] of layers){
+ for(const [part,x,y,joints] of layers){
   const [sx,sy,w,h]=rig.parts[part];
+  if(joints){
+   paint.save();
+   for(const [pivotX,pivotY,degrees] of joints){
+    if(!degrees)continue;
+    paint.translate(pivotX,pivotY);
+    paint.rotate(degrees*Math.PI/180);
+    paint.translate(-pivotX,-pivotY);
+   }
+  }
   paint.drawImage(atlas.image,sx,sy,w,h,x,y,w,h);
+  if(joints)paint.restore();
  }
  atlas.poses.set(pose,image);
  return image;
 }
+function idleScale(p){return p.f.frames[idlePose(p)]?.scale??1}
 function spriteSize(p,pose,sprite){
  const idle=spriteFrames[idlePose(p)][p.id];
  const fitWalking=forwardWalk.includes(pose)&&idle.naturalHeight;
- const bodyScale=fitWalking?idle.naturalHeight/sprite.naturalHeight:fighters[p.id].frames[pose]?.scale??1;
+ const bodyScale=fitWalking?idle.naturalHeight*idleScale(p)/sprite.naturalHeight:fighters[p.id].frames[pose]?.scale??1;
  const scale=1.84*bodyScale;
  return {w:Math.round(sprite.naturalWidth*scale),h:Math.round(sprite.naturalHeight*scale)};
 }
@@ -673,11 +684,12 @@ function fighter(p,blend=1,facing=p.face){
  }
  const composite=walking?composeWalkPose(p,pose):null;
  const rig=p.f.walkRig;
- const {w,h}=composite?{w:Math.round(rig.width*1.84),h:Math.round(rig.height*1.84)}:spriteSize(p,pose,sprite);
+ const rigScale=1.84*idleScale(p);
+ const {w,h}=composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=composite?rig.origin/rig.width:p.f.frames[pose].anchor;
  const art=battleSprite(composite??sprite,pose,anchor,p.health), left=-Math.round(w*anchor);
- const top=composite?-Math.round(rig.floor*1.84):-h;
+ const top=composite?-Math.round(rig.floor*rigScale):-h;
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);
   const trail=clamp((dashSpeeds.length+2-(p.dodge?.frame??p.attack.t)+blend)/16,.1,1);

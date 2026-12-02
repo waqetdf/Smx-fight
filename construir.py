@@ -152,8 +152,14 @@ def load_character(folder, embed=True):
             require(isinstance(rig_frames, dict) and all(
                 name in POSES and name.startswith("walk-") and isinstance(layers, list)
                 and 0 < len(layers) <= 16 and all(
-                    isinstance(layer, list) and len(layer) == 3 and layer[0] in parts
-                    and all(type(value) is int and -256 <= value <= 512 for value in layer[1:])
+                    isinstance(layer, list) and len(layer) in (3, 4) and layer[0] in parts
+                    and all(type(value) is int and -256 <= value <= 512 for value in layer[1:3])
+                    and (len(layer) == 3 or isinstance(layer[3], list)
+                         and 1 <= len(layer[3]) <= 3 and all(
+                             isinstance(joint, list) and len(joint) == 3
+                             and all(type(value) is int and -256 <= value <= 512 for value in joint[:2])
+                             and number(joint[2], -45, 45) for joint in layer[3]
+                         ))
                     for layer in layers
                 ) for name, layers in rig_frames.items()
             ), "Revisa las capas del rig de marcha")
