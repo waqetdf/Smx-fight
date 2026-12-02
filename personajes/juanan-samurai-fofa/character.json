@@ -9,6 +9,12 @@
   "order": 5,
   "shodanCanvas": {"width": 320, "height": 224, "baseline": 210, "bodyHeight": 156},
   "shodanSkipWalkPoses": ["walk-4"],
+  "shodanExtraPoses": [
+    "light-1-raise-a", "light-1-raise-b", "light-1-raise-c",
+    "light-2-backhand-ready", "light-2-backhand-cut", "light-2-backhand-end",
+    "heavy-2-sweep-ready", "heavy-2-sweep-cut", "heavy-2-sweep-end",
+    "heavy-3-rise-ready", "heavy-3-rise-cut", "heavy-3-rise-end"
+  ],
   "motion": {
     "steps": 5,
     "bob": 1.6,

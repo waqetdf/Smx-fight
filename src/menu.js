@@ -37,6 +37,7 @@ function warmMatchSprites(ids){
    if(frame)queue.push(()=>spriteFrames[slot][id]);
   }
   for(const frame of fighter.shodanFrames??[])if(frame)queue.push(()=>characterImage(frame.src));
+  for(const frame of Object.values(fighter.shodanExtraFrames??{}))queue.push(()=>characterImage(frame.src));
   if(fighter.shodanReveal)characterImage(fighter.shodanReveal.src);
   for(const name of Object.keys(standSprites[id]))queue.push(()=>standSprites[id][name]);
  }

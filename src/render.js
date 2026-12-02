@@ -138,15 +138,15 @@ function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
 function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
 // Opening arcs are visible before contact. The finisher still ends by sheathing.
 const shodanLightPoses=[
- [9,lightClearPose,attackReleasePose,1,attackFollowthroughPose],
- [attackFollowthroughPose,9,1,8,13],
+ ["light-1-raise-a","light-1-raise-b","light-1-raise-c",1,attackFollowthroughPose],
+ ["light-2-backhand-ready","light-2-backhand-ready","light-2-backhand-ready","light-2-backhand-cut","light-2-backhand-end"],
  [13,10,17,lightTurnPose,attackRecoilPose],
  [attackRecoilPose,lightClearPose,1,14,attackFollowthroughPose]
 ];
 const shodanHeavyPoses=[
  [10,17,13,lightTurnPose,attackFollowthroughPose],
- [9,9,lightTurnPose,16,attackRecoilPose],
- [10,17,13,9,attackRecoilPose],
+ ["heavy-2-sweep-ready","heavy-2-sweep-ready","heavy-2-sweep-ready","heavy-2-sweep-cut","heavy-2-sweep-end"],
+ ["heavy-3-rise-ready","heavy-3-rise-ready","heavy-3-rise-ready","heavy-3-rise-cut","heavy-3-rise-end"],
  [10,17,13,14,attackRecoilPose]
 ];
 const shodanMovePoses={
@@ -792,7 +792,7 @@ function drawStand(p,blend){
 function shodanFrame(p,pose){
  if(!shodanRevealed(p)||!p.f.shodanFrames)return null;
  if(shodanTransforming(p)&&p.shodanUntil-match.age>20)return p.f.shodanReveal;
- return p.f.shodanFrames[pose]??p.f.shodanFrames[idlePose(p)];
+ return p.f.shodanFrames[pose]??p.f.shodanExtraFrames?.[pose]??p.f.shodanFrames[idlePose(p)];
 }
 function shodanSize(p){
  const canvas=p.f.shodanCanvas;

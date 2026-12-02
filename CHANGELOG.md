@@ -14,6 +14,10 @@
 
 ## Redención Shodan
 
+- El primer ligero eleva y adelanta la katana en sus tres poses iniciales.
+  El segundo ligero usa un revés, el segundo fuerte un barrido bajo y el
+  tercer fuerte un corte ascendente a dos manos, con sprites propios.
+
 - Se igualó la escala corporal entre los fotogramas de las cadenas de Shodan.
   El apoyo y los anclajes de la katana se ajustaron junto con cada sprite.
 

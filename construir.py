@@ -149,7 +149,13 @@ def load_character(folder, embed=True):
                 isinstance(name, str) and name.startswith("walk-") and name in originals
                 for name in skipped_shodan
             ) and len(set(skipped_shodan)) <= 6, "Conserva al menos tres poses de marcha Shodan")
-            require(set(forms) == (originals - set(skipped_shodan)) | {"transform-reveal"},
+            extras = profile.get("shodanExtraPoses", [])
+            require(isinstance(extras, list) and all(
+                isinstance(name, str) and re.fullmatch(r"[a-z0-9-]+", name)
+                and name not in POSES and name != "transform-reveal"
+                for name in extras
+            ) and len(set(extras)) == len(extras), "Poses adicionales Shodan incorrectas")
+            require(set(forms) == (originals - set(skipped_shodan)) | {"transform-reveal"} | set(extras),
                     "Cada sprite original necesita su propia pose Shodan")
             canvas = profile.get("shodanCanvas")
             require(isinstance(canvas, dict) and all(
@@ -160,7 +166,7 @@ def load_character(folder, embed=True):
             dimensions = (canvas["width"].to_bytes(4, "big") +
                           canvas["height"].to_bytes(4, "big"))
             for name, frame in forms.items():
-                require(name == "transform-reveal" or name in POSES, "Pose Shodan desconocida")
+                require(name == "transform-reveal" or name in POSES or name in extras, "Pose Shodan desconocida")
                 blade = frame.get("blade")
                 if blade is not None:
                     require(isinstance(blade, list) and len(blade) == 3 and all(
@@ -174,6 +180,7 @@ def load_character(folder, embed=True):
             canvas["referenceHeight"] = int.from_bytes(idle_sprite.read_bytes()[20:24], "big")
             profile["shodanFrames"] = [forms.get(name) for name in POSES]
             profile["shodanReveal"] = forms["transform-reveal"]
+            profile["shodanExtraFrames"] = {name: forms[name] for name in extras}
         attack_rig = profile.get("attackRig")
         if attack_rig is not None:
             require(isinstance(attack_rig, dict) and all(
