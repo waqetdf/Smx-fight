@@ -139,13 +139,13 @@ function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
 // Opening arcs are visible before contact. The finisher still ends by sheathing.
 const shodanLightPoses=[
  [9,lightClearPose,attackReleasePose,1,attackFollowthroughPose],
- [10,17,13,9,attackRecoilPose],
- [16,1,attackReleasePose,13,attackReleasePose],
- [10,17,13,lightTurnPose,attackRecoilPose]
+ [attackFollowthroughPose,9,1,8,13],
+ [13,10,17,lightTurnPose,attackRecoilPose],
+ [attackRecoilPose,lightClearPose,1,14,attackFollowthroughPose]
 ];
 const shodanHeavyPoses=[
  [10,17,13,lightTurnPose,attackFollowthroughPose],
- [attackFollowthroughPose,9,lightTurnPose,16,attackRecoilPose],
+ [9,9,lightTurnPose,16,attackRecoilPose],
  [10,17,13,9,attackRecoilPose],
  [10,17,13,14,attackRecoilPose]
 ];
@@ -153,10 +153,11 @@ const shodanMovePoses={
  special:[attackFollowthroughPose,10,13,7,attackRecoilPose],
  launcher:[launcherWindupPose,9,13,launcherPose,18],
  rush:[15,attackFollowthroughPose,13,14,dashExitPose],
- 'air-light':[18,18,18,20,19],
- 'air-heavy':[67,20,21,21,19],
+ 'air-light':[18,21,21,20,19],
+ 'air-heavy':[18,21,21,20,19],
  'air-finisher':[67,21,66,66,19],
 };
+const shodanAirSecondPoses=[20,18,18,67,19];
 function shodanAttackPose(p){
  const a=p.attack, {start,end}=a.data;
  if(a.type==='super'){
@@ -164,7 +165,7 @@ function shodanAttackPose(p){
   if(phase===0&&a.t<start*.37)return 10;
   return [68,17,69,72,70][phase];
  }
- const frames=(a.step==null?shodanMovePoses[a.type]:
+ const frames=(a.step==null?(a.data.pose===67?shodanAirSecondPoses:shodanMovePoses[a.type]):
   (a.type==='heavy'?shodanHeavyPoses:shodanLightPoses)[a.step]);
  if(!frames)return null;
  const [ready,load,release,impact,follow]=frames;
@@ -181,7 +182,7 @@ function shodanAttackPose(p){
   return follow;
  }
  if(a.type==='air-finisher')return a.t<end-4?impact:follow;
- if(a.t<start+7)return a.data.landing?a.data.pose:impact;
+ if(a.t<start+7)return impact;
  if(a.t<end-4)return follow;
  return p.y<0?19:idlePose(p);
 }
@@ -425,12 +426,14 @@ function cutRibbon(x,y,rx,ry,angle,from,to,color,width){
 function hasBladeTracking(p){
  return !!(shodanRevealed(p)&&p.f.shodanFrames)||p.f.frames[1]?.blade;
 }
-function bladeLine(p,pose){
+function bladeLine(p,pose,blend=1){
  const form=shodanFrame(p,pose);
  if(form){
   if(!form.blade)return null;
   const {w,h,baseline}=shodanSize(p);
-  return form.blade.map(([x,y])=>[x*w-w/2,y*h-baseline]);
+  const skew=attackRigEnabled&&p.attack&&p.f.attackRig?
+   bladeSkew(attackTuning(p.attack,blend,true,true)):0;
+  return form.blade.map(([x,y])=>[(x-.5)*w+skew*(y*h-baseline),y*h-baseline]);
  }
  const frame=p.f.frames[pose],sprite=spriteFrames[pose]?.[p.id];
  if(!frame?.blade||!sprite?.naturalWidth)return null;
@@ -442,11 +445,11 @@ function bladeSweep(p,pose,blend){
  if(!a||a.type==='air-finisher')return;
  const time=a.t+blend-1-a.data.start;
  if(time< -5||time>=12)return;
- const blade=bladeLine(p,pose);
+ const blade=bladeLine(p,pose,blend);
  if(!blade)return;
  const sample={...p,attack:{...a,t:Math.max(0,a.t-4)}};
  const previousPose=spritePose(sample,blend);
- const past=previousPose===pose?null:bladeLine(p,previousPose);
+ const past=previousPose===pose?null:bladeLine(sample,previousPose,blend);
  ctx.save();
  const fade=1-clamp(Math.max(0,time)/12,0,1);
  if(past){
@@ -594,21 +597,23 @@ function displayX(p,blend){return (p.previousX??p.x)+(p.x-(p.previousX??p.x))*bl
 const attackComposites=new WeakMap(), attackCache=new Map();
 const attackSubframes=16, attackCacheLimit=20*1024*1024;
 let attackCacheBytes=0;
-function attackTuning(attack,blend,trackedBlade=false){
+function attackTuning(attack,blend,trackedBlade=false,shodan=false){
  const time=attack.t+blend-1, {start,end}=attack.data;
  // Leave the authored contact poses and blade trails registered to their impact frames.
- const anticipationEnd=start-(trackedBlade?5:1);
- const recoveryStart=start+(trackedBlade?12:6);
+ const anticipationEnd=start-(trackedBlade&&!shodan?5:1);
+ const recoveryStart=start+(shodan?2:trackedBlade?12:6);
  if(time>=anticipationEnd&&time<recoveryStart)return 0;
  const winding=time<anticipationEnd;
  const progress=winding?time/Math.max(1,anticipationEnd):(time-recoveryStart)/Math.max(1,end-recoveryStart);
  return Math.round(Math.sin(clamp(progress,0,1)*Math.PI)*attackSubframes)*(winding?-1:1);
 }
+function bladeSkew(step){return -step/attackSubframes*.045}
 function attackArt(p,sprite,anchor,blend){
  const rig=p.f.attackRig,a=p.attack;
  if(!attackRigEnabled||!rig||!a)return sprite;
  const trackedBlade=hasBladeTracking(p);
- const step=attackTuning(a,blend,trackedBlade);
+ const shodan=shodanRevealed(p);
+ const step=attackTuning(a,blend,trackedBlade,shodan);
  if(!step)return sprite;
  const width=sprite.naturalWidth,height=sprite.naturalHeight;
  if(width<12||height<12)return sprite;
@@ -630,8 +635,8 @@ function attackArt(p,sprite,anchor,blend){
  const lean=step/attackSubframes;
  if(trackedBlade){
   // A continuous transform keeps the sword in the same hand, including overhead poses.
-  const pivot=shodanRevealed(p)?p.f.shodanCanvas.baseline:Math.round(height*.77);
-  paint.translate(0,pivot);paint.transform(1,0,-lean*.045,1,0,0);paint.translate(0,-pivot);
+  const pivot=shodan?p.f.shodanCanvas.baseline:Math.round(height*.77);
+  paint.translate(0,pivot);paint.transform(1,0,bladeSkew(step),1,0,0);paint.translate(0,-pivot);
   paint.drawImage(sprite,0,0);
  }else{
   const shoulder=neck+Math.round((hip-neck)*.26);

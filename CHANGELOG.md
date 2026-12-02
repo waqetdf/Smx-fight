@@ -14,6 +14,10 @@
 
 ## Redención Shodan
 
+- Se rehízo la cadena ligera, se retiró la pose repetida al iniciar el segundo
+  fuerte y los dos primeros golpes aéreos son cortes. La estela de Shodan
+  sigue la katana al interpolar los sprites por piezas.
+
 - El primer Golpe y el primer Fuerte completan el arco de la katana hasta
   detrás de la espalda antes de enlazar el siguiente golpe.
 
