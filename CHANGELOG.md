@@ -14,6 +14,9 @@
 
 ## Redención Shodan
 
+- Se igualó la escala corporal entre los fotogramas de las cadenas de Shodan.
+  El apoyo y los anclajes de la katana se ajustaron junto con cada sprite.
+
 - Se rehízo la cadena ligera, se retiró la pose repetida al iniciar el segundo
   fuerte y los dos primeros golpes aéreos son cortes. La estela de Shodan
   sigue la katana al interpolar los sprites por piezas.

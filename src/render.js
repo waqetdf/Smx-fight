@@ -795,8 +795,8 @@ function shodanFrame(p,pose){
  return p.f.shodanFrames[pose]??p.f.shodanFrames[idlePose(p)];
 }
 function shodanSize(p){
- const idle=spriteFrames[idlePose(p)][p.id], canvas=p.f.shodanCanvas;
- const scale=(idle.naturalHeight||112)*1.84*idleScale(p)/canvas.bodyHeight;
+ const canvas=p.f.shodanCanvas;
+ const scale=canvas.referenceHeight*1.84*idleScale(p)/canvas.bodyHeight;
  return {w:Math.round(canvas.width*scale),h:Math.round(canvas.height*scale),
   baseline:Math.round(canvas.baseline*scale)};
 }
@@ -876,7 +876,7 @@ function fighter(p,blend=1,facing=p.face){
   const transfer=Math.sin(cycle*2)*momentum;
   ctx.translate(direction*Math.cos(cycle)*1.6*momentum,0);
   ctx.rotate(direction*style.lean*momentum*.55+transfer*.011);
- }else if(p.attack){
+ }else if(p.attack&&!usingForm){
   const a=p.attack, windup=clamp(1-(a.t+blend)/a.data.start,0,1);
   const settle=clamp((a.data.end-a.t+1-blend)/8,0,1);
   if(a.step>0){

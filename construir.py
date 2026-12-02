@@ -170,6 +170,8 @@ def load_character(folder, embed=True):
                 frame["src"] = data_url(form_directory / (name + ".png"), "image/png",
                                         lambda data: data.startswith(PNG) and
                                         data[16:24] == dimensions, embed)
+            idle_sprite = folder / "sprites" / (aliases.get(idle, idle) + ".png")
+            canvas["referenceHeight"] = int.from_bytes(idle_sprite.read_bytes()[20:24], "big")
             profile["shodanFrames"] = [forms.get(name) for name in POSES]
             profile["shodanReveal"] = forms["transform-reveal"]
         attack_rig = profile.get("attackRig")
