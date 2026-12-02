@@ -166,6 +166,15 @@
     },
     "super-followthrough": {
       "anchor": 0.57
+    },
+    "dash-exit": {
+      "anchor": 0.64
+    },
+    "land": {
+      "anchor": 0.55
+    },
+    "attack-followthrough": {
+      "anchor": 0.57
     }
   },
   "launcher": {

@@ -22,6 +22,10 @@ El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe 
 3. Sustituye `portrait.webp` y, si usas una versión en pixel art para el menú, añade `portrait-pixel.webp`. Sustituye también los PNG transparentes de `sprites/`. Conserva los nombres de las acciones. Por ejemplo, `light-1.png` es el primer golpe normal y `walk-1.png` a `walk-6.png` son el ciclo de marcha. Cada PNG contiene una pose orientada hacia la derecha.
 4. Vuelve a ejecutar `python3 construir.py`. El constructor detecta la nueva carpeta y el luchador aparece en la selección, en el modo local y en el grupo de rivales de la CPU.
 
+Los sprites opcionales `dash-exit.png`, `land.png` y
+`attack-followthrough.png` añaden poses de transición. El Stand puede usar
+`stand-attack-followthrough.png` para la salida de sus golpes.
+
 Cada luchador tiene sus propios ajustes de animación y combate. Puedes usar los del personaje duplicado como punto de partida.
 
 | Campo | Función |

@@ -128,6 +128,10 @@
     "air-second": [
       0.44,
       0.34
+    ],
+    "attack-followthrough": [
+      0.44,
+      0.28
     ]
   },
   "poseAliases": {
@@ -195,6 +199,12 @@
     },
     "air-heavy": {
       "anchor": 0.46
+    },
+    "dash-exit": {
+      "anchor": 0.65
+    },
+    "land": {
+      "anchor": 0.53
     }
   }
 }

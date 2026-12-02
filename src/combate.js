@@ -509,7 +509,7 @@ function advanceJump(p){
  p.y+=p.vy;p.vy+=p.airLift?.35:.69;
  if(p.y<=-202){p.y=-202;p.vy=Math.max(0,p.vy)}
  if(p.y<0)return;
- p.y=0;p.vy=0;p.airChain=null;p.airLift=false;
+ p.y=0;p.vy=0;p.airChain=null;p.airLift=false;p.landedAt=match.age;
  landSlam(p);
  if(p.attack?.data.landing){
   p.stun=Math.max(p.stun,p.attack.data.landing);p.attack=null;p.moveVelocity=0;

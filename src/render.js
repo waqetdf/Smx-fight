@@ -118,10 +118,16 @@ function walkCycle(p,blend=1){
  return Math.max(0,Math.abs(walk)-1)*walkFramesPerStep/p.f.motion.steps;
 }
 const lightWindupPose=60,lightApproachPose=61,lightClearPose=62,lightTurnPose=63;
+const dashExitPose=73,landPose=74,attackFollowthroughPose=75;
+function optionalFrame(p,pose,fallback){return p.f.frames[pose]?pose:fallback}
+function justLanded(p){return p.y===0&&match.age-(p.landedAt??-100)<5}
 function spritePose(p,blend=1){
  if(p.down)return match.phase==='end'&&125-match.wait<p.f.motion.drop?idlePose(p):6;
  if(match.phase==='intro'&&match.wait>18)return 5;
- if(p.dodge)return p.dodge.frame<=dashSpeeds.length?15:11;
+ if(p.dodge){
+  if(p.dodge.frame<dashSpeeds.length-2)return 15;
+  return optionalFrame(p,dashExitPose,p.dodge.frame<=dashSpeeds.length?15:11);
+ }
  if(p.guard){
   const impactAge=match.age-(p.guardImpact??-100);
   if(p.guardImpact>=(p.guardRaised??0)&&impactAge<6){
@@ -130,6 +136,7 @@ function spritePose(p,blend=1){
   return match.age-(p.guardRaised??-100)<4?guardEntryPose:guardPose;
  }
  const a=p.attack;
+ if(!a&&justLanded(p)&&p.f.frames[landPose])return landPose;
  if(a?.type==='launcher'){
   if(a.t<a.data.start)return p.f.frames[launcherWindupPose]?launcherWindupPose:attackWindupPose;
   if(a.t<a.data.start+10)return p.f.frames[launcherPose]?launcherPose:9;
@@ -170,7 +177,9 @@ function spritePose(p,blend=1){
    if(a.step===0||a.type==='heavy')return attackWindupPose;
    return a.t<7?attackRecoilPose:attackWindupPose;
   }
-  if(a.t<impactEnd+5)return a.type==='light'&&p.f.lightArcs?a.data.pose:attackReleasePose;
+  if(a.t<impactEnd+3)return a.type==='light'&&p.f.lightArcs?a.data.pose:attackReleasePose;
+  if(a.t<impactEnd+7&&p.f.frames[attackFollowthroughPose])return attackFollowthroughPose;
+  if(a.t<impactEnd+5)return attackReleasePose;
   if(a.step!==lastStrike||a.t<impactEnd+9)return attackRecoilPose;
   if(a.t<a.data.end-5)return 11;
  }
@@ -511,7 +520,7 @@ function spriteSize(p,pose,sprite){
  const scale=1.84*bodyScale;
  return {w:Math.round(sprite.naturalWidth*scale),h:Math.round(sprite.naturalHeight*scale)};
 }
-function standPose(attack,time,hasSuperSprites=false){
+function standPose(attack,time,hasSuperSprites=false,hasFollowthrough=false){
  if(!attack)return 'idle';
  const {type,data,step}=attack;
  const impact=time-data.start;
@@ -520,6 +529,7 @@ function standPose(attack,time,hasSuperSprites=false){
   if(type==='launcher')return time<data.start-3?'launcher-windup':'approach';
   return time<data.start-3?'windup':'approach';
  }
+ if(hasFollowthrough&&step!=null&&impact>=8&&impact<15)return 'attack-followthrough';
  if(impact>=(type==='special'?17:10))return time<data.end-4?'recoil':'idle';
  if(type==='super')return 'special';
  if(type==='special')return ['special','light-3','light-2','heavy-4'][Math.min(3,Math.floor(impact/4))];
@@ -534,7 +544,7 @@ function drawStand(p,blend){
  const special=a?.type==='special', superHit=a?.type==='super';
  const active=!!a&&impact>=0&&impact<(special?17:superHit?14:10);
  const deploy=a?clamp(Math.min((time+2)/a.data.start,(a.data.end-time)/11),0,1):0;
- const pose=standPose(a,time,!!sprites['super-impact']);
+ const pose=standPose(a,time,!!sprites['super-impact'],!!sprites['attack-followthrough']);
  const fallback=pose==='super-approach'?'super-windup':pose==='super-followthrough'?'super-impact':pose;
  const asset=p.f.standAliases?.[pose]??(sprites[pose]?pose:fallback);
  const art=sprites[asset];
@@ -574,10 +584,11 @@ function drawStand(p,blend){
 function fighter(p,blend=1,facing=p.face){
  let pose=spritePose(p,blend);
  const bridge=transition(p,blend);
- if(bridge&&p.y===0&&!p.down&&!p.attack&&!p.dodge&&!p.guard){
+ if(bridge&&p.y===0&&!p.down&&!p.attack&&!p.dodge&&!p.guard&&pose!==landPose){
   if(bridge.from==='attack'||(bridge.from==='guard'&&!p.walk)){
    if(bridge.progress<.65)pose=attackRecoilPose;
-  }else if(['hit','air','dash'].includes(bridge.from))pose=11;
+  }else if(bridge.from==='dash'&&bridge.progress<.68)pose=optionalFrame(p,dashExitPose,11);
+  else if(['hit','air','dash'].includes(bridge.from))pose=11;
  }
  const sprite=spriteFrames[pose][p.id];
  if(!sprite?.complete||!sprite.naturalWidth)return;
@@ -645,7 +656,7 @@ function fighter(p,blend=1,facing=p.face){
  ctx.imageSmoothingEnabled=false;
  const anchor=p.f.frames[pose].anchor;
  const art=battleSprite(sprite,pose,anchor,p.health), left=-Math.round(w*anchor);
- if(pose===15||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
+ if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);
   const trail=clamp((dashSpeeds.length+2-(p.dodge?.frame??p.attack.t)+blend)/16,.1,1);
   const trailSide=(dashDirection??facing)*facing;

@@ -71,5 +71,8 @@
   "super-impact",
   "super-recoil",
   "super-approach",
-  "super-followthrough"
+  "super-followthrough",
+  "dash-exit",
+  "land",
+  "attack-followthrough"
 ]

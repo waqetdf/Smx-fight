@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent
 POSES = json.loads((ROOT / "src/poses.json").read_text(encoding="utf-8"))
 SUPER_POSES = ("super-windup", "super-impact", "super-recoil")
 SUPER_TRANSITIONS = ("super-approach", "super-followthrough")
-OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second"}
+OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second",
+                  "dash-exit", "land", "attack-followthrough"}
 KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
 SHAPES = {"magic", "fist", "staff", "armor", "blade"}
 STAND_POSES = (
@@ -145,8 +146,9 @@ def load_character(folder, embed=True):
             require(not super_files or set(SUPER_POSES).issubset(super_files),
                     "El superataque del Stand necesita las tres poses")
             assets.update(super_files)
-            if (folder / "sprites" / "stand-air-second.png").is_file():
-                assets.add("air-second")
+            for pose in ("air-second", "attack-followthrough"):
+                if (folder / "sprites" / f"stand-{pose}.png").is_file():
+                    assets.add(pose)
             anchors = profile.get("standAnchors", {})
             require(isinstance(anchors, dict) and set(anchors) == assets
                     and all(isinstance(point, list) and len(point) == 2
