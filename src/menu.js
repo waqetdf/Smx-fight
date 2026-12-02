@@ -20,27 +20,43 @@ const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
 const floor=524, W=1120, H=630;
 let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
-const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter');
+const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter'), qualityControl=$('renderQuality');
 let fpsEnabled=false,fpsSampleStart=null,fpsFrames=0;
-try{fpsEnabled=localStorage.getItem('smx-fps')==='1'}catch{}
-fpsToggle.checked=fpsEnabled;
+let quality='auto', autoLight=false, lowFpsSamples=0;
+try{
+ fpsEnabled=localStorage.getItem('smx-fps')==='1';
+ const savedQuality=localStorage.getItem('smx-quality');
+ if(['auto','high','light'].includes(savedQuality))quality=savedQuality;
+}catch{}
+fpsToggle.checked=fpsEnabled;qualityControl.value=quality;
+function lightGraphics(){return quality==='light'||quality==='auto'&&autoLight}
 function resetFpsMeter(){
  if(fpsSampleStart!==null)fpsMeter.textContent='— FPS';
  fpsSampleStart=null;fpsFrames=0;
  if(!fpsMeter.hidden)fpsMeter.hidden=true;
 }
 function noteRenderedFrame(now){
- if(!fpsEnabled||paused||match.phase==='over'||document.hidden)return;
+ if((!fpsEnabled&&(quality!=='auto'||autoLight))||paused||match.phase==='over'||document.hidden)return;
  if(fpsSampleStart===null){
-  fpsSampleStart=now;fpsFrames=0;fpsMeter.hidden=false;
+  fpsSampleStart=now;fpsFrames=0;fpsMeter.hidden=!fpsEnabled;
   fpsMeter.textContent='— FPS';
   return;
  }
  fpsFrames++;
  const elapsed=now-fpsSampleStart;
  if(elapsed<500)return;
- const label=Math.round(fpsFrames*1000/elapsed)+' FPS';
- if(fpsMeter.textContent!==label)fpsMeter.textContent=label;
+ const measured=fpsFrames*1000/elapsed;
+ if(fpsEnabled){
+  const label=Math.round(measured)+' FPS';
+  if(fpsMeter.textContent!==label)fpsMeter.textContent=label;
+ }
+ if(quality==='auto'&&!autoLight){
+  lowFpsSamples=measured<42?lowFpsSamples+1:0;
+  if(lowFpsSamples>=3){
+   autoLight=true;
+   $('qualityStatus').textContent='Modo ligero activado automáticamente.';
+  }
+ }
  fpsSampleStart=now;fpsFrames=0;
 }
 $('settingsToggle').onclick=()=>{
@@ -53,7 +69,15 @@ fpsToggle.onchange=()=>{
  try{localStorage.setItem('smx-fps',fpsEnabled?'1':'0')}catch{}
  resetFpsMeter();
 };
-document.addEventListener?.('visibilitychange',resetFpsMeter);
+qualityControl.onchange=()=>{
+ quality=qualityControl.value;autoLight=false;lowFpsSamples=0;
+ $('qualityStatus').textContent='';
+ try{localStorage.setItem('smx-quality',quality)}catch{}
+ resetFpsMeter();
+};
+document.addEventListener?.('visibilitychange',()=>{
+ lowFpsSamples=0;resetFpsMeter();
+});
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
  $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);

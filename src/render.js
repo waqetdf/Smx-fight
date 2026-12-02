@@ -11,6 +11,7 @@ function ellipse(x,y,rx,ry,fill){
 const glowLayers=new Map(), glowSize=128;
 function glow(x,y,r,color){
  if(r<=0)return;
+ if(lightGraphics())r=Math.min(r,82);
  let layer=glowLayers.get(color);
  if(!layer){
   layer=document.createElement('canvas');
@@ -52,22 +53,30 @@ function paintStage(){
  ctx.fillStyle='#b8b2cd88';ctx.font='700 13px monospace';ctx.textAlign='center';ctx.fillText('AZOTEA DEL NÚCLEO',560,601);
 }
 let stageLayer;
+function prepareCanvas(){
+ const scale=lightGraphics()?.60:1;
+ const width=Math.round(W*scale),height=Math.round(H*scale);
+ if(canvas.width!==width||canvas.height!==height){
+  canvas.width=width;canvas.height=height;stageLayer=null;
+ }
+ ctx.setTransform(width/W,0,0,height/H,0,0);
+}
 function stage(){
  if(!stageLayer){
   const layer=document.createElement('canvas');
-  layer.width=W;layer.height=H;
+  layer.width=canvas.width;layer.height=canvas.height;
   const screen=ctx, paint=layer.getContext('2d');
   if(paint){
-   try{ctx=paint;paintStage()}
+   try{ctx=paint;paint.setTransform(layer.width/W,0,0,layer.height/H,0,0);paintStage()}
    finally{ctx=screen}
    stageLayer=layer;
   }
  }
- if(stageLayer)ctx.drawImage(stageLayer,0,0);
+ if(stageLayer)ctx.drawImage(stageLayer,0,0,W,H);
  else paintStage();
  ctx.beginPath();
  const t=match.age;
- for(let i=0;i<32;i++){
+ for(let i=0;i<(lightGraphics()?10:32);i++){
   const x=(i*173+t*(1+i%3)*.35)%W,y=(79+i*47+t*.12)%450,rx=1+i%2;
   ctx.moveTo(x+rx,y);ctx.ellipse(x,y,rx,1,0,0,Math.PI*2);
  }
@@ -75,7 +84,9 @@ function stage(){
 }
 const particleGroups=new Map();
 function drawParticles(blend){
- for(const f of match.fx){
+ const stride=lightGraphics()?3:1;
+ for(let index=0;index<match.fx.length;index+=stride){
+  const f=match.fx[index];
   let bands=particleGroups.get(f.color);
   if(!bands){bands=[[],[],[],[]];particleGroups.set(f.color,bands)}
   bands[Math.min(3,Math.max(0,Math.ceil(f.life*4/13)-1))].push(f);
@@ -1219,7 +1230,7 @@ function ultimateOverlays(blend){
  }
 }
 function draw(blend=1){
- if(!live)return;ctx.clearRect(0,0,W,H);ctx.save();
+ if(!live)return;prepareCanvas();ctx.clearRect(0,0,W,H);ctx.save();
  if(match.shake)ctx.translate(Math.sin(match.age*2)*match.shake*.62,0);
  stage();
  ultimateFields(blend);
@@ -1246,12 +1257,12 @@ function draw(blend=1){
  const label=paused?'Pausa':match.phase==='intro'?'Asalto '+match.round:match.roundResult;
  const display=$('banner');
  if(display.dataset.label!==label){display.dataset.label=label;display.textContent=label}
- if(fpsEnabled)noteRenderedFrame(performance.now());
+ if(fpsEnabled||quality==='auto'&&!autoLight)noteRenderedFrame(globalThis.performance?.now()??0);
 }
 const simulationStep=1000/60;
 let last=0,elapsed=0,nextPaint=0;
 function frame(now){
- if(fpsEnabled&&(!live||paused||match.phase==='over'))resetFpsMeter();
+ if(fpsSampleStart!==null&&(!live||paused||match.phase==='over')){lowFpsSamples=0;resetFpsMeter()}
  pollGamepads();
  const render=now+1>=nextPaint;
  if(render)nextPaint=Math.max(nextPaint+simulationStep,now+simulationStep/2);

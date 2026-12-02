@@ -8,6 +8,10 @@
 </div></header>
 <section class="settings-panel" id="settingsPanel" aria-label="Ajustes del juego" hidden>
 <label><input type="checkbox" id="showFps"> Mostrar medidor de FPS</label>
+<label>Calidad gráfica <select id="renderQuality">
+ <option value="auto">Automática</option><option value="high">Alta</option><option value="light">Ligera</option>
+</select></label>
+<p id="qualityStatus" role="status"></p>
 </section>
 <section id="select" aria-labelledby="menu-title">
 <div class="menu-hero">

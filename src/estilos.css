@@ -96,3 +96,8 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .settings-panel label{display:flex;align-items:center;gap:8px}
 .settings-panel input{accent-color:var(--acid)}
 .fps-meter{position:absolute;z-index:2;right:9px;bottom:9px;padding:4px 8px;background:#10121bee;border:1px solid #ffffff45;color:#f1ffb1;font:700 clamp(10px,1.3vw,15px)/1.2 monospace;pointer-events:none}
+
+.settings-panel{display:grid;gap:8px}
+.settings-panel select{background:#242638;border:1px solid #ffffff38;color:#fafafa;font:inherit;padding:5px}
+#qualityStatus{margin:0;color:var(--muted);font-size:13px}
+#qualityStatus:empty{display:none}
