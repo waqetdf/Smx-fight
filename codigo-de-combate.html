@@ -121,6 +121,14 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
  .side strong{font-size:clamp(8px,2.4cqw,14px)}
  .ability-ring{font-size:clamp(9px,3cqw,16px)}
 }
+
+.status-effects{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px;min-height:clamp(16px,2.4cqw,26px)}
+.status-effects:empty{display:none}
+.right .status-effects{justify-content:flex-end}
+.status-effect{display:flex;align-items:center;gap:2px;padding:1px 3px 1px 2px;background:#101324ee;border:1px solid var(--status-color);border-radius:4px;color:#fff;pointer-events:auto}
+.status-effect img{display:block;width:clamp(12px,1.9cqw,22px);height:auto;aspect-ratio:1;image-rendering:pixelated}
+.status-effect small{min-width:1ch;text-align:center;font:700 clamp(8px,1cqw,12px)/1 monospace;font-variant-numeric:tabular-nums}
+.skill-single-icon{background-size:100% 100%;background-position:center}
 </style>
 <main>
 <header id="menuHeader"><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
@@ -191,7 +199,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
+<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="status-effects" id="effects0" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="status-effects" id="effects1" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
 <div class="touch" id="touch"></div>
 <dialog id="pauseMenu" class="pause-menu" aria-labelledby="pauseTitle" hidden>
  <h2 id="pauseTitle">Pausa</h2>
@@ -1216,7 +1224,7 @@ function interceptWithRelay(shot,lastX){
   Math.min(lastX,shot.x)<=z.x+15&&Math.max(lastX,shot.x)>=z.x-15);
  if(!relay)return false;
  const v=-Math.sign(shot.v)*Math.max(Math.abs(shot.v),10);
- Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'bolt',
+ Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'reflected',
   group:match.age,technique:undefined,superHit:false,evaded:false,
   until:match.age+100,color:fighterColor(match.p[relay.owner])});
  relay.until=match.age;
@@ -1476,9 +1484,73 @@ function drawSkillFields(blend){
    ctx.fillText('CIDAN'[(p.cidan-1)%5],x-30,y-160);ctx.restore();
   }
   if(activeStatus(p,'thor'))skillSprite(p,'thor',3,x+p.face*23,y-108,65);
-  for(const [status,id] of [['sande','sande'],['speech','speech'],['review','review'],['debugReady','debug'],['confidential','cidan'],['integrity','cidan'],['available','cidan'],['auth','cidan'],['nonrepudiation','cidan'],['xampp','xampp']])
-   if(activeStatus(p,status))skillSprite(p,id,1+Math.floor(match.age/7)%5,x-30,y-165,42);
+  const visible=['sande','slowed','speech','review','debugReady','confidential','integrity','available','auth',
+   'nonrepudiation','xampp','paralyzed','hindered','sai'].filter(status=>activeStatus(p,status));
+  visible.forEach((status,i)=>drawCombatSprite(statusSpriteUrls[status],
+   x+(i-(visible.length-1)/2)*28,y-166-Math.sin(match.age*.09+i)*3,27));
  }
+}
+
+// Cada entrada dibuja una silueta y detalles propios en una cuadrícula de 24 px.
+const statusArt={
+ sande:['Sandevistan Apache','#ffbb77','M3 5H16V2L22 8L16 14V11H3Z M1 15H12V18H1Z M5 20H15V22H5Z','M5 8H15 M17 6L20 8L17 10'],
+ slowed:['Ralentización','#91caff','M6 3H18V6L14 12L18 18V21H6V18L10 12L6 6Z','M8 5H16 M8 19L12 15L16 19Z'],
+ debug:['Depuración en caliente','#ffba7d','M7 4L9 6H15L17 4L18 7L16 9H20V11H17V14H21V16H17L15 21H9L7 16H3V14H7V11H4V9H8L6 7Z','M10 10H14 M12 11V17'],
+ debugReady:['Golpe depurado','#ffdf89','M3 9L7 6L10 8L12 5L17 6L21 10V16L17 20H7L3 15Z','M7 13L10 16L17 9'],
+ confidential:['CIDAN · Confidencialidad','#f5a6bf','M6 10V7L9 3H15L18 7V10H20V21H4V10Z','M8 10V7L10 5H14L16 7V10 M12 14V18'],
+ integrity:['CIDAN · Integridad','#a1f2ba','M4 5L12 2L20 5V13L16 19L12 22L8 19L4 13Z','M7 12L10 15L17 8'],
+ available:['CIDAN · Disponibilidad','#a0e9f8','M3 11H7L10 4L14 15L16 10H21V14H18L14 21L10 11L9 15H3Z','M4 13H8 M17 12H20'],
+ auth:['CIDAN · Autenticación','#ffe087','M3 6L8 3H11L15 7V11L21 17V21H17V18H14V15L11 13H6L3 10Z','M6 7H9V10H6Z'],
+ nonrepudiation:['CIDAN · No repudio','#e2a8ff','M4 3H16L19 6V21H4Z M15 14L18 11L22 15L18 22L15 21Z','M7 7H14 M7 11H12 M7 16H11 M17 16L20 14'],
+ speech:['Charla política','#e1b5ff','M3 4H21V16H10L5 21V16H3Z','M7 8H17 M7 12H14'],
+ xampp:['Iniciar XAMPP','#ffb56e','M12 2L22 7V17L12 22L2 17V7Z','M10 7L17 12L10 17Z'],
+ review:['Análisis crítico de IA','#a5ffd1','M9 3H15L20 8V13L16 17L21 20L19 22L14 18H9L4 13V8Z','M7 10L10 13L15 7 M10 15H14'],
+ thor:['Martillo de Thor','#8fcaff','M2 5L5 2H15L18 6V11L15 13H12V21H8V13H4L2 10Z','M5 6H15 M5 9H15 M19 15H22V19H19Z'],
+ cabled:['Cable de Packet Tracer','#72ddff','M3 3H11V10H9V14L12 17H16V13H22V21H13L6 16V10H3Z','M5 5V8 M8 5V8 M18 15V18 M20 15V18'],
+ paralyzed:['Parálisis','#ffe483','M13 1L4 13H10L8 23L21 9H14L17 1Z','M12 5L8 11H13L11 18'],
+ hindered:['Movimiento entorpecido','#f0b89b','M3 7H12L10 13L14 16H21V21H3Z','M5 10H9 M6 16H9 M14 19H19'],
+ sai:['SAI','#ff847e','M4 6H17L20 9V19H3V7Z M9 3H14V6H9Z','M6 12H9L11 9L13 16L15 12H17'],
+ disabled:['Habilidad inhabilitada','#ff929f','M4 4H20V20H4Z','M7 7L17 17 M17 7L7 17'],
+ exam:['Evaluación práctica','#e1b4ff','M5 3H15L20 8V22H5Z','M8 8H12 M8 12H16 M8 16L10 18L15 14'],
+ weakness:['Punto débil FOFA','#ffaf93','M10 2H14V5L19 8H22V16H19L14 19V22H10V19L5 16H2V8H5L10 5Z','M8 12H16 M12 8V16'],
+ backup:['Copia de seguridad','#ffad9d','M3 5H18L21 8V21H3Z','M6 6V11H15V6 M9 15L6 17L9 19 M7 17H16'],
+ relay:['Relé Man in the Middle','#8aeafa','M3 5H21V19H3Z M6 2H8V5H6Z M16 19H18V22H16Z','M6 9H16L13 6 M18 15H8L11 18'],
+ perfectDash:['Contraataque de esquive perfecto','#b9efff','M5 4H11L17 12L11 20H5L11 12Z M15 4H19L23 12L19 20H15L20 12Z','M1 8H5 M1 16H5'],
+ perfectBlock:['Contraataque de bloqueo perfecto','#fff0a5','M4 4H9L12 2L15 4H20V13L17 18L12 22L7 18L4 13Z','M12 6V16 M7 11H17'],
+ shodanForm:['Transformación Shodan','#ff766e','M4 8L9 3H16L20 7V17L15 21H8L4 17Z','M8 12L12 7L16 12L12 17Z M8 12H16'],
+ airChain:['Ventana de combo aéreo','#b1c8ff','M12 2L3 12H8V21H16V12H21Z','M8 10L12 6L16 10 M12 12V18'],
+ barrage:['Aluvión de tokens','#91ffbf','M3 5L8 3L12 7V12L8 15L3 12Z M12 12L17 9L21 12V18L17 21L12 17Z','M5 8H9 M15 14H19'],
+ finisher:['Remate aéreo Shodan','#ff9a94','M2 16L17 2L21 5L6 19Z M5 20L21 10L23 14L8 23Z','M5 16L18 4 M9 20L20 13'],
+};
+const projectileArt={
+ ray:['#c3a0ff','M1 15L8 8H13L16 3L23 8L17 16H11L7 21Z','M5 15L10 11H15L18 7'],
+ missiles:['#ffaf86','M1 9L7 6L19 6L23 12L19 18H7L1 15L5 12Z','M8 9H17L20 12 M8 15H15'],
+ erasmus:['#ffdfa9','M3 3L18 5L22 10L19 22L2 18Z','M7 7L16 9 M6 11L17 13 M5 15L13 17'],
+ cable:['#81edff','M2 9H9V6H20V8H23V16H20V18H9V15H2Z','M12 9V15 M16 9V15 M20 10V14'],
+ pink:['#ff98db','M2 10L5 6H17L22 8V14L17 17H5L2 14Z','M6 9H17 M5 13H9 M16 13H19'],
+ token:['#8bffbf','M12 2L22 7V17L12 22L2 17V7Z','M7 8L10 12L7 16 M12 16H17'],
+ reflected:['#89edff','M7 4L1 11L7 18V14H15L19 20L23 13L19 6L15 10H7Z','M6 12H18 M18 9L21 13L19 16'],
+ bolt:['#81cfff','M1 15L9 5L13 10L18 3L23 10L15 19L11 14L5 22Z','M5 16L9 9L13 13L18 7'],
+ orb:['#c196ff','M7 3H17L22 8V16L17 21H7L2 16V8Z','M6 10L10 6H15L18 9 M7 16L12 18L17 15'],
+ seal:['#ffe39e','M4 3H18L21 6V18L18 21H4L2 18V6Z','M11 6L17 12L11 18L6 12Z M9 12H14'],
+ 'super-orb':['#efd1ff','M10 1H14L16 5L21 4L20 9L23 12L20 16L21 21L16 20L12 23L8 20L3 21L4 16L1 12L4 8L3 4L8 5Z','M12 6L18 12L12 18L6 12Z M9 12H15'],
+ 'super-bolt':['#b3efff','M1 8H8L13 1L15 8H21L23 12L21 16H15L10 23L8 16H1L4 12Z','M6 12H20 M11 9L14 5 M11 15L10 18'],
+ 'super-seal':['#fff5b9','M9 1H15L17 5L21 3L23 8L20 11L23 16L21 21L16 20L13 23L8 20L3 21L1 16L4 12L1 8L3 3L8 5Z','M6 6H18V18H6Z M8 12L12 8L16 12L12 16Z'],
+};
+function combatSpriteUrl(color,shape,detail){
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" shape-rendering="crispEdges">'+
+  '<path fill="'+color+'" stroke="#121329" stroke-width="1.25" d="'+shape+'"/>'+
+  '<path fill="none" stroke="#26233c" stroke-width="1.5" stroke-linecap="square" d="'+detail+'"/>'+
+  '</svg>';
+ return 'data:image/svg+xml,'+encodeURIComponent(svg);
+}
+const statusSpriteUrls=Object.fromEntries(Object.entries(statusArt).map(([id,[,color,shape,detail]])=>[id,combatSpriteUrl(color,shape,detail)]));
+const projectileSpriteUrls=Object.fromEntries(Object.entries(projectileArt).map(([id,art])=>[id,combatSpriteUrl(...art)]));
+function drawCombatSprite(url,x,y,width,height=width){
+ const sprite=characterImage(url);
+ if(!sprite.complete||!sprite.naturalWidth)return false;
+ ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height/2),width,height);
+ return true;
 }
 
 const trainingSettings={behavior:'idle',infiniteEnergy:false};
@@ -1825,11 +1897,11 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
  ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
 })));
-function hudSkillArt(ui,p,row){
+function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
  ui.atlas=p.id;
- ui.icon.className='skill-atlas-icon';
- ui.icon.style.setProperty('--icon-atlas','url('+p.f.skillAtlas+')');
+ ui.icon.className=art?'skill-atlas-icon skill-single-icon':'skill-atlas-icon';
+ ui.icon.style.setProperty('--icon-atlas','url("'+(art??p.f.skillAtlas)+'")');
  ui.icon.style.setProperty('--icon-row',String(row*100/6)+'%');
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
@@ -1844,6 +1916,49 @@ function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere d
  const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
+const hudEffects=[0,1].map(i=>({row:$('effects'+i),badges:new Map(),order:''}));
+function timedEffects(p){
+ const effects={...p.status,
+  disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
+  perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
+  airChain:p.airChain?.until};
+ const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
+ if(tokenBarrage&&tokenBarrage.owner!==index)effects.barrage=tokenBarrage.at+tokenBarrageFrames;
+ if(shodanFinisher&&shodanFinisher.owner!==index)effects.finisher=shodanFinisher.at+shodanCutSpacing*shodanCutCount;
+ for(const z of match.zones??[]){
+  if(z.kind==='relay'&&z.owner===index)effects.relay=z.until;
+  if(z.kind==='exam'&&!z.visualOnly&&p.y===0&&Math.abs(z.x-p.x)<58)
+   effects.exam=Math.max(effects.exam??0,z.until);
+ }
+ return effects;
+}
+function updateStatusHud(p,i){
+ const {row,badges}=hudEffects[i], active=timedEffects(p);
+ const ids=Object.keys(statusArt).filter(id=>active[id]>match.age);
+ const order=ids.join(',');
+ if(order!==hudEffects[i].order){
+  hudEffects[i].order=order;
+  for(const id of ids){
+   if(badges.has(id))continue;
+   const badge=document.createElement('span'),icon=document.createElement('img'),time=document.createElement('small');
+   badge.className='status-effect';badge.setAttribute('role','img');
+   badge.style.setProperty('--status-color',statusArt[id][1]);
+   icon.src=statusSpriteUrls[id];icon.alt='';icon.width=24;icon.height=24;
+   time.setAttribute('aria-hidden','true');
+   badge.append(icon);badge.append(time);
+   badges.set(id,{badge,time});
+  }
+  row.replaceChildren(...ids.map(id=>badges.get(id).badge));
+ }
+ for(const id of ids){
+  const {badge,time}=badges.get(id), frames=active[id]-match.age;
+  const seconds=frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
+  if(time.textContent===seconds)continue;
+  hudText(time,seconds);
+  const title=statusArt[id][0]+' · '+seconds+' s';
+  badge.title=title;badge.setAttribute('aria-label',title);
+ }
+}
 const hudClock=$('clock');
 function hudText(element,value){
  if(element.textContent!==value)element.textContent=value;
@@ -1857,6 +1972,7 @@ function hud(){
   const ui=hudPlayers[i], remaining=dashRemaining(p), u=activeUltimate(p);
   hudText(ui.name,p.f.name);
   hudBar(ui.hp,p.health/roundHealth(p)*100);
+  updateStatusHud(p,i);
   hudBar(ui.meter,p.power/maxEnergy*100);
   ui.energy.hidden=!!p.ultimate;
   const [special,skill2,skill3,skill4,dash,firstUltimate,superAttack,passive] = hudAbilities[i];
@@ -1867,10 +1983,7 @@ function hud(){
    const [name,,mark,seconds]=book[slot];
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
-   if(book[slot][1]==='relay'){
-    icon.atlas=null;
-    if(icon.icon.className)icon.icon.className='';
-   }else hudSkillArt(icon,p,slot);
+   hudSkillArt(icon,p,slot,book[slot][1]==='relay'?statusSpriteUrls.relay:null);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
@@ -3760,54 +3873,23 @@ function impactFX(blend){
  }
 }
 function drawProjectile(shot,blend){
- const x=shot.x-(1-blend)*shot.v,y=shot.y,dir=Math.sign(shot.v);
- if(shot.technique){skillSprite(match.p[shot.owner],shot.technique,1+Math.floor(match.age/3)%5,x,y,48);return}
- const time=match.age+blend,r=shot.d.radius;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
- glow(0,0,r*2.7,shot.color+'aa');
- if(shot.kind==='super-orb'){
-  for(let i=3;i>=1;i--){
-   const angle=time*.19+i*2.094;
-   ring(-i*13,0,r*(1.15-i*.12),r*.63,'#cb8aff',3,0,Math.PI*2,angle);
-   ellipse(Math.cos(angle)*r*.9-i*9,Math.sin(angle)*r*.7,6,6,'#ffe9ff');
+ const kind=shot.technique??shot.kind, art=projectileArt[kind];
+ if(!art)return;
+ const [color]=art, x=shot.x-(1-blend)*shot.v, time=match.age+blend, radius=shot.d.radius;
+ const size=clamp(radius*2.35,27,83), dir=Math.sign(shot.v);
+ ctx.save();ctx.translate(x,shot.y);ctx.scale(dir,1);
+ glow(0,0,radius*2.2,color+'80');
+ if(kind==='cable'){
+  line([[-size*2,4],[-size*1.5,-4],[-size*.8,4],[-size*.35,0]],color,2);
+ }else if(kind!=='erasmus'&&kind!=='pink'){
+  const reach=kind==='super-bolt'?size*2.5:size*1.2;
+  for(let i=0;i<3;i++){
+   const y=(i-1)*size*.23, offset=Math.sin(time*.58+i)*4;
+   line([[-reach,y+offset],[-reach*.52,y-offset],[-size*.2,y]],color+(i===1?'cb':'72'),i===1?3:2);
   }
-  sigil(0,0,r*.78,-time*.08,'#f3d9ff');
-  ellipse(2,0,r*.31,r*.29,'#fff1ff');
- }else if(shot.kind==='super-bolt'){
-  for(let i=0;i<5;i++){
-   const y=(i-2)*12, wave=Math.sin(time*.6+i)*7;
-   line([[-112,y*.55],[-76,y+wave],[-59,y*.6],[-29,y+wave],[19,0]],i%2?'#e4faff':'#55bfff',i===2?6:3);
-  }
-  ring(7,0,18,16,'#e1faff',3);
-  ellipse(10,0,10,7,'#fff');
- }else if(shot.kind==='token'){
-  for(let i=3;i>=1;i--){
-   const shift=-i*14, size=r*(1-i*.14);
-   poly([[shift-size,0],[shift,-size*.58],[shift+size,0],[shift,size*.58]],'#43ecb484');
-  }
-  sigil(0,0,r*.78,time*.09,'#e1fff1');
-  poly([[-5,-10],[10,0],[-5,10]],'#dcffef');
- }else if(shot.kind==='bolt'){
-  const jitter=Math.sin(time*1.5)*6;
-  line([[-65,5],[-42,-5+jitter],[-25,3],[-13,-7-jitter],[11,0]],shot.color,8);
-  line([[-51,4],[-31,-2],[-16,4],[12,0]],'#e4ffff',3);
-  ellipse(7,0,9,5,'#efffff');
- }else if(shot.kind==='seal'){
-  const twist=Math.sin(time*.19)*6;
-  poly([[-r*.67,-r*.73],[r*.67,-r*.62+twist],[r*.67,r*.66+twist],[-r*.67,r*.73]],'#342c49',shot.color,4);
-  ring(0,twist*.5,r*.88,r*.91,'#ffe9a7',2);
-  sigil(0,twist*.5,r*.49,time*.07,'#ffdea2');
-  for(let i=1;i<=4;i++)ellipse(-i*13,Math.sin(time*.3+i)*8,3-i*.36,2,shot.color);
- }else{
-  for(let i=1;i<=5;i++){
-   const phase=time*.28+i;
-   const px=-i*11,py=Math.sin(phase)*(r-i);
-   ellipse(px,py,6-i*.65,4-i*.38,'#d7a2ff');
-  }
-  ellipse(0,0,r,r*.75,shot.color);
-  ring(0,0,r*1.3,r*.48,'#efe0ff',2,0,Math.PI*2,time*.2);
-  ellipse(4,-2,r*.46,r*.38,'#fff2fc');
  }
+ if(['erasmus','seal','super-seal','orb','super-orb'].includes(kind))ctx.rotate(time*(kind==='erasmus'?.19:.075));
+ drawCombatSprite(projectileSpriteUrls[kind],0,0,size);
  ctx.restore();
 }
 function signatureMotion(shape,color,t,strength){

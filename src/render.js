@@ -1072,54 +1072,23 @@ function impactFX(blend){
  }
 }
 function drawProjectile(shot,blend){
- const x=shot.x-(1-blend)*shot.v,y=shot.y,dir=Math.sign(shot.v);
- if(shot.technique){skillSprite(match.p[shot.owner],shot.technique,1+Math.floor(match.age/3)%5,x,y,48);return}
- const time=match.age+blend,r=shot.d.radius;
- ctx.save();ctx.translate(x,y);ctx.scale(dir,1);
- glow(0,0,r*2.7,shot.color+'aa');
- if(shot.kind==='super-orb'){
-  for(let i=3;i>=1;i--){
-   const angle=time*.19+i*2.094;
-   ring(-i*13,0,r*(1.15-i*.12),r*.63,'#cb8aff',3,0,Math.PI*2,angle);
-   ellipse(Math.cos(angle)*r*.9-i*9,Math.sin(angle)*r*.7,6,6,'#ffe9ff');
+ const kind=shot.technique??shot.kind, art=projectileArt[kind];
+ if(!art)return;
+ const [color]=art, x=shot.x-(1-blend)*shot.v, time=match.age+blend, radius=shot.d.radius;
+ const size=clamp(radius*2.35,27,83), dir=Math.sign(shot.v);
+ ctx.save();ctx.translate(x,shot.y);ctx.scale(dir,1);
+ glow(0,0,radius*2.2,color+'80');
+ if(kind==='cable'){
+  line([[-size*2,4],[-size*1.5,-4],[-size*.8,4],[-size*.35,0]],color,2);
+ }else if(kind!=='erasmus'&&kind!=='pink'){
+  const reach=kind==='super-bolt'?size*2.5:size*1.2;
+  for(let i=0;i<3;i++){
+   const y=(i-1)*size*.23, offset=Math.sin(time*.58+i)*4;
+   line([[-reach,y+offset],[-reach*.52,y-offset],[-size*.2,y]],color+(i===1?'cb':'72'),i===1?3:2);
   }
-  sigil(0,0,r*.78,-time*.08,'#f3d9ff');
-  ellipse(2,0,r*.31,r*.29,'#fff1ff');
- }else if(shot.kind==='super-bolt'){
-  for(let i=0;i<5;i++){
-   const y=(i-2)*12, wave=Math.sin(time*.6+i)*7;
-   line([[-112,y*.55],[-76,y+wave],[-59,y*.6],[-29,y+wave],[19,0]],i%2?'#e4faff':'#55bfff',i===2?6:3);
-  }
-  ring(7,0,18,16,'#e1faff',3);
-  ellipse(10,0,10,7,'#fff');
- }else if(shot.kind==='token'){
-  for(let i=3;i>=1;i--){
-   const shift=-i*14, size=r*(1-i*.14);
-   poly([[shift-size,0],[shift,-size*.58],[shift+size,0],[shift,size*.58]],'#43ecb484');
-  }
-  sigil(0,0,r*.78,time*.09,'#e1fff1');
-  poly([[-5,-10],[10,0],[-5,10]],'#dcffef');
- }else if(shot.kind==='bolt'){
-  const jitter=Math.sin(time*1.5)*6;
-  line([[-65,5],[-42,-5+jitter],[-25,3],[-13,-7-jitter],[11,0]],shot.color,8);
-  line([[-51,4],[-31,-2],[-16,4],[12,0]],'#e4ffff',3);
-  ellipse(7,0,9,5,'#efffff');
- }else if(shot.kind==='seal'){
-  const twist=Math.sin(time*.19)*6;
-  poly([[-r*.67,-r*.73],[r*.67,-r*.62+twist],[r*.67,r*.66+twist],[-r*.67,r*.73]],'#342c49',shot.color,4);
-  ring(0,twist*.5,r*.88,r*.91,'#ffe9a7',2);
-  sigil(0,twist*.5,r*.49,time*.07,'#ffdea2');
-  for(let i=1;i<=4;i++)ellipse(-i*13,Math.sin(time*.3+i)*8,3-i*.36,2,shot.color);
- }else{
-  for(let i=1;i<=5;i++){
-   const phase=time*.28+i;
-   const px=-i*11,py=Math.sin(phase)*(r-i);
-   ellipse(px,py,6-i*.65,4-i*.38,'#d7a2ff');
-  }
-  ellipse(0,0,r,r*.75,shot.color);
-  ring(0,0,r*1.3,r*.48,'#efe0ff',2,0,Math.PI*2,time*.2);
-  ellipse(4,-2,r*.46,r*.38,'#fff2fc');
  }
+ if(['erasmus','seal','super-seal','orb','super-orb'].includes(kind))ctx.rotate(time*(kind==='erasmus'?.19:.075));
+ drawCombatSprite(projectileSpriteUrls[kind],0,0,size);
  ctx.restore();
 }
 function signatureMotion(shape,color,t,strength){

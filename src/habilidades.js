@@ -211,7 +211,7 @@ function interceptWithRelay(shot,lastX){
   Math.min(lastX,shot.x)<=z.x+15&&Math.max(lastX,shot.x)>=z.x-15);
  if(!relay)return false;
  const v=-Math.sign(shot.v)*Math.max(Math.abs(shot.v),10);
- Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'bolt',
+ Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'reflected',
   group:match.age,technique:undefined,superHit:false,evaded:false,
   until:match.age+100,color:fighterColor(match.p[relay.owner])});
  relay.until=match.age;
@@ -471,7 +471,9 @@ function drawSkillFields(blend){
    ctx.fillText('CIDAN'[(p.cidan-1)%5],x-30,y-160);ctx.restore();
   }
   if(activeStatus(p,'thor'))skillSprite(p,'thor',3,x+p.face*23,y-108,65);
-  for(const [status,id] of [['sande','sande'],['speech','speech'],['review','review'],['debugReady','debug'],['confidential','cidan'],['integrity','cidan'],['available','cidan'],['auth','cidan'],['nonrepudiation','cidan'],['xampp','xampp']])
-   if(activeStatus(p,status))skillSprite(p,id,1+Math.floor(match.age/7)%5,x-30,y-165,42);
+  const visible=['sande','slowed','speech','review','debugReady','confidential','integrity','available','auth',
+   'nonrepudiation','xampp','paralyzed','hindered','sai'].filter(status=>activeStatus(p,status));
+  visible.forEach((status,i)=>drawCombatSprite(statusSpriteUrls[status],
+   x+(i-(visible.length-1)/2)*28,y-166-Math.sin(match.age*.09+i)*3,27));
  }
 }

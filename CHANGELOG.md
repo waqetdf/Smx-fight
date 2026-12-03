@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Efectos temporales y proyectiles
+
+- Las mejoras, penalizaciones y ventanas de contraataque muestran un icono propio y su tiempo restante debajo de la vida.
+- Los proyectiles tienen sprites separados de las poses y los iconos de sus habilidades. Man in the Middle tiene un icono de relé propio.
+
 ## HUD de combate y nuevas habilidades
 
 - El nombre, la vida y los iconos de cada luchador ocupan su esquina inicial durante toda la pelea.

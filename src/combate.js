@@ -280,11 +280,11 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
  ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
 })));
-function hudSkillArt(ui,p,row){
+function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
  ui.atlas=p.id;
- ui.icon.className='skill-atlas-icon';
- ui.icon.style.setProperty('--icon-atlas','url('+p.f.skillAtlas+')');
+ ui.icon.className=art?'skill-atlas-icon skill-single-icon':'skill-atlas-icon';
+ ui.icon.style.setProperty('--icon-atlas','url("'+(art??p.f.skillAtlas)+'")');
  ui.icon.style.setProperty('--icon-row',String(row*100/6)+'%');
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
@@ -299,6 +299,49 @@ function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere d
  const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
+const hudEffects=[0,1].map(i=>({row:$('effects'+i),badges:new Map(),order:''}));
+function timedEffects(p){
+ const effects={...p.status,
+  disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
+  perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
+  airChain:p.airChain?.until};
+ const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
+ if(tokenBarrage&&tokenBarrage.owner!==index)effects.barrage=tokenBarrage.at+tokenBarrageFrames;
+ if(shodanFinisher&&shodanFinisher.owner!==index)effects.finisher=shodanFinisher.at+shodanCutSpacing*shodanCutCount;
+ for(const z of match.zones??[]){
+  if(z.kind==='relay'&&z.owner===index)effects.relay=z.until;
+  if(z.kind==='exam'&&!z.visualOnly&&p.y===0&&Math.abs(z.x-p.x)<58)
+   effects.exam=Math.max(effects.exam??0,z.until);
+ }
+ return effects;
+}
+function updateStatusHud(p,i){
+ const {row,badges}=hudEffects[i], active=timedEffects(p);
+ const ids=Object.keys(statusArt).filter(id=>active[id]>match.age);
+ const order=ids.join(',');
+ if(order!==hudEffects[i].order){
+  hudEffects[i].order=order;
+  for(const id of ids){
+   if(badges.has(id))continue;
+   const badge=document.createElement('span'),icon=document.createElement('img'),time=document.createElement('small');
+   badge.className='status-effect';badge.setAttribute('role','img');
+   badge.style.setProperty('--status-color',statusArt[id][1]);
+   icon.src=statusSpriteUrls[id];icon.alt='';icon.width=24;icon.height=24;
+   time.setAttribute('aria-hidden','true');
+   badge.append(icon);badge.append(time);
+   badges.set(id,{badge,time});
+  }
+  row.replaceChildren(...ids.map(id=>badges.get(id).badge));
+ }
+ for(const id of ids){
+  const {badge,time}=badges.get(id), frames=active[id]-match.age;
+  const seconds=frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
+  if(time.textContent===seconds)continue;
+  hudText(time,seconds);
+  const title=statusArt[id][0]+' · '+seconds+' s';
+  badge.title=title;badge.setAttribute('aria-label',title);
+ }
+}
 const hudClock=$('clock');
 function hudText(element,value){
  if(element.textContent!==value)element.textContent=value;
@@ -312,6 +355,7 @@ function hud(){
   const ui=hudPlayers[i], remaining=dashRemaining(p), u=activeUltimate(p);
   hudText(ui.name,p.f.name);
   hudBar(ui.hp,p.health/roundHealth(p)*100);
+  updateStatusHud(p,i);
   hudBar(ui.meter,p.power/maxEnergy*100);
   ui.energy.hidden=!!p.ultimate;
   const [special,skill2,skill3,skill4,dash,firstUltimate,superAttack,passive] = hudAbilities[i];
@@ -322,10 +366,7 @@ function hud(){
    const [name,,mark,seconds]=book[slot];
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
-   if(book[slot][1]==='relay'){
-    icon.atlas=null;
-    if(icon.icon.className)icon.icon.className='';
-   }else hudSkillArt(icon,p,slot);
+   hudSkillArt(icon,p,slot,book[slot][1]==='relay'?statusSpriteUrls.relay:null);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
