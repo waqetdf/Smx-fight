@@ -250,6 +250,44 @@ function techniquePhase(a,time=a.t){
  return time<a.data.end-5?4:5;
 }
 const skillCell={width:256,height:192,floor:178,body:120};
+// Cabezas del sprite original y registro por pose en el atlas de habilidades.
+const skillHeads={
+ 'java-smasher':{crop:[43,0,22,24],outline:[[0,10],[10,0],[82,0],[100,40],[100,87],[73,100],[24,94],[0,72]],
+  poses:[[[108,56,22,24],[108,56,22,24]],[[126,60,22,26],[126,60,22,26]],[[122,62,28,26],[122,62,28,26]],[[122,58,23,26],[122,58,23,26]],[[120,58,26,24],[120,58,26,24]],[[148,73,25,24],[148,73,25,24]]]},
+ 'juanan-samurai-fofa':{crop:[49,6,21,23],outline:[[0,0],[83,0],[100,34],[100,91],[65,100],[12,90],[0,46]],
+  poses:[[[128,47,22,23],[128,47,22,23]],[[147,96,22,25],[146,96,22,25],[147,91,15,12]],[[114,64,20,21],[114,64,20,21],[109,61,17,11]],[[122,62,22,23],[122,62,22,23],[117,59,15,11]],[[140,54,22,24],[130,54,22,24],[139,54,24,24]],[[128,72,18,24],[127,72,18,24]]]},
+ 'shodan':{crop:[155,57,27,32],outline:[[0,13],[22,0],[78,0],[100,24],[100,74],[66,100],[20,95],[0,69]],
+  poses:[[[122,62,20,22],[122,62,20,22]],[[138,106,19,23],[138,106,19,23]],[[136,75,22,24],[136,75,22,24]],[[108,60,20,23],[108,60,20,23]],[[112,60,22,21],[112,60,22,21]],[[134,79,18,26],[134,79,18,26]]]},
+ 'alquimista-dns':{crop:[31,0,30,26],outline:[[0,25],[19,0],[88,0],[100,42],[100,88],[69,100],[38,89],[0,68]],
+  poses:[[[112,72,25,24],[114,71,25,24]],[[111,62,22,26],[111,62,22,26]],[[111,65,23,24],[112,65,23,24]],[[132,85,24,26],[125,85,24,26],[136,85,16,24]],[[106,66,28,25],[106,66,28,25]],[[108,70,23,22],[108,70,23,22]]]},
+ 'cisco-man':{crop:[55,0,21,24],outline:[[0,27],[22,0],[80,0],[100,27],[100,78],[83,95],[40,100],[0,72]],
+  poses:[[[126,60,22,23],[126,60,22,23]],[[128,59,26,26],[128,59,26,26]],[[114,60,20,24],[114,60,20,24]],[[132,60,24,25],[132,60,24,25]],[[116,76,20,14],[116,76,20,14]],[[143,77,24,24],[143,77,24,24],[148,65,18,16]]]},
+ 'condesa-wordpress':{crop:[50,0,23,33],outline:[[0,0],[100,0],[90,49],[100,69],[100,94],[70,100],[15,95],[0,56]],
+  poses:[[[129,56,22,32],[129,56,22,32]],[[116,55,24,33],[116,55,24,33]],[[124,65,21,28],[124,65,21,28]],[[118,61,24,33],[118,61,24,33]],[[114,80,19,24],[114,82,19,24]],[[118,76,25,31],[111,76,25,31],[120,74,20,29]]]},
+ 'joestar-calvenstein':{crop:[8,0,23,26],outline:[[0,18],[14,0],[81,0],[100,25],[100,75],[70,100],[28,96],[0,71]],
+  poses:[[[116,85,18,24],[116,85,18,24]],[[98,84,16,18],[98,84,16,18]],[[104,82,17,20],[104,82,17,20]],[[133,88,20,19],[132,87,20,19]],[[104,78,16,19],[104,78,16,19]],[[88,81,16,20],[88,81,16,20]]]},
+};
+
+function traceSkillHead(paint,outline,[x,y,w,h]){
+ paint.beginPath();
+ for(const [u,v] of outline)paint.lineTo(x+u*w/100,y+v*h/100);
+ paint.closePath();
+}
+function drawSkillHead(paint,head,profile,index){
+ const [target,...erasures]=profile.poses[index];
+ paint.save();
+ paint.globalCompositeOperation='destination-out';
+ for(const area of erasures){
+  traceSkillHead(paint,profile.outline,area);
+  paint.fill();
+ }
+ paint.globalCompositeOperation='source-over';
+ traceSkillHead(paint,profile.outline,target);
+ paint.clip();
+ paint.imageSmoothingEnabled=false;
+ paint.drawImage(head,...profile.crop,...target);
+ paint.restore();
+}
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
  const a=p.attack;
@@ -259,7 +297,8 @@ function skillBody(p,blend){
   !a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age?4:-1;
  if(skill<0||p.shodanUntil>match.age)return null;
  const revealed=shodanRevealed(p);
- const source=(revealed&&p.f.skillShodanAtlas)||p.f.skillBodyAtlas;
+ const shodan=!!(revealed&&p.f.skillShodanAtlas);
+ const source=shodan?p.f.skillShodanAtlas:p.f.skillBodyAtlas;
  if(!source)return null;
  const atlas=characterImage(source);
  if(!atlas?.complete||!atlas.naturalWidth)return null;
@@ -271,6 +310,12 @@ function skillBody(p,blend){
   const paint=frame.getContext('2d');
   if(!paint)return null;
   paint.drawImage(atlas,skill%3*width,Math.floor(skill/3)*height,width,height,0,0,width,height);
+  const profile=skillHeads[shodan?'shodan':p.f.slug];
+  if(profile){
+   const head=shodan?characterImage(p.f.shodanFrames[0].src):spriteFrames[0][p.id];
+   if(!head?.complete||!head.naturalWidth)return frame;
+   drawSkillHead(paint,head,profile,skill);
+  }
   poses[skill]=frame;
  }
  return poses[skill];

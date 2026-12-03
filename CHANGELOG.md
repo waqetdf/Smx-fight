@@ -1,5 +1,9 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Rostros en las habilidades
+
+- Las seis poses de habilidad de cada luchador recuperan el pelo y el rostro de sus sprites originales, incluida la forma Shodan.
+
 ## Habilidades de los seis luchadores
 
 - Cuatro habilidades activas configurables por personaje, con recargas propias.
