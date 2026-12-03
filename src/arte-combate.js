@@ -27,6 +27,7 @@ const statusArt={
  ultimateCast:['Activación invulnerable','#fff5ac','M12 1L15 7L22 8L17 13L18 21L12 17L6 21L7 13L2 8L9 7Z','M12 6V15 M9 10H15'],
  shodanForm:['Transformación Shodan','#ff766e','M4 8L9 3H16L20 7V17L15 21H8L4 17Z','M8 12L12 7L16 12L12 17Z M8 12H16'],
  airChain:['Ventana de combo aéreo','#b1c8ff','M12 2L3 12H8V21H16V12H21Z','M8 10L12 6L16 10 M12 12V18'],
+ prediction:['Siguiente token','#91ffbf','M12 2L22 7V17L12 22L2 17V7Z','M7 8L10 12L7 16 M12 16H17'],
  barrage:['Aluvión de tokens','#91ffbf','M3 5L8 3L12 7V12L8 15L3 12Z M12 12L17 9L21 12V18L17 21L12 17Z','M5 8H9 M15 14H19'],
  finisher:['Remate aéreo Shodan','#ff9a94','M2 16L17 2L21 5L6 19Z M5 20L21 10L23 14L8 23Z','M5 16L18 4 M9 20L20 13'],
 };

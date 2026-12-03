@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Habilidades en los bordes de la arena
+
+- Las habilidades se muestran en columnas verticales en los extremos izquierdo y derecho.
+- Los iconos de estado y los avisos de Consulta FOFA y Siguiente token aparecen bajo la vida. El combate conserva las animaciones y los efectos de campo.
+
 ## Nitidez en combate y en el selector
 
 - El lienzo sigue el tamaño visible y la densidad de la pantalla hasta 2560 × 1440. El modo ligero reduce el número de efectos y mantiene la resolución.

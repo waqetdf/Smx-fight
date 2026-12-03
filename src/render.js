@@ -1473,16 +1473,6 @@ function superEffects(p,x,y,blend){
  ctx.restore();
 }
 function predictionEffects(p,u,x,y,blend){
- const text=u.prediction?'SIGUIENTE · '+tokenLabels[u.prediction].toUpperCase():
-  u.correct===false?'CONTEXTO NUEVO':u.correct?'RESPUESTA GENERADA':'LEYENDO PATRÓN';
- const width=u.prediction?190:172, color=u.correct===false?'#ffd18e':'#8dffd0';
- const labelX=clamp(x,width/2+5,W-width/2-5), top=Math.max(22,y-248);
- ctx.save();ctx.translate(labelX,top);
- ctx.fillStyle='#0c191be8';ctx.fillRect(-width/2,-13,width,29);
- ctx.strokeStyle=color;ctx.lineWidth=1.5;ctx.strokeRect(-width/2,-13,width,29);
- ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle=color;
- ctx.font='900 12px system-ui';ctx.fillText(text,0,2,width-14);
- ctx.restore();
  if(u.responseAt!==null){
   const t=clamp(1-(u.responseAt-match.age-blend)/16,0,1);
   const sx=x+p.face*39,sy=y-124;

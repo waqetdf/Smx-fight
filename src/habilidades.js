@@ -501,9 +501,7 @@ function drawRelay(z,age){
 function drawSkillFields(blend){
  for(const z of match.zones??[]){
   const p=match.p[z.owner],age=match.age-z.at+blend;
-  if(z.visualOnly){
-   skillSprite(p,z.kind,Math.min(5,1+Math.floor(age/5)),displayX(p,blend),floor+p.y-185,53);continue;
-  }
+  if(z.visualOnly)continue;
   if(z.kind==='relay'){
    drawRelay(z,age);continue;
   }
@@ -527,23 +525,6 @@ function drawSkillFields(blend){
    const q=match.p[p.cableOwner];
    line([[x,y-100],[(x+q.x)/2,floor-55],[displayX(q,blend),floor+q.y-114]],'#60d6ff',3);
   }
-  if(p.weakness?.until>match.age){
-   ctx.save();ctx.textAlign='center';ctx.font='bold 15px system-ui';ctx.fillStyle='#ffe2df';
-   ctx.fillText({light:'LIGERO',heavy:'FUERTE',launcher:'LANZADOR'}[p.weakness.type],x,y-218);ctx.restore();
-  }
-  const active=book[6][1]==='aura'||activeStatus(p,'sai')||p.idleStacks||p.lungStacks||p.tcp||p.healthCap;
-  if(active){
-   if(book[6][1]==='aura')ring(x,y-2,99,15,'#fe926972',2);
-   skillSprite(p,book[6][1],1+Math.floor(match.age/9)%5,x+31,y-178,38);
-  }
-  if(p.cidan&&['confidential','integrity','available','auth','nonrepudiation'].some(key=>activeStatus(p,key))){
-   ctx.save();ctx.textAlign='center';ctx.font='bold 14px system-ui';ctx.fillStyle='#ffbbb5';
-   ctx.fillText('CIDAN'[(p.cidan-1)%5],x-30,y-160);ctx.restore();
-  }
-  if(activeStatus(p,'thor'))skillSprite(p,'thor',3,x+p.face*23,y-108,65);
-  const visible=['sande','slowed','speech','review','debugReady','confidential','integrity','available','auth',
-   'nonrepudiation','xampp','paralyzed','hindered','sai'].filter(status=>activeStatus(p,status));
-  visible.forEach((status,i)=>drawCombatSprite(statusSpriteUrls[status],
-   x+(i-(visible.length-1)/2)*28,y-166-Math.sin(match.age*.09+i)*3,27));
+  if(book[6][1]==='aura')ring(x,y-2,99,15,'#fe926972',2);
  }
 }

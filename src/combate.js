@@ -324,6 +324,7 @@ function timedEffects(p){
   perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
   airChain:p.airChain?.until,ultimateCast:p.ultimateCastUntil};
  const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
+ if(activeUltimate(p)?.kind==='stand')effects.prediction=Infinity;
  if(tokenBarrage&&tokenBarrage.owner!==index)effects.barrage=tokenBarrage.at+tokenBarrageFrames;
  if(shodanFinisher&&shodanFinisher.owner!==index)effects.finisher=shodanFinisher.at+shodanCutSpacing*shodanCutCount;
  for(const z of match.zones??[]){
@@ -342,22 +343,29 @@ function updateStatusHud(p,i){
   for(const id of ids){
    if(badges.has(id))continue;
    const badge=document.createElement('span'),icon=document.createElement('img'),time=document.createElement('small');
+   const detail=document.createElement('span');detail.className='status-detail';
    badge.className='status-effect';badge.setAttribute('role','img');
    badge.style.setProperty('--status-color',statusArt[id][1]);
    icon.src=statusSpriteUrls[id];icon.alt='';icon.width=24;icon.height=24;
    time.setAttribute('aria-hidden','true');
-   badge.append(icon);badge.append(time);
-   badges.set(id,{badge,time});
+   badge.append(icon);badge.append(detail);badge.append(time);
+   badges.set(id,{badge,time,detail});
   }
   row.replaceChildren(...ids.map(id=>badges.get(id).badge));
  }
  for(const id of ids){
-  const {badge,time}=badges.get(id), frames=active[id]-match.age;
-  const seconds=frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
-  if(time.textContent===seconds)continue;
+  const {badge,time,detail}=badges.get(id), frames=active[id]-match.age;
+  const seconds=frames===Infinity?'':frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
+  const u=p.ultimate;
+  const text=id==='weakness'?tokenLabels[p.weakness.type]:
+   id==='prediction'?(tokenLabels[u.prediction]??(u.correct?'Respuesta':u.correct===false?'Contexto nuevo':'Leyendo patrón')):'';
   hudText(time,seconds);
-  const title=statusArt[id][0]+' · '+seconds+' s';
-  badge.title=title;badge.setAttribute('aria-label',title);
+  time.hidden=!seconds;
+  hudText(detail,text);
+  detail.hidden=!text;
+  const title=[statusArt[id][0],text,seconds?seconds+' s':''].filter(Boolean).join(' · ');
+  if(badge.title!==title){badge.title=title;badge.setAttribute('aria-label',title)}
+
  }
 }
 const hudClock=$('clock');
