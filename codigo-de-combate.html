@@ -138,6 +138,12 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .skill-atlas-icon{width:clamp(10px,2.1cqw,24px)}
 
 .status-effect .status-detail{white-space:nowrap;color:inherit;font:700 clamp(7px,.92cqw,11px)/1 system-ui}
+
+.ability-entry{display:flex;align-items:center;gap:clamp(3px,.65cqw,8px)}
+.ability-entry:has(.ability-ring[hidden]){display:none}
+.right .ability-entry{flex-direction:row-reverse;text-align:right}
+.ability-ring{flex:none}
+.ability-name{max-width:23cqw;color:#f5f2ff;font:750 clamp(7px,1.12cqw,14px)/1.07 system-ui;text-wrap:pretty;text-shadow:0 1px 2px #10101b,0 1px 3px #10101b}
 </style>
 <main>
 <header id="menuHeader"><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
@@ -208,7 +214,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="status-effects" id="effects0" aria-label="Efectos temporales"></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small><kbd id="specialKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small><kbd id="skill2Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small><kbd id="skill3Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small><kbd id="skill4Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small><kbd id="dashKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small><kbd id="ultimateKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small><kbd id="superKey0" class="ability-key" aria-hidden="true" hidden></kbd></div></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="status-effects" id="effects1" aria-label="Efectos temporales"></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small><kbd id="specialKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small><kbd id="skill2Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small><kbd id="skill3Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small><kbd id="skill4Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small><kbd id="dashKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small><kbd id="ultimateKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small><kbd id="superKey1" class="ability-key" aria-hidden="true" hidden></kbd></div></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
+<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="status-effects" id="effects0" aria-label="Efectos temporales"></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div><div class="abilities"><div class="ability-entry"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small><kbd id="specialKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="specialName0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small><kbd id="skill2Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill2Name0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small><kbd id="skill3Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill3Name0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small><kbd id="skill4Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill4Name0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><span class="ability-name" id="passiveName0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small><kbd id="dashKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="dashName0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small><kbd id="ultimateKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="ultimateName0" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small><kbd id="superKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="superName0" aria-hidden="true"></span></div></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="status-effects" id="effects1" aria-label="Efectos temporales"></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div><div class="abilities"><div class="ability-entry"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small><kbd id="specialKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="specialName1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small><kbd id="skill2Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill2Name1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small><kbd id="skill3Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill3Name1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small><kbd id="skill4Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="skill4Name1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><span class="ability-name" id="passiveName1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small><kbd id="dashKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="dashName1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small><kbd id="ultimateKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="ultimateName1" aria-hidden="true"></span></div><div class="ability-entry"><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small><kbd id="superKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><span class="ability-name" id="superName1" aria-hidden="true"></span></div></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
 <div class="touch" id="touch"></div>
 <dialog id="pauseMenu" class="pause-menu" aria-labelledby="pauseTitle" hidden>
  <h2 id="pauseTitle">Pausa</h2>
@@ -1349,6 +1355,8 @@ function drawSkillHead(paint,head,profile,index){
 }
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
+ // Joestar and his Stand are drawn from their separate original sprite sets.
+ if(p.f.slug==='joestar-calvenstein')return null;
  const a=p.attack, time=a?a.t+blend-1:0;
  const casting=!a&&ultimateTransitioning(p);
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
@@ -1559,6 +1567,13 @@ function drawSkillFields(blend){
   if(activeStatus(p,'cabled')&&match.p[p.cableOwner]){
    const q=match.p[p.cableOwner];
    line([[x,y-100],[(x+q.x)/2,floor-55],[displayX(q,blend),floor+q.y-114]],'#60d6ff',3);
+  }
+  if(p.weakness?.until>match.age){
+   const label={light:'LIGERO',heavy:'FUERTE',launcher:'LANZADOR'}[p.weakness.type];
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='800 16px system-ui';
+   const labelX=clamp(x,60,W-60), labelY=Math.max(24,y-222);
+   ctx.strokeStyle='#171426';ctx.lineWidth=4;ctx.strokeText(label,labelX,labelY);
+   ctx.fillStyle='#ffe1dc';ctx.fillText(label,labelX,labelY);ctx.restore();
   }
   if(book[6][1]==='aura')ring(x,y-2,99,15,'#fe926972',2);
  }
@@ -1974,7 +1989,7 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
  ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
- ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),key:$(key+'Key'+i)
+ ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),name:$(key+'Name'+i),key:$(key+'Key'+i)
 })));
 function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
@@ -2000,6 +2015,7 @@ function hudBinding(ui,index,action){
  ui.key.title=label;
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
+ hudText(ui.name,name);
  const state=remaining===null?'locked':remaining>0?'cooling':'ready';
  if(ui.ring.dataset.state!==state)ui.ring.dataset.state=state;
  const fill=remaining===null?0:Math.round(clamp(1-remaining/duration,0,1)*100);
@@ -2015,7 +2031,7 @@ const statusHudKeys=Object.keys(statusArt);
 const hudEffects=[0,1].map(i=>({row:$('effects'+i),badges:new Map(),order:''}));
 function timedEffects(p){
  const effects={...p.status,
-  disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
+  disabled:p.disabledSkill?.until,backup:p.backup?.until,
   perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
   airChain:p.airChain?.until,ultimateCast:p.ultimateCastUntil};
  const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
@@ -2052,8 +2068,7 @@ function updateStatusHud(p,i){
   const {badge,time,detail}=badges.get(id), frames=active[id]-match.age;
   const seconds=frames===Infinity?'':frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
   const u=p.ultimate;
-  const text=id==='weakness'?tokenLabels[p.weakness.type]:
-   id==='prediction'?(tokenLabels[u.prediction]??(u.correct?'Respuesta':u.correct===false?'Contexto nuevo':'Leyendo patrón')):'';
+  const text=id==='prediction'?(tokenLabels[u.prediction]??(u.correct?'Respuesta':u.correct===false?'Contexto nuevo':'Leyendo patrón')):'';
   hudText(time,seconds);
   time.hidden=!seconds;
   hudText(detail,text);
@@ -3717,8 +3732,7 @@ function drawStand(p,blend){
  const w=Math.round(sprite.naturalWidth*1.84),h=Math.round(sprite.naturalHeight*1.84);
  const [anchorX,anchorY]=p.f.standAnchors[asset];
  const cast=a?.type==='technique'||a?.type==='super';
- const art=cast?castFrame(p,sprite,Math.round(sprite.naturalHeight*anchorY),blend,false):
-  attackArt(p,sprite,anchorX,blend);
+ const art=cast||ultimateTransitioning(p)?sprite:attackArt(p,sprite,anchorX,blend);
  const left=x-w*anchorX, top=y-h*anchorY;
  ctx.save();
  ctx.globalAlpha=p.down?.28:active||p.guard?1:.73;
@@ -3730,7 +3744,7 @@ function drawStand(p,blend){
   }
   ctx.globalAlpha=1;
   const pulse=1-impact/(special?17:superHit?14:10);
-  const reach=a.data.range-16, height=-(a.data.height??112);
+  const reach=(a.data.range??104)-16, height=-(a.data.height??112);
   ctx.strokeStyle=fighterColor(p);
   ctx.globalAlpha=pulse*.85;
   ring(reach,height,14+(1-pulse)*27,8+(1-pulse)*10,fighterColor(p),3);
@@ -3914,9 +3928,9 @@ function fighter(p,blend=1,facing=p.face){
  const {w,h,baseline}=cast?{w:Math.round(skillCell.width*skillScale),h:Math.round(skillCell.height*skillScale),baseline:Math.round(skillCell.floor*skillScale)}:usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=cast||usingForm?.5:composite?rig.origin/rig.width:p.f.frames[pose].anchor;
- const skillAnimation=p.attack?.type==='technique'||p.attack?.type==='super'||shodanTransforming(p);
+ const skillAnimation=p.attack?.type==='technique'||p.attack?.type==='super'||ultimateTransitioning(p);
  const source=cast?castFrame(p,cast,skillCell.floor,blend,true):
-  composite??(skillAnimation?castFrame(p,sprite,usingForm?p.f.shodanCanvas.baseline:sprite.naturalHeight,blend,false):
+  composite??(skillAnimation?castFrame(p,sprite,usingForm?p.f.shodanCanvas.baseline:sprite.naturalHeight,blend,ultimateTransitioning(p)&&!usingForm):
    p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
  const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
  const top=cast||usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):-h;

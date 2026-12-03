@@ -279,7 +279,7 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
  ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
- ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),key:$(key+'Key'+i)
+ ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),name:$(key+'Name'+i),key:$(key+'Key'+i)
 })));
 function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
@@ -305,6 +305,7 @@ function hudBinding(ui,index,action){
  ui.key.title=label;
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
+ hudText(ui.name,name);
  const state=remaining===null?'locked':remaining>0?'cooling':'ready';
  if(ui.ring.dataset.state!==state)ui.ring.dataset.state=state;
  const fill=remaining===null?0:Math.round(clamp(1-remaining/duration,0,1)*100);
@@ -320,7 +321,7 @@ const statusHudKeys=Object.keys(statusArt);
 const hudEffects=[0,1].map(i=>({row:$('effects'+i),badges:new Map(),order:''}));
 function timedEffects(p){
  const effects={...p.status,
-  disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
+  disabled:p.disabledSkill?.until,backup:p.backup?.until,
   perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
   airChain:p.airChain?.until,ultimateCast:p.ultimateCastUntil};
  const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
@@ -357,8 +358,7 @@ function updateStatusHud(p,i){
   const {badge,time,detail}=badges.get(id), frames=active[id]-match.age;
   const seconds=frames===Infinity?'':frames<60?(Math.ceil(frames/6)/10).toFixed(1):String(Math.ceil(frames/60));
   const u=p.ultimate;
-  const text=id==='weakness'?tokenLabels[p.weakness.type]:
-   id==='prediction'?(tokenLabels[u.prediction]??(u.correct?'Respuesta':u.correct===false?'Contexto nuevo':'Leyendo patrón')):'';
+  const text=id==='prediction'?(tokenLabels[u.prediction]??(u.correct?'Respuesta':u.correct===false?'Contexto nuevo':'Leyendo patrón')):'';
   hudText(time,seconds);
   time.hidden=!seconds;
   hudText(detail,text);

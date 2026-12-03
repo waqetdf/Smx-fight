@@ -136,3 +136,9 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .skill-atlas-icon{width:clamp(10px,2.1cqw,24px)}
 
 .status-effect .status-detail{white-space:nowrap;color:inherit;font:700 clamp(7px,.92cqw,11px)/1 system-ui}
+
+.ability-entry{display:flex;align-items:center;gap:clamp(3px,.65cqw,8px)}
+.ability-entry:has(.ability-ring[hidden]){display:none}
+.right .ability-entry{flex-direction:row-reverse;text-align:right}
+.ability-ring{flex:none}
+.ability-name{max-width:23cqw;color:#f5f2ff;font:750 clamp(7px,1.12cqw,14px)/1.07 system-ui;text-wrap:pretty;text-shadow:0 1px 2px #10101b,0 1px 3px #10101b}

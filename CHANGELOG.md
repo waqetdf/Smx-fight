@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Nombres de habilidades y sprites del Stand
+
+- Cada habilidad muestra su nombre junto al icono en la columna lateral.
+- Consulta FOFA vuelve a indicar el golpe requerido sobre Juanan.
+- Calvenstein usa sus sprites originales por separado en todas las habilidades. El Stand conserva su diseño y sus poses de ataque.
+
 ## Habilidades en los bordes de la arena
 
 - Las habilidades se muestran en columnas verticales en los extremos izquierdo y derecho.

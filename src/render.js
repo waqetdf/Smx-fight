@@ -804,8 +804,7 @@ function drawStand(p,blend){
  const w=Math.round(sprite.naturalWidth*1.84),h=Math.round(sprite.naturalHeight*1.84);
  const [anchorX,anchorY]=p.f.standAnchors[asset];
  const cast=a?.type==='technique'||a?.type==='super';
- const art=cast?castFrame(p,sprite,Math.round(sprite.naturalHeight*anchorY),blend,false):
-  attackArt(p,sprite,anchorX,blend);
+ const art=cast||ultimateTransitioning(p)?sprite:attackArt(p,sprite,anchorX,blend);
  const left=x-w*anchorX, top=y-h*anchorY;
  ctx.save();
  ctx.globalAlpha=p.down?.28:active||p.guard?1:.73;
@@ -817,7 +816,7 @@ function drawStand(p,blend){
   }
   ctx.globalAlpha=1;
   const pulse=1-impact/(special?17:superHit?14:10);
-  const reach=a.data.range-16, height=-(a.data.height??112);
+  const reach=(a.data.range??104)-16, height=-(a.data.height??112);
   ctx.strokeStyle=fighterColor(p);
   ctx.globalAlpha=pulse*.85;
   ring(reach,height,14+(1-pulse)*27,8+(1-pulse)*10,fighterColor(p),3);
@@ -1001,9 +1000,9 @@ function fighter(p,blend=1,facing=p.face){
  const {w,h,baseline}=cast?{w:Math.round(skillCell.width*skillScale),h:Math.round(skillCell.height*skillScale),baseline:Math.round(skillCell.floor*skillScale)}:usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
  ctx.imageSmoothingEnabled=false;
  const anchor=cast||usingForm?.5:composite?rig.origin/rig.width:p.f.frames[pose].anchor;
- const skillAnimation=p.attack?.type==='technique'||p.attack?.type==='super'||shodanTransforming(p);
+ const skillAnimation=p.attack?.type==='technique'||p.attack?.type==='super'||ultimateTransitioning(p);
  const source=cast?castFrame(p,cast,skillCell.floor,blend,true):
-  composite??(skillAnimation?castFrame(p,sprite,usingForm?p.f.shodanCanvas.baseline:sprite.naturalHeight,blend,false):
+  composite??(skillAnimation?castFrame(p,sprite,usingForm?p.f.shodanCanvas.baseline:sprite.naturalHeight,blend,ultimateTransitioning(p)&&!usingForm):
    p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend));
  const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
  const top=cast||usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):-h;

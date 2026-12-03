@@ -314,6 +314,8 @@ function drawSkillHead(paint,head,profile,index){
 }
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
+ // Joestar and his Stand are drawn from their separate original sprite sets.
+ if(p.f.slug==='joestar-calvenstein')return null;
  const a=p.attack, time=a?a.t+blend-1:0;
  const casting=!a&&ultimateTransitioning(p);
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
@@ -524,6 +526,13 @@ function drawSkillFields(blend){
   if(activeStatus(p,'cabled')&&match.p[p.cableOwner]){
    const q=match.p[p.cableOwner];
    line([[x,y-100],[(x+q.x)/2,floor-55],[displayX(q,blend),floor+q.y-114]],'#60d6ff',3);
+  }
+  if(p.weakness?.until>match.age){
+   const label={light:'LIGERO',heavy:'FUERTE',launcher:'LANZADOR'}[p.weakness.type];
+   ctx.save();ctx.textAlign='center';ctx.textBaseline='bottom';ctx.font='800 16px system-ui';
+   const labelX=clamp(x,60,W-60), labelY=Math.max(24,y-222);
+   ctx.strokeStyle='#171426';ctx.lineWidth=4;ctx.strokeText(label,labelX,labelY);
+   ctx.fillStyle='#ffe1dc';ctx.fillText(label,labelX,labelY);ctx.restore();
   }
   if(book[6][1]==='aura')ring(x,y-2,99,15,'#fe926972',2);
  }
