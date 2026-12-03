@@ -111,3 +111,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .pause-back{margin-top:16px}
 .pause-menu .controls{display:block}
 .pause-menu .controls p+p{margin-top:8px}
+
+.skill-atlas-icon{width:72%;aspect-ratio:1;font-size:0;background-image:var(--icon-atlas);background-size:600% 700%;background-position:0 var(--icon-row);image-rendering:pixelated}
+.abilities{gap:clamp(2px,.4vw,6px)}
+.ability-ring{width:clamp(15px,2.8vw,33px)}

@@ -1,17 +1,17 @@
 const ultimates={
- 'alquimista-dns':{kind:'dns',name:'Zona de Propagación',description:'Tres nodos se encienden en secuencia y descargan al rival cercano.'},
+ 'alquimista-dns':{kind:'dns',name:'Rayos DHCP',description:'Caen rayos anunciados que causan daño intermitente.'},
  'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
- 'condesa-wordpress':{kind:'wp',name:'Reino de Bloques',description:'La zona dorada sana a la Condesa. La zona azul drena energía al rival.'},
- 'java-smasher':{kind:'java',name:'Compilación en caliente',description:'Conecta Golpe y Fuerte y haz un dash, en cualquier orden, para compilar el próximo Fuerte.'},
+ 'condesa-wordpress':{kind:'wp',name:'Dominio WordPress',description:'El dominio cura a la Duquesa y ralentiza las recargas del rival.'},
+ 'java-smasher':{kind:'java',name:'Hora de lectura',description:'Caen libros anunciados. Los impactos aumentan el daño de ¡A dirección!.'},
  'juanan-samurai-fofa':{kind:'iai',name:'Redención Shodan',description:'Juanan se quita la capa con invulnerabilidad y mantiene su forma carmesí hasta el final de la partida.'},
  'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
- dns:{name:'Colapso de dominios',start:27,end:62,damage:47,height:114,speed:13,radius:42,flight:59},
- ods:{name:'Descarga 255',start:19,end:55,damage:50,height:114,speed:24,radius:23,flight:28},
- wp:{name:'Edicto de la corona',start:29,end:70,damage:57,height:16,range:298,grounded:true},
- java:{name:'Ruptura de núcleo',start:22,end:65,damage:64,height:109,range:148,drive:10},
- iai:{name:'Corte fuera del tiempo',start:24,end:64,damage:58,height:105,range:245},
+ dns:{name:'Zona de propagación',technique:'nodes',start:27,end:62,damage:0,height:114},
+ ods:{name:'Martillo de Thor',technique:'thor',start:19,end:55,damage:45,height:105,range:185},
+ wp:{name:'Publicar cambios',technique:'publish',start:29,end:70,damage:0,height:16},
+ java:{name:'¡A dirección!',technique:'office',start:22,end:65,damage:56,height:109,range:150,drive:10,dashFrames:12,dashSpeed:12,noStun:true},
+ iai:{name:'Corte fuera del registro',technique:'register',start:24,end:64,damage:48,height:105,range:245},
  stand:{name:'Aluvión de tokens',start:20,end:66,damage:52,height:116,range:215},
 };
 const tokenWaves=[
@@ -50,7 +50,7 @@ function updateTokenBarrage(){
  for(const punch of tokenPunches){
   if(t!==punch.at)continue;
   const amount=ultimateDamageModifier(source,target,fx.damagePerPunch,false);
-  target.health=target.health<=amount+.00001?0:target.health-amount;
+  applyHealth(target,target.health<=amount+.00001?target.health:amount);
   target.flash=3;match.shake=5;
   burst(target.x-fx.dir*18,floor+target.y-115+punch.lane,punch.wave%2?'#ccffec':'#68ffbd',6);
   soundEffect('token',target.x);
@@ -122,33 +122,36 @@ const abilityIcons={
  'juanan-samurai-fofa':['⟋','⨯',225],
  'joestar-calvenstein':['❖','✺',225],
 };
-const superRecharge=720;
-function specialRecharge(p){return Math.round((abilityIcons[p.f.slug]?.[2]??225)*(hasOds(p,6)?.6:1))}
+function specialRecharge(p){return Math.round((kit(p)?.[0][3]*60||225)*(hasOds(p,6)?.6:1))}
 function specialReady(p){return (p.nextSpecialAt??0)<=match.age}
 function addPower(p,amount){if(!p.ultimate)p.power=clamp(p.power+amount,0,maxEnergy)}
-function heal(p,amount){if(p.health>0)p.health=Math.min(maxHealth,p.health+amount)}
+function heal(p,amount){if(p.health>0)p.health=Math.min(roundHealth(p),p.health+amount)}
 function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultimate}
 function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
- p.nextSuperAt=match.age+superRecharge;p.walk=0;p.moveVelocity=0;
+ p.nextSuperAt=match.age+kit(p)[5][3]*60;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[ultimateInfo(p).kind]};
  const reachBonus=shodanAttackReach(p,'super');
  if(reachBonus)data.range+=reachBonus;
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
  if(reachBonus)p.attack.protectedCounter=true;
+ if(data.technique==='office'){p.attack.armored=true;data.damage*=1+(p.booksHit??0)*.01}
+ passiveAttack(p,data);
  observeAction(p,'super');
  soundEffect('superCharge',p.x);
 }
 function activateUltimate(p){
  const info=ultimateInfo(p);
- p.power=0;p.nextSuperAt=match.age+superRecharge;
+ p.power=0;p.nextSuperAt=match.age+kit(p)[5][3]*60;
+ if(info.kind!=='iai')p.skillCastUntil=match.age+18;
  p.ultimate={kind:info.kind,at:match.age,
-  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0,build:0};
+  x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0};
  if(info.kind==='iai'){
   p.shodanUntil=match.age+shodanDuration;
   p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
  }
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
+ skillZone(p,kit(p)[4][1],p.x,0,{visualOnly:true,until:match.age+35});
  burst(p.x,floor+p.y-125,p.f.color,26);
  soundEffect('ultimate',p.x);
 }
@@ -156,7 +159,7 @@ function ultimateDamage(source,target,amount,dir){
  if(target.health<=0||invulnerable(target))return;
  const blocks=target.guard&&target.face===-dir;
  const result=ultimateDamageModifier(source,target,amount*(blocks?.25:1),blocks);
- target.health=Math.max(0,target.health-result);
+ applyHealth(target,result);
  soundEffect(blocks?'block':'heavy',target.x);
  burst(target.x,floor+target.y-105,blocks?'#a7dfff':source.f.color,8);
  match.shake=Math.max(match.shake,3);
@@ -168,23 +171,6 @@ function ultimateDamageModifier(source,target,amount,blocked){
  if(anyOds(10)&&Math.abs(target.x-W/2)<=125&&target.y===0)amount*=.72;
  if(anyOds(15))amount*=.65;
  return amount;
-}
-const compileActions={light:1,heavy:2,dash:4}, compiled=7;
-
-function compileAction(p,type){
- const u=activeUltimate(p), action=compileActions[type];
- if(u?.kind!=='java'||!action||u.build===compiled)return;
- u.build|=action;
- if(u.build===compiled){
-  burst(p.x,floor+p.y-108,'#e1ff80',20);
-  soundEffect('compiler',p.x);
- }
-}
-function compiledHeavy(p,move,type){
- const u=activeUltimate(p);
- if(type!=='heavy'||u?.kind!=='java'||u.build!==compiled)return move;
- u.build=0;
- return {...move,damage:move.damage+18,range:move.range+70,compiled:true};
 }
 const tokenLabels={light:'Golpe',heavy:'Fuerte',dash:'Dash',special:'Especial',launcher:'Lanzador',super:'Superataque'};
 function predictionState(){
@@ -249,9 +235,8 @@ function updateOds(p,q,u){
  burst(p.x,floor+p.y-185,ods[phase][2],13);
  soundEffect('sector',p.x);
 }
-function dnsNode(u,index){return clamp(u.x+(index-1)*180*u.direction,75,W-75)}
 function wpZones(u){
- const direction=Math.floor((match.age-u.at)/90)%2? -u.direction:u.direction;
+ const direction=Math.floor((match.age-u.at)/360)%2? -u.direction:u.direction;
  return [clamp(u.x-direction*105,78,W-78),clamp(u.x+direction*105,78,W-78)];
 }
 function updateUltimates(){
@@ -267,21 +252,8 @@ function updateUltimates(){
   if(!u||p.health<=0)continue;
   const t=match.age-u.at;
   switch(u.kind){
-   case 'dns':
-    if(t%60===42){
-     const x=dnsNode(u,Math.floor(t/60)%3);
-     if(Math.abs(x-q.x)<87&&q.y>-95)ultimateDamage(p,q,10,Math.sign(q.x-x)||p.face);
-     burst(x,floor-22,p.f.color,19);
-    }
-    break;
    case 'wp':
-    if(t%24===0){
-     const [sanctuary,tax]=wpZones(u);
-     if(Math.abs(p.x-sanctuary)<85&&p.y>-38)heal(p,2);
-     if(Math.abs(q.x-tax)<85&&q.y>-38&&!invulnerable(q)){
-      addPower(q,-9);addPower(p,5);
-     }
-    }
+    if(t%60===0&&Math.abs(p.x-wpZones(u)[0])<85&&p.y>-38)heal(p,maxHealth*.01);
     break;
    case 'stand':updatePrediction(p,u,i);break;
    case 'iai':

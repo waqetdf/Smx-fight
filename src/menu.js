@@ -32,6 +32,8 @@ function warmMatchSprites(ids){
  const generation=++warmupGeneration, queue=[];
  for(const id of new Set(ids)){
   const fighter=fighters[id];
+  if(fighter.skillAtlas)characterImage(fighter.skillAtlas);
+  for(const src of [fighter.skillBodyAtlas,fighter.skillShodanAtlas])if(src)queue.push(()=>characterImage(src));
   for(const slot of [fighter.idlePose,5,24,15,47])void spriteFrames[slot][id];
   for(const [slot,frame] of fighter.frames.entries()){
    if(frame)queue.push(()=>spriteFrames[slot][id]);
@@ -55,7 +57,7 @@ const $=id=>document.getElementById(id);
 const canvas=document.querySelector('canvas');
 let ctx=canvas.getContext('2d');
 const ultimateInputs=new Set();
-const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI']];
+const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR','Digit1','Digit2','Digit3'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI','Digit7','Digit8','Digit9']];
 const floor=524, W=1120, H=630;
 let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
 const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter'), qualityControl=$('renderQuality');
@@ -188,7 +190,9 @@ function roster(){
  $('featuredRole').textContent=featured.role;
  $('featuredName').textContent=featured.name;
  const ultimate=ultimates[featured.slug];
- $('details').textContent='Especial · '+featured.special+(ultimate?' | Definitiva · '+ultimate.name+' — '+ultimate.description:'');
+ const book=skillBooks[featured.slug];
+ $('details').textContent=book.slice(0,4).map(([name],i)=>(i+1)+' · '+name).join('  /  ')+
+  ' | Definitivas · '+book[4][0]+' / '+book[5][0]+' | Pasiva · '+book[6][0];
  if(ultimate)$('details').textContent+=' | Barra roja · '+superMoves[ultimate.kind].name;
  $('start').textContent=trainingMode?'Entrenar':'Combatir';
  $('start').hidden=lanRoom?.role==='guest';

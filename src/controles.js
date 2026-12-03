@@ -1,5 +1,5 @@
-const actionNames=['Izquierda','Derecha','Lanzador','Bloqueo','Golpe','Fuerte','Especial','Dash','Definitiva'];
-const defaultPad=[14,15,0,4,2,3,1,5,7];
+const actionNames=['Izquierda','Derecha','Lanzador','Bloqueo','Golpe','Fuerte','Habilidad 1','Dash','Definitiva','Habilidad 2','Habilidad 3','Habilidad 4'];
+const defaultPad=[14,15,0,4,2,3,1,5,7,6,10,11];
 function defaultControls(){
  return {keyboard:binds.map(row=>row.slice()),pad:binds.map(()=>defaultPad.slice()),firstPad:0};
 }
@@ -10,9 +10,21 @@ function storedControls(){
  const defaults=defaultControls();
  try{
   const c=JSON.parse(localStorage.getItem('smx-controles'));
+  if(c?.keyboard?.every(row=>row.length===9)&&c?.pad?.every(row=>row.length===9)){
+   for(const [device,rows] of Object.entries({keyboard:c.keyboard,pad:c.pad})){
+    rows.forEach((row,i)=>{
+     const used=device==='keyboard'?rows.flat():row;
+     for(const preferred of defaults[device][i].slice(9)){
+      const replacements=device==='keyboard'?defaults.keyboard.flat().slice(9).concat(['Digit4','Digit5','Digit6','Digit0','KeyZ','KeyX','KeyC','KeyV','KeyB']):Array.from({length:64},(_,n)=>n);
+      const value=used.includes(preferred)?replacements.find(code=>!used.includes(code)&&!row.includes(code)):preferred;
+      row.push(value);
+     }
+    });
+   }
+  }
   const validRows=(rows,valid)=>Array.isArray(rows)&&rows.length===2&&rows.every(row=>
    Array.isArray(row)&&row.length===actionNames.length&&row.every(valid)&&new Set(row).size===row.length);
-  if(!c||!validRows(c.keyboard,validKey)||new Set(c.keyboard.flat()).size!==18||
+  if(!c||!validRows(c.keyboard,validKey)||new Set(c.keyboard.flat()).size!==actionNames.length*2||
    !validRows(c.pad,n=>Number.isInteger(n)&&n>=0&&n<64)||![0,1].includes(c.firstPad))return defaults;
   return c;
  }catch{return defaults}

@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Habilidades de los seis luchadores
+
+- Cuatro habilidades activas configurables por personaje, con recargas propias.
+- Rediseño de definitivas y pasivas, efectos por personaje y controles para teclado, mando y LAN.
+- La Duquesa de WordPress conserva su identificador de red y sus datos guardados.
+
 ## Menú de pausa
 
 - La arena ocupa la pantalla durante el combate. Esc abre el menú con

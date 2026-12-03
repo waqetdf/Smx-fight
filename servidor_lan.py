@@ -79,10 +79,10 @@ class Rooms:
                 raise ValueError("Controles de partida inválidos.")
             for event in events:
                 if not (isinstance(event, list) and len(event) == 2 and
-                        type(event[0]) is int and 0 <= event[0] < 9 and type(event[1]) is bool):
+                        type(event[0]) is int and 0 <= event[0] < 12 and type(event[1]) is bool):
                     raise ValueError("Control de partida inválido.")
             held = body.get("held", [])
-            if not isinstance(held, list) or len(held) > 9 or not all(type(key) is int and 0 <= key < 9 for key in held):
+            if not isinstance(held, list) or len(held) > 12 or not all(type(key) is int and 0 <= key < 12 for key in held):
                 raise ValueError("Estado de controles inválido.")
             room["held"] = held
             room["events"] = (room["events"]+events)[-128:]

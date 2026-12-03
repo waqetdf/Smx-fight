@@ -1,5 +1,5 @@
 const trainingSettings={behavior:'idle',infiniteEnergy:false};
-const trainingButtons=['←','→','Lanzador','Cubre','Golpe','Fuerte','Especial','Dash','Definitiva'];
+const trainingButtons=['←','→','Lanzador','Cubre','Golpe','Fuerte','Especial','Dash','Definitiva','Habilidad 2','Habilidad 3','Habilidad 4'];
 function beginTraining(){
  match.phase='play';match.wait=0;
  match.p[0].x=W/2-48;match.p[1].x=W/2+48;
@@ -26,6 +26,7 @@ function refillTrainingEnergy(){
  const player=match.p[0];
  if(!player.ultimate)player.power=maxEnergy;
  player.nextSpecialAt=player.nextDashAt=match.age;
+ player.skillAt=[0,0,0,0];
  if(player.ultimate)player.nextSuperAt=match.age;
 }
 function recordTrainingControl(code){

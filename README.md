@@ -68,7 +68,7 @@ Para un especial con reglas totalmente nuevas, añade su comportamiento en el mo
 Joestar y su Stand comparten los controles. Joestar se mueve y se defiende,
 mientras el Stand flota pegado a su hombro y ejecuta todos los golpes,
 el lanzador, el combo aéreo y el contraataque. Los rivales tienen que alcanzar
-a Joestar para hacerle daño. Ráfaga Esmeralda tiene 3,75 segundos de recarga.
+a Joestar para hacerle daño. Sus habilidades incluyen un proyectil rosa, una ráfaga del Stand, un análisis y un destello.
 Las hojas de sprites aportan 16 poses para Joestar y 18 para el Stand.
 `standAnchors` mantiene al Stand junto a Joestar. Al bloquear, el Stand se
 coloca delante de él.
@@ -77,62 +77,31 @@ Puedes enlazar **Fuerte → Lanzador** si el golpe fuerte conecta.
 Después del lanzador hay un segundo para iniciar la cadena aérea. Los
 golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 
-## Definitivas
+## Habilidades y definitivas
 
-Pulsa **R** (J1) o **I** (J2 con teclado compartido) cuando la barra de
-energía esté llena. En LAN ambos equipos usan **R**. La definitiva consume
-100 de energía y dura hasta el final de la partida, entre asaltos incluidos.
-Los luchadores comienzan cada asalto con 220 puntos de vida. Por defecto
-los asaltos terminan por KO y el marcador muestra ∞. En **Ajustes → Límite
-de tiempo** puedes elegir 60, 90 o 120 segundos por asalto para la siguiente
-partida. Al agotarse el tiempo, vence quien tenga más vida. En LAN se usa
-la configuración del anfitrión.
+Cada luchador tiene cuatro habilidades activas con recarga, dos definitivas y
+una pasiva. Debajo de la vida aparecen las cuatro recargas, el dash, el
+superataque y la pasiva. Los nombres se muestran en el selector y en el HUD.
+En el modo local, la primera habilidad mantiene **H** para J1 y **L** para J2.
+Las habilidades 2–4 usan **1 / 2 / 3** para J1 y **7 / 8 / 9** para J2.
+En LAN ambos equipos usan los controles de J1. Pulsa **Esc** y entra en
+**Controles** para reasignar teclas y mandos.
 
-Debajo de la vida aparecen los círculos de recarga del especial, el dash
-y el superataque. El especial está disponible desde el inicio y tarda entre
-2,5 y 4,5 segundos en recargarse según el luchador. El superataque empieza a
-recargarse al activar la definitiva y se vuelve a recargar cada vez que se
-usa. Su recarga base es de 12 segundos. Cuando su círculo esté listo, pulsa
-el mismo botón de la definitiva para usarlo.
+La primera definitiva consume 100 puntos de energía y dura hasta el final de
+la partida. Tras activarla se desbloquea el superataque, que usa el mismo botón
+y tiene su propia recarga. Redención Shodan, Rueda de los ODS, Siguiente token
+y Aluvión de tokens conservan sus mecánicas. Los libros de Java, los rayos DHCP
+y el dominio WordPress tienen efectos persistentes durante la partida.
+El remate aéreo de Shodan mantiene sus seis cortes y el aterrizaje envainado.
 
-- Alquimista del DNS — **Zona de Propagación**. Activa tres nodos en secuencia.
-- Cisco Man — **Rueda de los ODS**. Recorre los 17 sectores, uno cada cinco segundos
-  de combate. Sus efectos persistentes se acumulan hasta el final de la
-  partida. Las bonificaciones instantáneas solo se conceden al desbloquear
-  el sector por primera vez. La mitad inferior de la rueda queda visible en el
-  borde superior de la arena. Los iconos en español se incluyen sin conexión.
-  [Fuente de los iconos ODS](https://open-sdg.org/translations-un-sdg/).
-- Condesa WordPress — **Reino de Bloques**. Alterna un santuario que la cura y
-  un bloque que drena al rival.
-- Java Smasher — **Compilación en caliente**. Conecta un Golpe y un Fuerte
-  y haz un dash en cualquier orden. El siguiente Fuerte gasta la mejora y gana
-  alcance y daño. Las tres luces del traje muestran el progreso.
-- Juanan — **Redención Shodan**. Se quita la capa con invulnerabilidad y mantiene
-  la forma de Shodan, con katana roja y estelas carmesí, hasta el final de la partida.
-- Joestar — **Siguiente token**. El Stand observa las cuatro últimas acciones
-  terrestres del rival. Si alguna se repite, muestra la más frecuente como
-  predicción. Si la siguiente acción coincide, el Stand genera un proyectil
-  esmeralda que se puede esquivar o bloquear. Cambiar de acción invalida la
-  predicción. La lectura vuelve a activarse tras una breve pausa.
+Las constantes de daño, alcance, recarga y duración se pueden ajustar en
+`src/habilidades.js` y `src/definitivas.js`. Cada carpeta de personaje
+contiene una hoja `habilidades.png` de siete filas, una por habilidad, con
+un icono y cinco fotogramas de efecto por fila. Las poses de contacto están
+en `habilidades-poses.webp`. Juanan tiene además `habilidades-shodan.webp`.
 
-El choque simultáneo y el remate de un combo aéreo separan a los dos
-luchadores. En el remate, el atacante retrocede y el rival sale despedido
-en diagonal hacia el suelo.
-
-### Superataques
-
-Cada superataque tiene cinco poses propias: preparación, aproximación,
-impacto, salida y recuperación. En el caso de Joestar, se anima el Stand.
-
-- **Colapso de dominios** (Alquimista del DNS). Envía un orbe orbital de gran tamaño.
-- **Descarga 255** (Cisco Man). Lanza un relámpago de gran velocidad.
-- **Edicto de la corona** (Condesa WordPress). Golpea el suelo y levanta columnas.
-- **Ruptura de núcleo** (Java Smasher). Embiste con ambos guanteletes.
-- **Corte fuera del tiempo** (Juanan). Desenvaina y encadena cortes de largo alcance.
-- **Aluvión de tokens** (Joestar Calvenstein). Si conecta, bloquea brevemente los controles
-  de los dos jugadores. El Stand desencadena cinco ráfagas superpuestas de
-  puños espectrales, con poco daño por golpe. Al terminar la última, los
-  dos recuperan el control.
+Los asaltos terminan por KO por defecto. El anfitrión puede elegir un límite
+de 60, 90 o 120 segundos en **Ajustes** antes de iniciar la partida.
 
 ## Sonido
 
@@ -162,7 +131,7 @@ En partidas locales puedes usar dos mandos, o asignar el primer mando a
 **Jugador 2** para que J1 juegue con teclado. En solitario, entrenamiento
 y LAN, el primer mando controla al jugador local. Con un mando de diseño
 estándar, la cruceta o el stick mueven, A/✕ lanza, X/□ es golpe, Y/△ es fuerte,
-B/○ es especial, LB/L1 bloquea, RB/R1 hace dash y RT/R2 activa la definitiva.
+B/○ activa la habilidad 1, LT/L2 la 2, el clic del stick izquierdo la 3 y el del derecho la 4. LB/L1 bloquea, RB/R1 hace dash y RT/R2 activa la definitiva.
 
 
 ## Marcha por piezas

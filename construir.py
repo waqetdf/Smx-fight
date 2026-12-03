@@ -140,6 +140,19 @@ def load_character(folder, embed=True):
             portrait=data_url(portrait, "image/webp",
                               lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed),
         )
+        skill_atlas = folder / "habilidades.png"
+        require(skill_atlas.is_file(), "Falta la hoja de sprites de habilidades")
+        profile["skillAtlas"] = data_url(skill_atlas, "image/png", lambda data:
+                                         data.startswith(PNG) and data[16:24] ==
+                                         b"\x00\x00\x00\xc0\x00\x00\x00\xe0", embed)
+        idle_sprite = folder / "sprites" / (aliases.get(idle, idle) + ".png")
+        profile["skillBodyHeight"] = int.from_bytes(idle_sprite.read_bytes()[20:24], "big")
+        for key, name in (("skillBodyAtlas", "habilidades-poses.webp"),
+                          ("skillShodanAtlas", "habilidades-shodan.webp")):
+            atlas = folder / name
+            if atlas.is_file():
+                profile[key] = data_url(atlas, "image/webp", lambda data:
+                                        data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed)
         form_directory = folder / "shodan"
         if form_directory.is_dir():
             forms = json.loads((form_directory / "frames.json").read_text(encoding="utf-8"))
@@ -176,8 +189,7 @@ def load_character(folder, embed=True):
                 frame["src"] = data_url(form_directory / (name + ".png"), "image/png",
                                         lambda data: data.startswith(PNG) and
                                         data[16:24] == dimensions, embed)
-            idle_sprite = folder / "sprites" / (aliases.get(idle, idle) + ".png")
-            canvas["referenceHeight"] = int.from_bytes(idle_sprite.read_bytes()[20:24], "big")
+            canvas["referenceHeight"] = profile["skillBodyHeight"]
             profile["shodanFrames"] = [forms.get(name) for name in POSES]
             profile["shodanReveal"] = forms["transform-reveal"]
             profile["shodanExtraFrames"] = {name: forms[name] for name in extras}
@@ -294,7 +306,7 @@ def build_script(roster, lan=False):
         for number in range(1, 18)
     ]
     script = "\n".join((src / part).read_text(encoding="utf-8")
-                       for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
+                       for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
     return (script.replace("__FIGHTERS__", data, 1)
             .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
             .replace("__LAN_ENABLED__", "true" if lan else "false", 1))

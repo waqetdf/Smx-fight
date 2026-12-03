@@ -5,13 +5,15 @@ function beginRound(){
  const previous=match.p;
  match.p=match.ids.map((id,i)=>{
   const p=player(id,i), old=previous?.[i];
+  p.roundStart=match.age;p.saiUsed=old?.saiUsed;
+  if(kit(p)?.[6][1]==='client'&&old?.lostRound){p.healthCap=maxHealth*1.25;p.health=p.healthCap;}
   if(old?.ultimate){
-   p.power=old.power;p.nextSuperAt=old.nextSuperAt;
+   p.power=old.power;p.nextSuperAt=old.nextSuperAt;p.booksHit=old.booksHit;
    p.ultimate={...old.ultimate};
    if(p.ultimate.kind==='stand')Object.assign(p.ultimate,predictionState());
   }
   return p;
- });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.shodanFinisher=null;match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.timer=match.timeLimit?match.timeLimit*60:null;match.shake=0;match.roundResult='';clearInput();hud();
+ });match.shots=[];match.fx=[];match.hitFX=[];match.finisherFX=[];match.slamFX=[];match.tokenBarrage=null;match.shodanFinisher=null;match.zones=[];match.hitStop=0;match.motionFX=[];match.perfectFX=[];match.clash=null;match.priority=null;match.slowUntil=0;match.slowTint='#ffdf8790';match.phase='intro';match.wait=105;match.timer=match.timeLimit?match.timeLimit*60:null;match.shake=0;match.roundResult='';clearInput();hud();
 }
 function start(ids){
  resetFpsMeter();
@@ -93,10 +95,11 @@ const attackKeys=new Map(binds.flatMap((group,i)=>[[group[4],[i,'light']],[group
 const dashKeys=new Set(binds.map(group=>group[7]));
 const jumpKeys=new Set(binds.map(group=>group[2]));
 const ultimateKeys=new Set(binds.map(group=>group[8]));
+const skillInputs=new Set();
 const guardKeys=new Set(binds.map(group=>group[3]));
 function clearActionInputs(){
  for(const queue of attackInputs)queue.length=0;
- dashInputs.clear();jumpInputs.clear();guardInputs.clear();ultimateInputs.clear();
+ dashInputs.clear();jumpInputs.clear();guardInputs.clear();ultimateInputs.clear();skillInputs.clear();
 }
 function clearInput(){releaseLocalControls();keys.clear();clearActionInputs()}
 function pressControl(code){
@@ -106,7 +109,8 @@ function pressControl(code){
   if(command){
    const [i,type]=command;
    if(attackInputs[i].length<4)attackInputs[i].push(type);
-  }else if(dashKeys.has(code))dashInputs.add(code);
+  }else if(binds.some(row=>skillKeys.some(i=>row[i]===code)))skillInputs.add(code);
+  else if(dashKeys.has(code))dashInputs.add(code);
   else if(ultimateKeys.has(code))ultimateInputs.add(code);
   else if(jumpKeys.has(code))jumpInputs.add(code);
   else if(guardKeys.has(code))guardInputs.set(code,Math.min(2,(guardInputs.get(code)??0)+1));
@@ -150,9 +154,10 @@ window.addEventListener('blur',()=>{
  }
  clearInput();
 });
-for(const labels of [['←','→','Lanzador','Cubre'],['Golpe','Fuerte','Especial','Dash','Definitiva']]){
+const touchLabels=['←','→','Lanzador','Cubre','Golpe','Fuerte','Especial','Dash','Definitiva','Hab. 2','Hab. 3','Hab. 4'];
+for(const labels of [touchLabels.slice(0,4),touchLabels.slice(4)]){
  const row=document.createElement('div');$('touch').append(row);
- labels.forEach(label=>{const i=['←','→','Lanzador','Cubre','Golpe','Fuerte','Especial','Dash','Definitiva'].indexOf(label), button=document.createElement('button');button.textContent=label;row.append(button);
+ labels.forEach(label=>{const i=touchLabels.indexOf(label), button=document.createElement('button');button.textContent=label;row.append(button);
  button.onpointerdown=e=>{e.preventDefault();button.setPointerCapture(e.pointerId);localControl(binds[0][i],'touch-'+e.pointerId,true)};
  button.onlostpointercapture=button.onpointerup=button.onpointercancel=e=>localControl(binds[0][i],'touch-'+e.pointerId,false);
  });
@@ -205,14 +210,14 @@ const airMoves={
  heavy:pacedMove({start:9,end:29,range:129,damage:14,pose:21,drive:2.4,height:69,landing:12,above:133},13,7)
 };
 function phasing(p){return !!p.dodge&&p.dodge.frame<=dashSpeeds.length}
-function invulnerable(p){return shodanTransforming(p)||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
+function invulnerable(p){return shodanTransforming(p)||activeStatus(p,'sai')||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
 function blockCounterReady(p){return (p.blockCounterUntil??0)>match.age}
 function startDash(p,direction){
  p.nextDashAt=match.age+dashRecharge;
  p.guardTap=undefined;p.guardRecoveryUntil=0;p.guardLockUntil=0;p.blockCounterUntil=0;
  p.dodge={direction,frame:0,origin:p.x,queued:[],special:false,perfect:false,air:p.y<0};p.walk=0;p.moveVelocity=0;p.guard=false;
  motionBurst(p,'dash',direction);
- compileAction(p,'dash');observeAction(p,'dash');
+ observeAction(p,'dash');
  soundEffect('dash',p.x);
 }
 function advanceDash(p,commands,special){
@@ -228,12 +233,12 @@ function advanceDash(p,commands,special){
  dash.frame++;
  p.x+=dash.direction*(dashSpeeds[dash.frame-1]??0);
  const canRush=perfectReady(p)&&dash.queued.length;
- const canSpecial=dash.special&&specialReady(p);
+ const canSpecial=dash.special&&skillAvailable(p,0);
  if(canRush||dash.frame>=dashCancelFrame&&(dash.queued.length||canSpecial)){
   p.dodge=null;
   if(canRush)launchRush(p);
   else if(dash.queued.length)attack(p,dash.queued[0],0,dash.queued.slice(1));
-  else attack(p,'special');
+  else playTechnique(p,0);
  }else if(dash.frame>=dashDuration)p.dodge=null;
 }
 function perfectDash(p,opponent){
@@ -272,19 +277,26 @@ const clamp=(x,lo,hi)=>Math.max(lo,Math.min(x,hi));
 const hudPlayers=[0,1].map(i=>Object.fromEntries(
  ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
-const hudAbilities=[0,1].map(i=>['special','dash','super'].map(key=>({
+const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
  ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
 })));
-function hudAbility(ui,name,icon,color,remaining,duration){
+function hudSkillArt(ui,p,row){
+ if(ui.atlas===p.id)return;
+ ui.atlas=p.id;
+ ui.icon.className='skill-atlas-icon';
+ ui.icon.style.setProperty('--icon-atlas','url('+p.f.skillAtlas+')');
+ ui.icon.style.setProperty('--icon-row',String(row*100/6)+'%');
+}
+function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
  const state=remaining===null?'locked':remaining>0?'cooling':'ready';
  if(ui.ring.dataset.state!==state)ui.ring.dataset.state=state;
  const fill=remaining===null?0:Math.round(clamp(1-remaining/duration,0,1)*100);
  if(ui.fill!==fill){ui.fill=fill;ui.ring.style.setProperty('--ready',fill+'%')}
  if(ui.color!==color){ui.color=color;ui.ring.style.setProperty('--ability-color',color)}
  hudText(ui.icon,icon);
- const seconds=remaining>0?String(Math.ceil(remaining/60)):'';
+ const seconds=remaining>0&&timer?String(Math.ceil(remaining/60)):'';
  hudText(ui.time,seconds);
- const label=name+' · '+(seconds?seconds+' s':state==='locked'?'Requiere definitiva':'Listo');
+ const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
 const hudClock=$('clock');
@@ -299,16 +311,28 @@ function hud(){
  match.p.forEach((p,i)=>{
   const ui=hudPlayers[i], remaining=dashRemaining(p), u=activeUltimate(p);
   hudText(ui.name,p.f.name);
-  hudBar(ui.hp,p.health/maxHealth*100);
+  hudBar(ui.hp,p.health/roundHealth(p)*100);
   hudBar(ui.meter,p.power/maxEnergy*100);
   ui.energy.hidden=!!p.ultimate;
-  const [special,dash,superAttack] = hudAbilities[i];
-  const [specialIcon,superIcon]=abilityIcons[p.f.slug]??['✦','✶'];
+  const [special,skill2,skill3,skill4,dash,firstUltimate,superAttack,passive] = hudAbilities[i];
+  const [,superIcon]=abilityIcons[p.f.slug]??['✦','✶'];
   const final=ultimateInfo(p);
-  hudAbility(special,p.f.special,specialIcon,fighterColor(p),Math.max(0,(p.nextSpecialAt??0)-match.age),specialRecharge(p));
+  const book=kit(p);
+  for(const [slot,icon] of [special,skill2,skill3,skill4].entries()){
+   const [name,,mark,seconds]=book[slot];
+   const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
+   hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
+   hudSkillArt(icon,p,slot);
+  }
+  hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
+  hudSkillArt(passive,p,6);
+  hudText(passive.time,String(p.idleStacks||p.lungStacks||p.tcp||''));
+  hudAbility(firstUltimate,book[4][0],book[4][2],'#ffe19f',p.ultimate?0:maxEnergy-p.power,maxEnergy,'',false);
+  hudSkillArt(firstUltimate,p,4);
   hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
-  hudAbility(superAttack,final?superMoves[final.kind].name:'Superataque',superIcon,'#ff836b',
-   p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,superRecharge);
+  hudAbility(superAttack,final?superMoves[final.kind].name:'Superataque',book[5][2]??superIcon,'#ff836b',
+   p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,book[5][3]*60);
+  hudSkillArt(superAttack,p,5);
   hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
    superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
@@ -324,7 +348,7 @@ function input(index,p,q){
  if(index===1&&match.training)return trainingInput(p);
  if(index===0||local){
   const b=binds[index];
-  return [keys.has(b[0]),keys.has(b[1]),jumpInputs.has(b[2]),keys.has(b[3]),attackInputs[index].slice(),keys.has(b[6]),dashInputs.has(b[7]),guardInputs.get(b[3])??0,ultimateInputs.has(b[8])];
+  return [keys.has(b[0]),keys.has(b[1]),jumpInputs.has(b[2]),keys.has(b[3]),attackInputs[index].slice(),keys.has(b[6]),dashInputs.has(b[7]),guardInputs.get(b[3])??0,ultimateInputs.has(b[8]),skillKeys.findIndex(i=>skillInputs.has(b[i]))];
  }
  const dist=Math.abs(q.x-p.x);
  if(--p.ai<=0){p.ai=13+Math.random()*18;p.choice=Math.random()}
@@ -343,26 +367,29 @@ function input(index,p,q){
   &&q.attack.t===q.attack.data.start-2&&p.choice<.16;
  return [advance&&p.face<0||retreat&&p.face>0,advance&&p.face>0||retreat&&p.face<0,
  p.choice>.95&&dist<=112&&!a&&!q.attack,cover,commands,
- p.choice>.86&&dist<390&&specialReady(p),evade,chainTap||(cover&&!p.guard&&!p.stun),p.choice>.7&&(ultimateReady(p)||superReady(p)&&dist<230)];
+ p.choice>.86&&dist<390,evade,chainTap||(cover&&!p.guard&&!p.stun),p.choice>.7&&(ultimateReady(p)||superReady(p)&&dist<230)];
 }
 function burst(x,y,color,n=18){
  for(let j=0;j<n;j++){const a=Math.random()*Math.PI*2,s=2+Math.random()*10;match.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:14+Math.random()*15,color})}
 }
-function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,compiledHit=false){
+function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,noStun=false,group){
  const block=!unblockable&&q.guard&&q.face===-dir;
  if(block&&q.perfectBlockAge===match.age)return;
  if(block&&q.guardTap!==undefined&&match.age-q.guardTap<q.guardTapWindow){
   perfectBlock(q,dir);return;
  }
+ if(block&&activeStatus(q,'debug')){q.status.debug=0;setStatus(q,'debugReady',300)}
  if(block){
   q.guardImpact=match.age;
   q.guardRecoveryUntil=Math.max(q.guardRecoveryUntil??0,match.age+8);
   q.guardTap=undefined;
  }
- q.health=clamp(q.health-ultimateDamageModifier(p,q,amount*p.f.power*(block?.22:1),block),0,maxHealth);
+ applyHealth(q,ultimateDamageModifier(p,q,skillDamage(p,q,amount,block,attackType,group)*p.f.power*(block?.22:1),block));
  addPower(q,block?9:13);addPower(p,8);
  if(!block&&hasOds(p,7)&&!specialReady(p))p.nextSpecialAt=Math.max(match.age,p.nextSpecialAt-24);
- if(!block&&!compiledHit)compileAction(p,attackType);
+ if(noStun||activeStatus(q,'sande')||activeStatus(q,'sai')||q.attack?.armored){
+  burst(q.x,floor+q.y-110,fighterColor(p),5);return;
+ }
  q.stun=Math.max((q.guardLockUntil??0)-match.age,block?8:linked?35:15);
  q.flash=block?0:8;q.v=dir*(block?3.5:linked?3:8);
  if(!block){
@@ -465,22 +492,27 @@ function updateShodanFinisher(){
  finishRoundIfNeeded();
 }
 function resolveContacts(contacts){
- if(contacts[0].length&&contacts[1].length){clash();return}
+ if(contacts[0].length&&contacts[1].length&&!match.p.some(p=>p.attack?.armored)){clash();return}
  for(const [i,hits] of contacts.entries()){
   if(!hits.length)continue;
   match.priority={index:i,until:match.age+11};
   const source=match.p[i], target=match.p[1-i];
   for(const hit of hits){
-   if(interruptCombo(source,target,hit))continue;
+   if(invulnerable(target))continue;
+   if(!activeStatus(source,'nonrepudiation')&&interruptCombo(source,target,hit))continue;
    const guarded=!hit.unblockable&&target.guard&&target.face===-hit.dir;
+   if(!guarded&&activeStatus(source,'nonrepudiation'))source.status.nonrepudiation=0;
    if(!guarded&&hit.superHit&&source.f.kind==='stand'){
     beginTokenBarrage(i,hit.amount,hit.dir);
     return;
    }
-   damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.compiled);
+   damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.noStun,hit.group);
+   if(!guarded&&hit.technique&&target.health>0&&!target.attack?.armored&&!activeStatus(target,'sande'))techniqueHit(source,target,hit);
    if(guarded)continue;
+   if(hit.debugPush&&!target.attack?.armored)target.v=hit.dir*15;
    if(hit.attackType==='heavy'&&target.y===0&&source.attack?.type==='heavy')source.attack.hitAt=source.attack.t;
-   if(hit.superHit){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
+   if(hit.superHit&&!hit.noStun&&!target.attack?.armored&&!activeStatus(target,'sande')){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
+   if(activeStatus(target,'sande')||target.attack?.armored)continue;
    if(hit.airFinisher){
     if(shodanRevealed(source)){beginShodanFinisher(i,hit.dir);return}
     const x=(source.x+target.x)/2, y=floor+(source.y+target.y)/2-111;
@@ -534,7 +566,9 @@ function attack(p,type,step=0,queued=[]){
   data={...data,range:data.range+shodanAttackReach(p,'special'),end:Math.max(data.end,data.start+27),
    dashFrames:15,dashSpeed:13,unblockable:true};
  }
- data=compiledHeavy(p,data,type);
+ if(type==='heavy')data.debugHeavy=true;
+ if(type==='light'||type==='heavy')data.basic=true;
+ passiveAttack(p,data);
  if(type==='special'){p.nextSpecialAt=match.age+specialRecharge(p);soundEffect('special',p.x)}
  p.walk=0;p.moveVelocity=0;
  p.attack={type,data,t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
@@ -556,6 +590,7 @@ function launchAttack(p,previousHeavy=null){
   data.comboLauncher=true;
  }
  p.walk=0;p.moveVelocity=0;
+ passiveAttack(p,data);
  p.attack={type:'launcher',data,t:0,done:false,step:null,queued:[],started:match.age};
  observeAction(p,'launcher');
 }
@@ -568,6 +603,7 @@ function airAttack(p,type){
  const data={...move,pose,range:Math.max(move.range+(p.f.attackReach?.air??0)+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)+shodanAttackReach(p,'air')};
  if(p.airChain.count===2&&p.f.standSprites?.['air-second'])data.standPose='air-second';
  p.airChain.stolen=false;
+ passiveAttack(p,data);
  p.attack={type:finisher?'air-finisher':'air-'+type,data,t:0,done:false,step:null,queued:[],started:match.age};
 }
 function advanceAirHit(source,target,direction,distance){
@@ -599,7 +635,7 @@ function motionBurst(p,type,dir=p.face){
 function travel(p,dx){
  const airborne=p.y<0||p.vy<0;
  const oldStep=p.walk;
- const relative=dx*p.face, aim=dx*p.f.speed*(relative<0?.85:1)*(airborne?.82:1)*(hasOds(match.p[p===match.p[0]?1:0],13)?.68:1);
+ const relative=dx*p.face, aim=dx*p.f.speed*(activeStatus(p,'slowed')?.65:1)*(activeStatus(p,'hindered')?.75:1)*(1-(p.lungStacks??0)*.03)*(relative<0?.85:1)*(airborne?.82:1)*(hasOds(match.p[p===match.p[0]?1:0],13)?.68:1);
  p.moveVelocity=(p.moveVelocity??0)+(aim-(p.moveVelocity??0))*(airborne?.38:.62);
  if(Math.abs(p.moveVelocity)<.1)p.moveVelocity=0;
  p.x+=p.moveVelocity;
@@ -656,12 +692,13 @@ function defenseFrame(p,a){
  if(step===lastStrike)return data.start+(type==='heavy'?23:21);
  if(type==='rush')return data.start+8;
  if(type==='super')return data.start+17;
+ if(type==='technique'&&data.dashFrames)return data.start+data.dashFrames+1;
  if(type==='special')return data.start+(p.f.kind==='dash'?(data.dashFrames??9)+1:8);
  return data.start+(a.done?2:5);
 }
 function finishRoundIfNeeded(){
  if(match.training){
-  for(const p of match.p){if(p.health<=0)p.health=maxHealth}
+  for(const p of match.p){if(p.health<=0)p.health=roundHealth(p)}
   return;
  }
  const [first,second]=match.p;
@@ -670,7 +707,7 @@ function finishRoundIfNeeded(){
   const won=first.health===second.health?-1:Number(second.health>first.health);
   if(won>=0)match.wins[won]++;
   match.p.forEach((p,i)=>{
-   p.down=p.health<=0||(won>=0&&i!==won);
+   p.lostRound=won>=0&&i!==won;p.down=p.health<=0||p.lostRound;
    if(p.down&&!p.slam&&!(p.ejectionUntil>match.age))p.vy=-4;
    p.guard=false;p.attack=null;p.dodge=null;p.perfectUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;p.walk=0;p.flash=0;
   });
@@ -744,14 +781,18 @@ function update(){
  const inputs=match.p.map((p,i)=>input(i,p,match.p[1-i]));
  clearActionInputs();
  for(const [i,p] of match.p.entries()){
-  const commands=inputs[i][4];
+  const commands=inputs[i][4].filter(order=>order!==restrictions(p));
   if(commands.length&&p.y<0&&!p.stun&&p.airChain?.until>=match.age&&match.p[1-i].y<0){
    airAttack(p,commands[0]);
   }
  }
  match.p.forEach((p,i)=>{
-  const [left,right,jump,guard,commands,special,dash,guardPressed,ultimate]=inputs[i];
+  const [left,right,jump,guard,orders,special,dash,guardPressed,ultimate,chosen]=inputs[i];
+  const restricted=restrictions(p),commands=orders.filter(order=>order!==restricted);
+  const slot=chosen>=0?chosen:(i===1&&!local&&special?Math.min(3,Math.floor((p.choice-.86)*29)):null);
   if(shodanTransforming(p))return;
+  if(slot===1&&p.backup&&p.health>0&&restricted!==1&&!(p.disabledSkill?.slot===1&&p.disabledSkill.until>match.age)){returnBackup(p);return}
+  if(activeStatus(p,'paralyzed')){p.guard=false;p.walk=0;advanceJump(p);return}
   const preciseGuard=Number(guardPressed)===1&&match.age-(p.lastGuardPress??-Infinity)>=guardTapInterval;
   if(guardPressed){
    p.lastGuardPress=match.age;
@@ -769,7 +810,7 @@ function update(){
   if(dash&&dashReady(p)&&canPrepareDefense&&a.t+4>=defenseFrame(p,a)){
    p.defenseDashUntil=match.age+4;
   }
-  const wantsDash=dash||p.defenseDashUntil>=match.age;
+  const wantsDash=restricted!=='dash'&&(dash||p.defenseDashUntil>=match.age);
   const dashAvailable=wantsDash&&dashReady(p);
   const canEndAttack=canPrepareDefense&&a.t>=defenseFrame(p,a);
   const dashCancel=canEndAttack&&dashAvailable;
@@ -799,17 +840,20 @@ function update(){
   if(canCounter)launchBlockCounter(p);
   else if(canDash){
    p.stun=0;p.v=0;p.defenseDashUntil=0;
-   startDash(p,dx||p.face);advanceDash(p,commands,special);
+   startDash(p,dx||p.face);advanceDash(p,commands,false);
   }else if(p.stun||guardLocked){
    p.stun=Math.max(0,p.stun-1);p.walk=0;p.moveVelocity=0;
-  }else if(p.dodge)advanceDash(p,commands,special);
+  }else if(p.dodge){
+   if(slot===0&&skillAvailable(p,0))p.dodge.special=true;
+   if(!activeStatus(p,'slowed')||match.age%3!==0)advanceDash(p,commands,false);
+  }
   else if(!a&&!p.guard){
    if(!suspended)travel(p,dx);
    if(p.y===0){
     if(ultimate&&superReady(p))launchSuper(p);
     else if(ultimate&&ultimateReady(p))activateUltimate(p);
-    else if(jump)launchAttack(p);
-    else if(special&&specialReady(p))attack(p,'special');
+    else if(jump&&restricted!=='launcher')launchAttack(p);
+    else if(slot!==null&&(skillAvailable(p,slot)))playTechnique(p,slot);
     else if(commands.length){
      if(perfectReady(p))launchRush(p);
      else attack(p,commands[0],0,commands.slice(1,lastStrike+1));
@@ -825,7 +869,12 @@ function update(){
   const a=p.attack;
   if(!a)continue;
   const d=a.data;
-  a.t++;
+  if(activeStatus(p,'paralyzed')){a.slowFrame=true;continue}
+  if(activeStatus(p,'slowed')&&a.t+1!==a.data.start){
+   p.skillSlowTick=(p.skillSlowTick??0)+1;
+   if(p.skillSlowTick%3===0){a.slowFrame=true;continue}
+  }
+  a.slowFrame=false;a.t++;
   if(d.drive&&!d.landing&&a.t<=d.start&&(a.type!=='super'||a.t>=d.start-9)){
    const distance=a.type==='super'||d.comboLauncher?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):d.drive;
    p.x=clamp(p.x+p.face*Math.min(d.drive,distance),52,W-52);
@@ -835,15 +884,15 @@ function update(){
    const space=Math.max(0,(target.x-p.x)*p.face-72);
    p.x+=p.face*Math.min(space,4+d.drive);
   }
-  if(a.type==='special'&&p.f.kind==='dash'&&a.t>=d.start&&a.t<d.start+(d.dashFrames??9))
+  if((a.type==='special'&&p.f.kind==='dash'||d.dashFrames)&&a.t>=d.start&&a.t<d.start+(d.dashFrames??9))
    p.x=clamp(p.x+p.face*(d.dashSpeed??11),52,W-52);
  }
  separateFighters();faceOpponent();
  match.p.forEach((p,i)=>{
-  const a=p.attack;if(!a)return;
+  const a=p.attack;if(!a||a.slowFrame)return;
   const q=match.p[1-i], d=a.data;
   if(a.t===d.start){
-   if(d.compiled){match.shake=12;burst(p.x+p.face*120,floor+p.y-108,'#ddff89',22);soundEffect('heavy',p.x)}
+   if(d.technique)techniqueStart(p,q,d.technique);
    if(a.type==='super'){
     match.shake=d.grounded?21:15;burst(p.x+p.face*90,floor+p.y-d.height,fighterColor(p),29);
     soundEffect('super',p.x);
@@ -852,14 +901,14 @@ function update(){
    if(d.speed){
     const superHit=a.type==='super', kind=superHit?'super-'+p.f.kind:p.f.kind;
     match.shots.push({owner:i,x:p.x+p.face*56,y:floor+p.y-114,v:p.face*d.speed*(hasOds(p,8)?1.4:1),
-     d,color:fighterColor(p),kind,superHit,until:d.flight?match.age+d.flight:undefined});
+     d,color:fighterColor(p),kind,superHit,technique:d.technique,group:a.started,until:d.flight?match.age+d.flight:undefined});
    }
    else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),fighterColor(p),9);if(a.type!=='super')soundEffect(a.type==='launcher'?'launcher':'swing',p.x)}
   }
   const relativeY=q.y-p.y;
   const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
   const reach=d.range&&vertical&&!a.done&&a.t>=d.start
-   &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):4);
+   &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):d.dashFrames?d.dashFrames-1:4);
   if(!reach||(d.landing&&q.y===0))return;
   const actual=(q.x-p.x)*p.face>=-8&&Math.abs(q.x-p.x)<=d.range;
   if(invulnerable(q)){
@@ -872,13 +921,19 @@ function update(){
    a.done=true;
    contacts[i].push({amount:d.damage,dir:p.face,linked:(a.step!=null&&a.step<lastStrike)||(!!d.landing&&!d.unblockable),
     followup:a.step>0||!!d.landing||d.comboLauncher,launcher:a.type==='launcher',air:!!d.landing,
-    attackType:a.type,compiled:d.compiled,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable});
+    attackType:a.type,group:a.started,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable,technique:d.technique,noStun:d.noStun,debugPush:d.debugPush});
   }
  });
  match.shots=match.shots.filter(s=>{
   if(s.until!==undefined&&match.age>=s.until)return false;
   const lastX=s.x;
   s.x+=s.v;const q=match.p[1-s.owner];
+  if(match.zones?.some(z=>z.kind==='fan'&&!z.visualOnly&&z.until>match.age&&z.owner!==s.owner&&Math.abs(z.x-s.x)<27&&(z.until=match.age)))return false;
+  if(s.technique==='pink'){
+   s.vy=(s.vy??-3)+.38;s.y+=s.vy;
+   if(s.y>=floor-14){if(s.bounced)return false;s.y=floor-14;s.vy=-4;s.bounced=true}
+  }
+  if(activeStatus(q,'confidential')&&Math.abs(q.x-s.x)<36+s.d.radius){q.status.confidential=0;return false}
   if(s.evaded)return s.x>-80&&s.x<W+80;
   const withinX=x=>Math.abs(s.x-x)<36+s.d.radius;
   const withinY=Math.abs(s.y-(floor+q.y-105))<66+s.d.radius;
@@ -886,13 +941,14 @@ function update(){
    const origin=q.dodge.origin, toward=(origin-lastX)*s.v>=0;
    if(withinY&&(withinX(q.x)||(toward&&withinX(origin)))&&perfectDash(q))s.evaded=true;
   }else if(!invulnerable(q)&&withinY&&withinX(q.x)){
-   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v),superHit:s.superHit});return false;
+   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v),superHit:s.superHit,technique:s.technique,attackType:s.technique??'projectile',group:s.group});return false;
   }
   return s.x>-80&&s.x<W+80;
  });
  resolveContacts(contacts);
  if(match.tokenBarrage||match.shodanFinisher){hud();return}
  updateUltimates();
+ skillRoundTick();
  for(const [i,p] of match.p.entries()){
   const a=p.attack;
   if(!a)continue;
