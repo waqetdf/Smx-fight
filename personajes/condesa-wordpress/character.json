@@ -199,5 +199,51 @@
     "hips": 0.58,
     "armOffset": 0.19,
     "turn": 2
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "xampp",
+        "name": "Iniciar XAMPP",
+        "icon": "⏵",
+        "cooldown": 13
+      },
+      {
+        "id": "database",
+        "name": "Crear base de datos",
+        "icon": "⛁",
+        "cooldown": 9
+      },
+      {
+        "id": "fan",
+        "name": "Disipador polvoriento",
+        "icon": "✣",
+        "cooldown": 10
+      },
+      {
+        "id": "maintenance",
+        "name": "Modo mantenimiento",
+        "icon": "⚙",
+        "cooldown": 12
+      }
+    ],
+    "fieldUltimate": {
+      "id": "domain",
+      "name": "Dominio WordPress",
+      "icon": "♛",
+      "mechanic": "wp"
+    },
+    "attackUltimate": {
+      "id": "publish",
+      "name": "Publicar cambios",
+      "icon": "▥",
+      "cooldown": 15,
+      "mechanic": "wp"
+    },
+    "passive": {
+      "id": "idlework",
+      "name": "No trabajo",
+      "icon": "◷"
+    }
   }
 }

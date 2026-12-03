@@ -1,10 +1,10 @@
 const ultimates={
- 'alquimista-dns':{kind:'dns',name:'Rayos DHCP',description:'Caen rayos anunciados que causan daño intermitente.'},
- 'cisco-man':{kind:'ods',name:'Rueda de los ODS',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
- 'condesa-wordpress':{kind:'wp',name:'Dominio WordPress',description:'El dominio cura a la Duquesa y ralentiza las recargas del rival.'},
- 'java-smasher':{kind:'java',name:'Hora de lectura',description:'Caen libros anunciados. Los impactos aumentan el daño de ¡A dirección!.'},
- 'juanan-samurai-fofa':{kind:'iai',name:'Redención Shodan',description:'Juanan se quita la capa con invulnerabilidad y mantiene su forma carmesí hasta el final de la partida.'},
- 'joestar-calvenstein':{kind:'stand',name:'Siguiente token',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
+ dns:{kind:'dns',description:'Caen rayos anunciados que causan daño intermitente.'},
+ ods:{kind:'ods',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
+ wp:{kind:'wp',description:'El dominio cura a la Duquesa y ralentiza las recargas del rival.'},
+ java:{kind:'java',description:'Caen libros anunciados. Los impactos aumentan el daño de ¡A dirección!.'},
+ iai:{kind:'iai',description:'Juanan se quita la capa con invulnerabilidad y mantiene su forma carmesí hasta el final de la partida.'},
+ stand:{kind:'stand',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
  dns:{name:'Zona de propagación',technique:'nodes',start:27,end:62,damage:0,height:114},
@@ -103,7 +103,8 @@ function shodanAttackReach(p,type,step){
  return (shodanReach[type]??0)+(type==='light'&&step===0?36:0);
 }
 function fighterColor(p){return shodanRevealed(p)?shodanRed:p.f.color}
-function ultimateInfo(p){return ultimates[p.f.slug]}
+const fighterUltimates=fighters.map(fighter=>({...ultimates[fighter.fieldMechanic],name:fighter.skillBook[4][0]}));
+function ultimateInfo(p){return fighterUltimates[p.id]}
 function activeUltimate(p){return match.phase==='play'?p.ultimate:null}
 function odsPhase(p){
  const u=activeUltimate(p);
@@ -130,7 +131,7 @@ function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultim
 function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
  p.nextSuperAt=match.age+kit(p)[5][3]*60;p.walk=0;p.moveVelocity=0;
- const data={...superMoves[ultimateInfo(p).kind]};
+ const data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
  const reachBonus=shodanAttackReach(p,'super');
  if(reachBonus)data.range+=reachBonus;
  p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};

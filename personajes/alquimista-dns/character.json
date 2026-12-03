@@ -213,5 +213,51 @@
     "hips": 0.58,
     "armOffset": 0.21,
     "turn": 2
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "ray",
+        "name": "Rayo de DNS",
+        "icon": "ϟ",
+        "cooldown": 1
+      },
+      {
+        "id": "speech",
+        "name": "Charla política",
+        "icon": "▱",
+        "cooldown": 14
+      },
+      {
+        "id": "error",
+        "name": "Error de configuración",
+        "icon": "!",
+        "cooldown": 15
+      },
+      {
+        "id": "exam",
+        "name": "Evaluación práctica",
+        "icon": "⊞",
+        "cooldown": 12
+      }
+    ],
+    "fieldUltimate": {
+      "id": "dhcp",
+      "name": "Rayos DHCP",
+      "icon": "☇",
+      "mechanic": "dns"
+    },
+    "attackUltimate": {
+      "id": "nodes",
+      "name": "Zona de propagación",
+      "icon": "⊙",
+      "cooldown": 15,
+      "mechanic": "dns"
+    },
+    "passive": {
+      "id": "client",
+      "name": "Relación servidor-cliente",
+      "icon": "⇄"
+    }
   }
 }

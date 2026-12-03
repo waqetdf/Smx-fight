@@ -219,5 +219,51 @@
     "hips": 0.57,
     "armOffset": 0.17,
     "turn": 4
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "pink",
+        "name": "Dildo rosa",
+        "icon": "❣",
+        "cooldown": 6
+      },
+      {
+        "id": "prompting",
+        "name": "Prompting",
+        "icon": "✷",
+        "cooldown": 10
+      },
+      {
+        "id": "review",
+        "name": "Revisión del uso de IA",
+        "icon": "◎",
+        "cooldown": 14
+      },
+      {
+        "id": "flash",
+        "name": "Calva brillante",
+        "icon": "☀",
+        "cooldown": 14
+      }
+    ],
+    "fieldUltimate": {
+      "id": "prediction",
+      "name": "Siguiente token",
+      "icon": "◇",
+      "mechanic": "stand"
+    },
+    "attackUltimate": {
+      "id": "tokens",
+      "name": "Aluvión de tokens",
+      "icon": "✺",
+      "cooldown": 12,
+      "mechanic": "stand"
+    },
+    "passive": {
+      "id": "lungs",
+      "name": "Cáncer de pulmón",
+      "icon": "♡"
+    }
   }
 }

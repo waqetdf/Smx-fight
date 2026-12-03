@@ -15,6 +15,7 @@ SUPER_TRANSITIONS = ("super-approach", "super-followthrough")
 OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second",
                   "dash-exit", "land", "attack-followthrough",
                   "walk-contact", "walk-midstep", "walk-pushoff"}
+MECHANICS = json.loads((ROOT / "src/mecanicas.json").read_text(encoding="utf-8"))
 KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
 SHAPES = {"magic", "fist", "staff", "armor", "blade"}
 STAND_POSES = (
@@ -45,10 +46,53 @@ def data_url(path, media_type, check, embed):
     )
 
 
+def load_kit(kit):
+    require(isinstance(kit, dict) and set(kit) ==
+            {"active", "fieldUltimate", "attackUltimate", "passive"},
+            "'kit' necesita habilidades activas, definitiva de campo, definitiva de ataque y pasiva")
+    active = kit["active"]
+    require(isinstance(active, list) and 2 <= len(active) <= 4,
+            "'kit.active' necesita de 2 a 4 habilidades")
+
+    def move(entry, category):
+        require(isinstance(entry, dict), f"'{category}' debe definir un movimiento")
+        for field in ("id", "name", "icon"):
+            require(isinstance(entry.get(field), str) and entry[field].strip(),
+                    f"'{category}.{field}' debe ser texto")
+        identifier = entry["id"]
+        if category in ("fieldUltimate", "attackUltimate"):
+            mechanic = entry.get("mechanic")
+            require(isinstance(mechanic, str) and MECHANICS[category].get(mechanic) == identifier,
+                    f"'{category}' necesita una mecánica registrada para su función")
+        else:
+            require(identifier in MECHANICS[category],
+                    f"Mecánica desconocida para '{category}': {identifier}")
+        result = [entry["name"], identifier, entry["icon"]]
+        if category in ("active", "attackUltimate"):
+            cooldown = entry.get("cooldown")
+            require(number(cooldown, .1, 120), f"'{category}.cooldown' debe estar entre 0,1 y 120 segundos")
+            result.append(cooldown)
+        return result
+
+    abilities = [move(entry, "active") for entry in active]
+    require(len({entry[1] for entry in abilities}) == len(abilities),
+            "Las habilidades activas deben tener identificadores distintos")
+    return abilities + [None] * (4 - len(abilities)) + [
+        move(kit[category], category)
+        for category in ("fieldUltimate", "attackUltimate", "passive")
+    ]
+
+
 def load_character(folder, embed=True):
     try:
         profile = json.loads((folder / "character.json").read_text(encoding="utf-8"))
         require(isinstance(profile, dict), "character.json debe contener un objeto")
+        kit = profile.pop("kit", None)
+        profile["skillBook"] = load_kit(kit)
+        profile["fieldMechanic"] = kit["fieldUltimate"]["mechanic"]
+        profile["attackMechanic"] = kit["attackUltimate"]["mechanic"]
+        require(profile["fieldMechanic"] != "iai" or (folder / "shodan").is_dir(),
+                "Redención Shodan necesita sus sprites en 'shodan/'")
         for field in ("name", "role", "special"):
             require(isinstance(profile.get(field), str) and profile[field].strip(),
                     f"'{field}' debe ser texto")
@@ -300,6 +344,15 @@ def build_script(roster, lan=False):
     src = ROOT / "src"
     data = json.dumps(roster, ensure_ascii=False, separators=(",", ":"), allow_nan=False)
     data = data.replace("<", "\\u003c").replace("\u2028", "\\u2028").replace("\u2029", "\\u2029")
+    # Give aliases and shared art one decoded URL string in the standalone file.
+    assets = {}
+
+    def image_reference(match):
+        source = match[1]
+        index = assets.setdefault(source, len(assets))
+        return f"fighterAssets[{index}]"
+
+    data = re.sub(r'"(data:image/[a-z]+;base64,[A-Za-z0-9+/=]+)"', image_reference, data)
     icons = [
         data_url(ROOT / "recursos" / "ods" / f"{number}.png", "image/png",
                  lambda content: content.startswith(PNG), True)
@@ -307,7 +360,8 @@ def build_script(roster, lan=False):
     ]
     script = "\n".join((src / part).read_text(encoding="utf-8")
                        for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "arte-combate.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
-    return (script.replace("__FIGHTERS__", data, 1)
+    return (script.replace("__FIGHTER_ASSETS__", json.dumps(list(assets), separators=(",", ":")), 1)
+            .replace("__FIGHTERS__", data, 1)
             .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
             .replace("__LAN_ENABLED__", "true" if lan else "false", 1))
 

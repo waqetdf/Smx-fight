@@ -22,7 +22,7 @@ El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe 
 ## Añadir un personaje
 
 1. Duplica una carpeta de `personajes/` y dale un nombre propio, por ejemplo `personajes/nueva-luchadora/`.
-2. Edita `character.json`. Cambia `name`, `role`, `special`, `color`, `speed` y `power`. Si omites `order`, se añade al final.
+2. Edita `character.json`. Cambia `name`, `role`, `special`, `color`, `speed` y `power`. Si omites `order`, se añade al final. Configura `kit` siguiendo las [reglas de luchadores](AGENTS.md).
 3. Sustituye `portrait.webp` y, si usas una versión en pixel art para el menú, añade `portrait-pixel.webp`. Sustituye también los PNG transparentes de `sprites/`. Conserva los nombres de las acciones. Por ejemplo, `light-1.png` es el primer golpe normal y `walk-1.png` a `walk-6.png` son las poses base del ciclo de marcha. Cada PNG contiene una pose orientada hacia la derecha.
 4. Vuelve a ejecutar `python3 construir.py`. El constructor detecta la nueva carpeta y el luchador aparece en la selección, en el modo local y en el grupo de rivales de la CPU.
 
@@ -79,9 +79,9 @@ golpes conectados desplazan a ambos luchadores hacia el lado del impacto.
 
 ## Habilidades y definitivas
 
-Cada luchador tiene cuatro habilidades activas con recarga, dos definitivas y
-una pasiva. Debajo de la vida aparecen las cuatro recargas, el dash, el
-superataque y la pasiva. Los nombres se muestran en el selector y en el HUD.
+Cada luchador tiene de dos a cuatro habilidades activas con recarga, una
+definitiva de campo, una definitiva de ataque y una pasiva. Debajo de la vida
+aparecen las recargas disponibles, el dash, las definitivas y la pasiva. Los nombres se muestran en el selector y en el HUD.
 En el modo local, la primera habilidad mantiene **H** para J1 y **L** para J2.
 Las habilidades 2–4 usan **1 / 2 / 3** para J1 y **7 / 8 / 9** para J2.
 En LAN ambos equipos usan los controles de J1. Pulsa **Esc** y entra en
@@ -94,10 +94,17 @@ y Aluvión de tokens conservan sus mecánicas. Los libros de Java, los rayos DHC
 y el dominio WordPress tienen efectos persistentes durante la partida.
 El remate aéreo de Shodan mantiene sus seis cortes y el aterrizaje envainado.
 
-Las constantes de daño, alcance, recarga y duración se pueden ajustar en
-`src/habilidades.js` y `src/definitivas.js`. Cada carpeta de personaje
-contiene una hoja `habilidades.png` de siete filas, una por habilidad, con
-un icono y cinco fotogramas de efecto por fila. Las poses de contacto están
+`kit.active` es una lista ordenada de dos a cuatro movimientos. `kit.fieldUltimate`,
+`kit.attackUltimate` y `kit.passive` contienen un movimiento cada uno. Cada
+movimiento tiene `id`, `name` e `icon`. Las habilidades activas y la definitiva de
+ataque indican `cooldown` en segundos. Cada definitiva indica `mechanic`, una
+clave registrada para su función en `src/mecanicas.json`. El constructor valida
+el repertorio al leer `character.json`. El daño, alcance y duración se ajustan
+en `src/habilidades.js` y `src/definitivas.js`. Cada carpeta de personaje
+contiene una hoja `habilidades.png` de siete filas, con un icono y cinco
+fotogramas de efecto por fila. Las cuatro primeras filas son las habilidades
+activas en orden. Los huecos sin usar se dejan transparentes y las tres
+últimas filas son la definitiva de campo, la definitiva de ataque y la pasiva. Las poses de contacto están
 en `habilidades-poses.webp`. Juanan tiene además `habilidades-shodan.webp`.
 
 Los asaltos terminan por KO por defecto. El anfitrión puede elegir un límite

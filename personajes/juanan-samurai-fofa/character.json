@@ -533,5 +533,51 @@
     "hips": 0.58,
     "armOffset": 0.2,
     "turn": 1
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "query",
+        "name": "Consulta FOFA",
+        "icon": "⌕",
+        "cooldown": 13
+      },
+      {
+        "id": "backup",
+        "name": "Copia de seguridad",
+        "icon": "↶",
+        "cooldown": 14
+      },
+      {
+        "id": "cut",
+        "name": "Corte FOFA",
+        "icon": "╱",
+        "cooldown": 9
+      },
+      {
+        "id": "cidan",
+        "name": "CIDAN",
+        "icon": "⬟",
+        "cooldown": 10
+      }
+    ],
+    "fieldUltimate": {
+      "id": "shodan",
+      "name": "Redención Shodan",
+      "icon": "♨",
+      "mechanic": "iai"
+    },
+    "attackUltimate": {
+      "id": "register",
+      "name": "Corte fuera del registro",
+      "icon": "✕",
+      "cooldown": 15,
+      "mechanic": "iai"
+    },
+    "passive": {
+      "id": "sai",
+      "name": "SAI",
+      "icon": "▮"
+    }
   }
 }

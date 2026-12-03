@@ -199,5 +199,51 @@
     "hips": 0.54,
     "armOffset": 0.15,
     "turn": 3
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "stomp",
+        "name": "Pisotón compilador",
+        "icon": "▣",
+        "cooldown": 7
+      },
+      {
+        "id": "sande",
+        "name": "Sandevistan Apache",
+        "icon": "◴",
+        "cooldown": 16
+      },
+      {
+        "id": "missiles",
+        "name": "Misiles NetBean",
+        "icon": "⇶",
+        "cooldown": 10
+      },
+      {
+        "id": "debug",
+        "name": "Depuración en caliente",
+        "icon": "⌘",
+        "cooldown": 12
+      }
+    ],
+    "fieldUltimate": {
+      "id": "books",
+      "name": "Hora de lectura",
+      "icon": "▤",
+      "mechanic": "java"
+    },
+    "attackUltimate": {
+      "id": "office",
+      "name": "¡A dirección!",
+      "icon": "➤",
+      "cooldown": 15,
+      "mechanic": "java"
+    },
+    "passive": {
+      "id": "aura",
+      "name": "Pudor mortal",
+      "icon": "◉"
+    }
   }
 }

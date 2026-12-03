@@ -39,7 +39,7 @@ function lanSnapshot(){
 function receiveLanState(room,state){
  if(!state){
   if(live){
-   live=false;paused=false;match=null;releaseLanControls();
+   live=false;paused=false;match=null;releaseLanControls();releaseMatchSprites();
    closePauseMenu();showFight(false);
   }
   return;

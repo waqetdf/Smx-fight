@@ -1326,7 +1326,7 @@ function drawOdsWheels(blend){
 function superEffects(p,x,y,blend){
  const a=p.attack;
  if(a?.type!=='super')return;
- const t=a.t+blend-1-a.data.start, kind=ultimateInfo(p).kind, color=fighterColor(p);
+ const t=a.t+blend-1-a.data.start, kind=p.f.attackMechanic, color=fighterColor(p);
  if(t<-a.data.start||t>23)return;
  ctx.save();ctx.translate(x,y-112);ctx.scale(p.face,1);
  if(t<0){
@@ -1445,8 +1445,13 @@ function ultimateOverlays(blend){
 
  }
 }
+const bannerElement=$('banner');
 function draw(blend=1){
- if(!live)return;prepareCanvas();ctx.clearRect(0,0,W,H);ctx.save();
+ if(!live)return;
+ prepareCanvas();
+ // The opaque stage covers the frame. Only shake can expose its previous edges.
+ if(match.shake)ctx.clearRect(0,0,W,H);
+ ctx.save();
  if(match.shake)ctx.translate(Math.sin(match.age*2)*match.shake*.62,0);
  stage();
  ultimateFields(blend);
@@ -1472,7 +1477,7 @@ function draw(blend=1){
  drawParticles(blend);
  ctx.restore();
  const label=paused?'Pausa':match.phase==='intro'?'Asalto '+match.round:match.roundResult;
- const display=$('banner');
+ const display=bannerElement;
  if(display.dataset.label!==label){display.dataset.label=label;display.textContent=label}
  if(fpsEnabled||quality==='auto'&&!autoLight)noteRenderedFrame(globalThis.performance?.now()??0);
 }
@@ -1491,7 +1496,9 @@ function frame(now){
  if(!lanGuestFrame(now,render)){
   if(live&&!paused&&match.phase!=='over'){
    elapsed+=delta*timeScale();
-   while(elapsed>=simulationStep){update();syncTransitions();elapsed-=simulationStep}
+   const stepped=elapsed>=simulationStep;
+   while(elapsed>=simulationStep){update(false);syncTransitions();elapsed-=simulationStep}
+   if(stepped)hud();
    if((render||match.phase==='over')&&!unchangedImpactFrame()){
     draw(match.hitStop?1:elapsed/simulationStep);
     lastPaintedMatch=match;lastPaintedAge=match.age;

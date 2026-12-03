@@ -1,3 +1,4 @@
+const fighterAssets=__FIGHTER_ASSETS__;
 const fighters = __FIGHTERS__;
 const characterImages=new Map();
 function characterImage(source){
@@ -11,11 +12,7 @@ function characterImage(source){
 }
 function lazySprite(target,key,source){
  if(!source){target[key]=null;return}
- Object.defineProperty(target,key,{enumerable:true,configurable:true,get(){
-  const sprite=characterImage(source);
-  Object.defineProperty(target,key,{value:sprite,enumerable:true});
-  return sprite;
- }});
+ Object.defineProperty(target,key,{enumerable:true,get:()=>characterImage(source)});
 }
 const spriteFrames=fighters[0].frames.map((_,slot)=>{
  const images=[];
@@ -27,28 +24,40 @@ const standSprites=fighters.map(fighter=>{
  for(const [pose,src] of Object.entries(fighter.standSprites??{}))lazySprite(images,pose,src);
  return images;
 });
-let warmupGeneration=0;
+let warmupGeneration=0, matchSpriteSources=new Set();
+function releaseMatchSprites(keep=new Set()){
+ warmupGeneration++;
+ for(const url of matchSpriteSources)if(!keep.has(url))characterImages.delete(url);
+ for(const [id,fighter] of fighters.entries()){
+  if(fighter.walkRig&&!keep.has(fighter.walkRig.src))walkRigAtlases[id].poses.clear();
+ }
+ matchSpriteSources=keep;
+}
 function warmMatchSprites(ids){
- const generation=++warmupGeneration, queue=[];
+ const all=new Set(), immediate=new Set();
  for(const id of new Set(ids)){
   const fighter=fighters[id];
-  if(fighter.skillAtlas)characterImage(fighter.skillAtlas);
-  for(const src of [fighter.skillBodyAtlas,fighter.skillShodanAtlas])if(src)queue.push(()=>characterImage(src));
-  for(const slot of [fighter.idlePose,5,24,15,47])void spriteFrames[slot][id];
-  for(const [slot,frame] of fighter.frames.entries()){
-   if(frame)queue.push(()=>spriteFrames[slot][id]);
+  immediate.add(fighter.skillAtlas);
+  for(const slot of [fighter.idlePose,5,24,15,47])immediate.add(fighter.frames[slot]?.src);
+  for(const url of [fighter.walkRig?.src,fighter.skillBodyAtlas,fighter.skillShodanAtlas,fighter.shodanReveal?.src,
+   ...fighter.frames.map(frame=>frame?.src),
+   ...(fighter.shodanFrames??[]).map(frame=>frame?.src),
+   ...Object.values(fighter.shodanExtraFrames??{}).map(frame=>frame.src),
+   ...Object.values(fighter.standSprites??{})]){
+   if(url)all.add(url);
   }
-  for(const frame of fighter.shodanFrames??[])if(frame)queue.push(()=>characterImage(frame.src));
-  for(const frame of Object.values(fighter.shodanExtraFrames??{}))queue.push(()=>characterImage(frame.src));
-  if(fighter.shodanReveal)characterImage(fighter.shodanReveal.src);
-  for(const name of Object.keys(standSprites[id]))queue.push(()=>standSprites[id][name]);
  }
+ for(const url of immediate)if(url)all.add(url);
+ releaseMatchSprites(all);
+ const generation=warmupGeneration;
+ for(const url of immediate)if(url)characterImage(url);
  if(typeof requestIdleCallback!=='function')return;
+ const queue=[...all].filter(url=>!characterImages.has(url));
  let cursor=0;
  const batch=()=>{
   if(generation!==warmupGeneration||!live)return;
   const end=Math.min(queue.length,cursor+7);
-  for(;cursor<end;cursor++)queue[cursor]();
+  for(;cursor<end;cursor++)characterImage(queue[cursor]);
   if(cursor<queue.length)requestIdleCallback(batch,{timeout:160});
  };
  requestIdleCallback(batch,{timeout:160});
@@ -189,11 +198,9 @@ function roster(){
  $('featured').style.setProperty('--fighter-tone',featured.color);
  $('featuredRole').textContent=featured.role;
  $('featuredName').textContent=featured.name;
- const ultimate=ultimates[featured.slug];
  const book=skillBooks[featured.slug];
- $('details').textContent=book.slice(0,4).map(([name],i)=>(i+1)+' · '+name).join('  /  ')+
+ $('details').textContent=book.slice(0,4).filter(Boolean).map(([name],i)=>(i+1)+' · '+name).join('  /  ')+
   ' | Definitivas · '+book[4][0]+' / '+book[5][0]+' | Pasiva · '+book[6][0];
- if(ultimate)$('details').textContent+=' | Barra roja · '+superMoves[ultimate.kind].name;
  $('start').textContent=trainingMode?'Entrenar':'Combatir';
  $('start').hidden=lanRoom?.role==='guest';
  $('start').disabled=local&&(rival===null||(lanRoom?.role==='host'&&!lanRoom.connected));

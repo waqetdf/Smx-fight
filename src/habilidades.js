@@ -1,23 +1,7 @@
-const skillBooks={
- 'java-smasher':[
- ['Pisotón compilador','stomp','▣',7],['Sandevistan Apache','sande','◴',16],['Misiles NetBean','missiles','⇶',10],['Depuración en caliente','debug','⌘',12],
- ['Hora de lectura','books','▤'],['¡A dirección!','office','➤',15],['Pudor mortal','aura','◉']],
- 'juanan-samurai-fofa':[
- ['Consulta FOFA','query','⌕',13],['Copia de seguridad','backup','↶',14],['Corte FOFA','cut','╱',9],['CIDAN','cidan','⬟',10],
- ['Redención Shodan','shodan','♨'],['Corte fuera del registro','register','✕',15],['SAI','sai','▮']],
- 'alquimista-dns':[
- ['Rayo de DNS','ray','ϟ',1],['Charla política','speech','▱',14],['Error de configuración','error','!',15],['Evaluación práctica','exam','⊞',12],
- ['Rayos DHCP','dhcp','☇'],['Zona de propagación','nodes','⊙',15],['Relación servidor-cliente','client','⇄']],
- 'cisco-man':[
- ['Lista del Erasmus','erasmus','▰',9],['255 golpes mortales','punch255','✊',13],['Man in the Middle','relay','⇆',15],['Packet Tracer','cable','⌁',13],
- ['Rueda de los ODS','ods','◉'],['Martillo de Thor','thor','⚒',18],['Protocolo TCP/IP','tcp','▦']],
- 'condesa-wordpress':[
- ['Iniciar XAMPP','xampp','⏵',13],['Crear base de datos','database','⛁',9],['Disipador polvoriento','fan','✣',10],['Modo mantenimiento','maintenance','⚙',12],
- ['Dominio WordPress','domain','♛'],['Publicar cambios','publish','▥',15],['No trabajo','idlework','◷']],
- 'joestar-calvenstein':[
- ['Dildo rosa','pink','❣',6],['Prompting','prompting','✷',10],['Revisión del uso de IA','review','◎',14],['Calva brillante','flash','☀',14],
- ['Siguiente token','prediction','◇'],['Aluvión de tokens','tokens','✺',12],['Cáncer de pulmón','lungs','♡']],
-};
+const skillBooks=Object.fromEntries(fighters.map(fighter=>[fighter.slug,fighter.skillBook]));
+const skillRows=Object.fromEntries(fighters.map(fighter=>[fighter.slug,
+ new Map(fighter.skillBook.flatMap((move,row)=>move?[[move[1],row]]:[]))
+]));
 const techniqueMoves={
  stomp:{damage:16},ray:{speed:12,radius:14,flight:12,damage:5},
  missiles:{damage:5},cut:{range:172,damage:22,drive:10},erasmus:{speed:12,radius:19,flight:34,damage:8},
@@ -43,7 +27,7 @@ function restrictions(p){
  return exam?.action;
 }
 function skillAvailable(p,i){
- return !!kit(p)&&skillTime(p,i)<=match.age&&!(p.disabledSkill?.slot===i&&p.disabledSkill.until>match.age)&&restrictions(p)!==i;
+ return !!kit(p)?.[i]&&skillTime(p,i)<=match.age&&!(p.disabledSkill?.slot===i&&p.disabledSkill.until>match.age)&&restrictions(p)!==i;
 }
 function playTechnique(p,i){
  const [name,id,,seconds]=kit(p)[i];
@@ -64,7 +48,7 @@ function playTechnique(p,i){
 function roundHealth(p){return p.healthCap??maxHealth}
 function applyHealth(p,amount){
  if(p.health<=0||activeStatus(p,'sai'))return;
- if(p.f.slug==='juanan-samurai-fofa'&&!p.saiUsed&&p.health<=amount){
+ if(kit(p)?.[6][1]==='sai'&&!p.saiUsed&&p.health<=amount){
   p.health=1;p.saiUsed=true;setStatus(p,'sai',600);return;
  }
  p.health=clamp(p.health-amount,0,roundHealth(p));
@@ -333,7 +317,7 @@ function skillBody(p,blend){
  const a=p.attack, time=a?a.t+blend-1:0;
  const casting=!a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age;
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
- const skill=usingImpact&&a.type==='technique'?kit(p).findIndex(it=>it[1]===a.data.technique):
+ const skill=usingImpact&&a.type==='technique'?(skillRows[p.f.slug].get(a.data.technique)??-1):
   usingImpact&&a.type==='super'?5:casting?4:-1;
  if(skill<0||a?.data.technique==='relay'||shodanTransforming(p))return null;
  const revealed=shodanRevealed(p);
@@ -361,7 +345,7 @@ function skillBody(p,blend){
  return poses[skill];
 }
 function skillSprite(p,id,phase,x,y,size){
- const row=kit(p)?.findIndex(it=>it[1]===id)??-1;
+ const row=skillRows[p.f.slug]?.get(id)??-1;
  if(row<0)return;
  const atlas=characterImage(p.f.skillAtlas);
  if(!atlas?.complete||!atlas.naturalWidth)return;

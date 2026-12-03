@@ -1,0 +1,52 @@
+{
+  "active": [
+    "stomp",
+    "sande",
+    "missiles",
+    "debug",
+    "query",
+    "backup",
+    "cut",
+    "cidan",
+    "ray",
+    "speech",
+    "error",
+    "exam",
+    "erasmus",
+    "punch255",
+    "relay",
+    "cable",
+    "xampp",
+    "database",
+    "fan",
+    "maintenance",
+    "pink",
+    "prompting",
+    "review",
+    "flash"
+  ],
+  "fieldUltimate": {
+    "java": "books",
+    "iai": "shodan",
+    "dns": "dhcp",
+    "ods": "ods",
+    "wp": "domain",
+    "stand": "prediction"
+  },
+  "attackUltimate": {
+    "java": "office",
+    "iai": "register",
+    "dns": "nodes",
+    "ods": "thor",
+    "wp": "publish",
+    "stand": "tokens"
+  },
+  "passive": [
+    "aura",
+    "sai",
+    "client",
+    "tcp",
+    "idlework",
+    "lungs"
+  ]
+}

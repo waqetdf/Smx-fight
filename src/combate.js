@@ -67,6 +67,7 @@ function closePauseMenu(){
 function exit(){
  if(lanRoom?.role==='guest'){leaveLan();return}
  live=false;paused=false;clearInput();
+ releaseMatchSprites();
  closePauseMenu();showFight(false);$('start').focus();
 }
 $('exit').onclick=exit;
@@ -299,6 +300,7 @@ function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere d
  const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
+const statusHudKeys=Object.keys(statusArt);
 const hudEffects=[0,1].map(i=>({row:$('effects'+i),badges:new Map(),order:''}));
 function timedEffects(p){
  const effects={...p.status,
@@ -317,7 +319,7 @@ function timedEffects(p){
 }
 function updateStatusHud(p,i){
  const {row,badges}=hudEffects[i], active=timedEffects(p);
- const ids=Object.keys(statusArt).filter(id=>active[id]>match.age);
+ const ids=statusHudKeys.filter(id=>active[id]>match.age);
  const order=ids.join(',');
  if(order!==hudEffects[i].order){
   hudEffects[i].order=order;
@@ -360,11 +362,13 @@ function hud(){
   ui.energy.hidden=!!p.ultimate;
   const [special,skill2,skill3,skill4,dash,firstUltimate,superAttack,passive] = hudAbilities[i];
   const [,superIcon]=abilityIcons[p.f.slug]??['✦','✶'];
-  const final=ultimateInfo(p);
-  const book=kit(p);
+  const book=kit(p), restricted=restrictions(p);
   for(const [slot,icon] of [special,skill2,skill3,skill4].entries()){
-   const [name,,mark,seconds]=book[slot];
-   const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
+   const move=book[slot];
+   icon.ring.hidden=!move;
+   if(!move)continue;
+   const [name,,mark,seconds]=move;
+   const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restricted===slot;
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
    hudSkillArt(icon,p,slot,book[slot][1]==='relay'?statusSpriteUrls.relay:null);
   }
@@ -374,11 +378,11 @@ function hud(){
   hudAbility(firstUltimate,book[4][0],book[4][2],'#ffe19f',p.ultimate?0:maxEnergy-p.power,maxEnergy,'',false);
   hudSkillArt(firstUltimate,p,4);
   hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
-  hudAbility(superAttack,final?superMoves[final.kind].name:'Superataque',book[5][2]??superIcon,'#ff836b',
+  hudAbility(superAttack,book[5][0],book[5][2]??superIcon,'#ff836b',
    p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,book[5][3]*60);
   hudSkillArt(superAttack,p,5);
   hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
-   superReady(p)?'Superataque listo':u?ultimateInfo(p).name:ultimateReady(p)?'Definitiva lista':'');
+   superReady(p)?'Superataque listo':u?book[4][0]:ultimateReady(p)?'Definitiva lista':'');
   hudText(ui.round,'◆'.repeat(match.wins[i])+'◇'.repeat(2-match.wins[i]));
  });
  const timed=match.timer!=null;
@@ -546,7 +550,7 @@ function resolveContacts(contacts){
    if(!activeStatus(source,'nonrepudiation')&&interruptCombo(source,target,hit))continue;
    const guarded=!hit.unblockable&&target.guard&&target.face===-hit.dir;
    if(!guarded&&activeStatus(source,'nonrepudiation'))source.status.nonrepudiation=0;
-   if(!guarded&&hit.superHit&&source.f.kind==='stand'){
+   if(!guarded&&hit.superHit&&source.f.attackMechanic==='stand'){
     beginTokenBarrage(i,hit.amount,hit.dir);
     return;
    }
@@ -774,7 +778,7 @@ function advanceParticles(){
  }
  particles.length=count;
 }
-function update(){
+function update(refreshHud=true){
  if(!live||paused||match.phase==='over')return;
  if(match.hitStop>0){match.hitStop--;return}
  match.age++;
@@ -812,12 +816,12 @@ function update(){
  }
  if(match.shodanFinisher){
   for(const shot of match.shots){if(shot.until!=null)shot.until++}
-  updateShodanFinisher();hud();return;
+  updateShodanFinisher();if(refreshHud)hud();return;
  }
  if(match.tokenBarrage){
   for(const shot of match.shots){if(shot.until!=null)shot.until++}
   if(updateTokenBarrage())finishRoundIfNeeded();
-  hud();return;
+  if(refreshHud)hud();return;
  }
  if(match.timer!=null)match.timer=Math.max(0,match.timer-1);
  refillTrainingEnergy();
@@ -992,7 +996,7 @@ function update(){
   return s.x>-80&&s.x<W+80;
  });
  resolveContacts(contacts);
- if(match.tokenBarrage||match.shodanFinisher){hud();return}
+ if(match.tokenBarrage||match.shodanFinisher){if(refreshHud)hud();return}
  updateUltimates();
  skillRoundTick();
  for(const [i,p] of match.p.entries()){
@@ -1012,5 +1016,5 @@ function update(){
   }else if(a.t>=a.data.end)p.attack=null;
  }
  finishRoundIfNeeded();
- hud();
+ if(refreshHud)hud();
 }

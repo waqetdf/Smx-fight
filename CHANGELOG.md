@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Recursos y reglas de luchadores
+
+- El HTML guarda una sola copia de cada imagen. La caché libera los sprites que dejan de pertenecer al combate y las precargas ignoran los alias repetidos.
+- El render evita borrar la pantalla cuando el fondo opaco la cubre. El HUD se actualiza una vez cuando se simulan varios pasos juntos.
+- El constructor valida de dos a cuatro habilidades activas, una definitiva de campo, una definitiva de ataque y una pasiva por luchador.
+
 ## Animaciones de habilidades y definitivas
 
 - Más fotogramas de preparación y recuperación por luchador, compuestos a partir de sus sprites.

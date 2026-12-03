@@ -196,5 +196,51 @@
     "hips": 0.52,
     "armOffset": 0.16,
     "turn": 4
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "erasmus",
+        "name": "Lista del Erasmus",
+        "icon": "▰",
+        "cooldown": 9
+      },
+      {
+        "id": "punch255",
+        "name": "255 golpes mortales",
+        "icon": "✊",
+        "cooldown": 13
+      },
+      {
+        "id": "relay",
+        "name": "Man in the Middle",
+        "icon": "⇆",
+        "cooldown": 15
+      },
+      {
+        "id": "cable",
+        "name": "Packet Tracer",
+        "icon": "⌁",
+        "cooldown": 13
+      }
+    ],
+    "fieldUltimate": {
+      "id": "ods",
+      "name": "Rueda de los ODS",
+      "icon": "◉",
+      "mechanic": "ods"
+    },
+    "attackUltimate": {
+      "id": "thor",
+      "name": "Martillo de Thor",
+      "icon": "⚒",
+      "cooldown": 18,
+      "mechanic": "ods"
+    },
+    "passive": {
+      "id": "tcp",
+      "name": "Protocolo TCP/IP",
+      "icon": "▦"
+    }
   }
 }
