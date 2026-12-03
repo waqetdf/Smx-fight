@@ -39,7 +39,7 @@ function warmMatchSprites(ids){
   const fighter=fighters[id];
   immediate.add(fighter.skillAtlas);
   for(const slot of [fighter.idlePose,5,24,15,47])immediate.add(fighter.frames[slot]?.src);
-  for(const url of [fighter.walkRig?.src,fighter.skillBodyAtlas,fighter.skillShodanAtlas,fighter.shodanReveal?.src,
+  for(const url of [fighter.walkRig?.src,fighter.skillBodyAtlas,fighter.skillShodanAtlas,fighter.stompAtlas,fighter.sandeRunAtlas,fighter.shodanReveal?.src,
    ...fighter.frames.map(frame=>frame?.src),
    ...(fighter.shodanFrames??[]).map(frame=>frame?.src),
    ...Object.values(fighter.shodanExtraFrames??{}).map(frame=>frame.src),

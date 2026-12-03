@@ -473,7 +473,8 @@
       "anchor": 0.41
     },
     "attack-followthrough": {
-      "anchor": 0.53
+      "anchor": 0.53,
+      "blade": [[0.703, 0.405], [0.848, 0.351], [0.986, 0.270]]
     },
     "walk-contact": {
       "anchor": 0.58

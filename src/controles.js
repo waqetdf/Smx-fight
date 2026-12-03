@@ -1,7 +1,10 @@
 const actionNames=['Izquierda','Derecha','Lanzador','Bloqueo','Golpe','Fuerte','Habilidad 1','Dash','Definitiva','Habilidad 2','Habilidad 3','Habilidad 4'];
 const defaultPad=[14,15,0,4,2,3,1,5,7,6,10,11];
 function defaultControls(){
- return {keyboard:binds.map(row=>row.slice()),pad:binds.map(()=>defaultPad.slice()),firstPad:0};
+ const keyboard=binds.map(row=>row.slice());
+ keyboard[0].splice(9,3,'KeyJ','KeyB','KeyN');
+ keyboard[1][4]='KeyM';
+ return {keyboard,pad:binds.map(()=>defaultPad.slice()),firstPad:0};
 }
 function validKey(code){
  return typeof code==='string'&&code!=='KeyT'&&/^(Key[A-Z]|Digit[0-9]|Numpad[0-9]|Arrow(Left|Right|Up|Down)|Space|Shift(Left|Right)|Comma|Period|Slash|Semicolon|Quote|Backslash|Bracket(Left|Right)|Minus|Equal)$/.test(code);
@@ -26,6 +29,12 @@ function storedControls(){
    Array.isArray(row)&&row.length===actionNames.length&&row.every(valid)&&new Set(row).size===row.length);
   if(!c||!validRows(c.keyboard,validKey)||new Set(c.keyboard.flat()).size!==actionNames.length*2||
    !validRows(c.pad,n=>Number.isInteger(n)&&n>=0&&n<64)||![0,1].includes(c.firstPad))return defaults;
+  const [first,second]=c.keyboard;
+  if(first[9]==='Digit1'&&first[10]==='Digit2'&&first[11]==='Digit3'&&second[4]==='KeyJ'&&
+    !c.keyboard.flat().some(code=>['KeyB','KeyN','KeyM'].includes(code))){
+   first.splice(9,3,...defaults.keyboard[0].slice(9));
+   second[4]=defaults.keyboard[1][4];
+  }
   return c;
  }catch{return defaults}
 }

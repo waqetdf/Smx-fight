@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build a self-contained SMX Fighters HTML from the character directories."""
+"""Build a self-contained SMX Fight Stars HTML from the character directories."""
 
 import argparse
 import base64
@@ -191,8 +191,20 @@ def load_character(folder, embed=True):
                                          b"\x00\x00\x00\xc0\x00\x00\x00\xe0", embed)
         idle_sprite = folder / "sprites" / (aliases.get(idle, idle) + ".png")
         profile["skillBodyHeight"] = int.from_bytes(idle_sprite.read_bytes()[20:24], "big")
+        walk_heights = []
+        for name in (f"walk-{index}" for index in range(1, 7)):
+            if name in skipped_walk:
+                continue
+            path = folder / "sprites" / f"{aliases.get(name, name)}.png"
+            if path.is_file():
+                walk_heights.append(int.from_bytes(path.read_bytes()[20:24], "big"))
+        walk_heights.sort()
+        profile["walkBodyHeight"] = (walk_heights[len(walk_heights) // 2]
+                                     if walk_heights else profile["skillBodyHeight"])
         for key, name in (("skillBodyAtlas", "habilidades-poses.webp"),
-                          ("skillShodanAtlas", "habilidades-shodan.webp")):
+                          ("skillShodanAtlas", "habilidades-shodan.webp"),
+                          ("stompAtlas", "pisoton-poses.webp"),
+                          ("sandeRunAtlas", "sande-carrera.webp")):
             atlas = folder / name
             if atlas.is_file():
                 profile[key] = data_url(atlas, "image/webp", lambda data:
@@ -358,10 +370,15 @@ def build_script(roster, lan=False):
                  lambda content: content.startswith(PNG), True)
         for number in range(1, 18)
     ]
+    combat_icons = {
+        file.stem: data_url(file, "image/png", lambda content: content.startswith(PNG), True)
+        for file in sorted((ROOT / "recursos" / "arte-combate").glob("*.png"))
+    }
     script = "\n".join((src / part).read_text(encoding="utf-8")
                        for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "arte-combate.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
     return (script.replace("__FIGHTER_ASSETS__", json.dumps(list(assets), separators=(",", ":")), 1)
             .replace("__FIGHTERS__", data, 1)
+            .replace("__COMBAT_ART__", json.dumps(combat_icons, separators=(",", ":")), 1)
             .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
             .replace("__LAN_ENABLED__", "true" if lan else "false", 1))
 
@@ -379,7 +396,7 @@ def build(output, lan=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--salida", type=Path, default=ROOT / "dist/smx-fighters.html",
+    parser.add_argument("--salida", type=Path, default=ROOT / "dist/smx-fight-stars.html",
                         help="ruta del archivo HTML generado")
     options = parser.parse_args()
     try:

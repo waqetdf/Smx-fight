@@ -1,4 +1,4 @@
-# SMX Fighters
+# SMX Fight Stars 1.0
 
 Juego de lucha 2D con seis personajes, combate contra la CPU y dos jugadores locales.
 
@@ -6,7 +6,7 @@ Consulta el [historial de actualizaciones](CHANGELOG.md) para ver las novedades 
 
 ## Construir y jugar
 
-Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fighters.html` en el navegador. El archivo incluye todo lo necesario para jugar sin conexión. El constructor usa únicamente la biblioteca estándar de Python.
+Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fight-stars.html` en el navegador. El archivo incluye todo lo necesario para jugar sin conexión. El constructor usa únicamente la biblioteca estándar de Python.
 
 ## Jugar con dos equipos en la misma red
 
@@ -83,7 +83,7 @@ Cada luchador tiene de dos a cuatro habilidades activas con recarga, una
 definitiva de campo, una definitiva de ataque y una pasiva. Debajo de la vida
 aparecen las recargas disponibles, el dash, las definitivas y la pasiva. Los nombres se muestran en el selector y en el HUD.
 En el modo local, la primera habilidad mantiene **H** para J1 y **L** para J2.
-Las habilidades 2–4 usan **1 / 2 / 3** para J1 y **7 / 8 / 9** para J2.
+Las habilidades 2–4 usan **J / B / N** para J1 y **7 / 8 / 9** para J2. El golpe ligero de J2 usa **M**.
 En LAN ambos equipos usan los controles de J1. Pulsa **Esc** y entra en
 **Controles** para reasignar teclas y mandos.
 

@@ -3,17 +3,18 @@ const skillRows=Object.fromEntries(fighters.map(fighter=>[fighter.slug,
  new Map(fighter.skillBook.flatMap((move,row)=>move?[[move[1],row]]:[]))
 ]));
 const techniqueMoves={
- stomp:{damage:16},ray:{speed:12,radius:14,flight:12,damage:5},
+ stomp:{damage:16},ray:{speed:12,radius:14,flight:52,damage:5},
  missiles:{damage:5},cut:{range:172,damage:22,drive:10},erasmus:{speed:12,radius:19,flight:34,damage:8},
  punch255:{range:119,damage:7},cable:{speed:5,radius:18,flight:80,damage:4},
  pink:{speed:8,radius:17,flight:65,damage:9},prompting:{range:140,damage:4},
+ fan:{range:118,damage:11},maintenance:{range:124,damage:14},
  flash:{range:105,damage:0},
 };
 const skillTiming={
- stomp:[16,37],sande:[9,25],missiles:[15,38],debug:[7,24],
+ stomp:[21,43],sande:[9,25],missiles:[15,45],debug:[7,24],
  query:[12,29],backup:[8,23],cut:[13,38],cidan:[10,25],
  ray:[5,16],speech:[12,31],error:[14,30],exam:[11,28],
- erasmus:[10,26],punch255:[11,30],relay:[13,29],cable:[12,28],
+ erasmus:[10,26],punch255:[24,44],relay:[13,29],cable:[12,28],
  xampp:[8,23],database:[16,34],fan:[11,28],maintenance:[12,30],
  pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],
 };
@@ -22,8 +23,10 @@ function kit(p){return skillBooks[p.f.slug]}
 function skillTime(p,i){return i===0?p.nextSpecialAt??0:p.skillAt?.[i]??0}
 function activeStatus(p,key){return (p.status?.[key]??0)>match.age}
 function setStatus(p,key,frames){(p.status??={})[key]=match.age+frames}
+const examRadius=58;
+function onPracticeTile(p,z){return z.kind==='exam'&&!z.visualOnly&&z.until>match.age&&p.y===0&&Math.abs(z.x-p.x)<examRadius}
 function restrictions(p){
- const exam=match.zones?.find(z=>z.kind==='exam'&&z.until>match.age&&p.y===0&&Math.abs(z.x-p.x)<58);
+ const exam=match.zones?.find(z=>onPracticeTile(p,z));
  return exam?.action;
 }
 function skillAvailable(p,i){
@@ -38,11 +41,11 @@ function playTechnique(p,i){
  const [start,end]=skillTiming[id];
  const data={start,end,height:110,...move,name,technique:id};
  if(id==='cut'&&shodanRevealed(p))Object.assign(data,{range:212,dashFrames:15,dashSpeed:13,start:12,end:39,unblockable:true});
- p.attack={type:'technique',data,t:0,done:false,step:null,queued:[],started:match.age,
-  armored:id==='cut',protectedCounter:id==='cut'&&shodanRevealed(p)};
  p.walk=0;p.moveVelocity=0;
  if(data.damage)passiveAttack(p,data);
  else if(id==='database'){const boost={...data,damage:15};passiveAttack(p,boost);data.zoneDamage=boost.damage}
+ p.attack={type:'technique',data:sandeAttackPace(p,data),t:0,done:false,step:null,queued:[],started:match.age,
+  armored:id==='cut',protectedCounter:id==='cut'&&shodanRevealed(p)};
  observeAction(p,'special');
 }
 function roundHealth(p){return p.healthCap??maxHealth}
@@ -83,6 +86,17 @@ function skillDamage(p,q,amount,blocked,tag,group=p.attack?.started??match.age){
  }
  return amount;
 }
+function sandeAttackPace(p,data){
+ if(!activeStatus(p,'sande'))return data;
+ const pace=1.75, paced={...data,pace};
+ for(const key of ['start','end','link','dashFrames']){
+  if(Number.isFinite(data[key]))paced[key]=Math.max(1,Math.round(data[key]/pace));
+ }
+ if(data.drive)paced.drive=data.drive*pace;
+ if(data.dashSpeed)paced.dashSpeed=data.dashSpeed*pace;
+ return paced;
+}
+function netbeanDelay(offset,attack){return Math.round(offset/(attack.data.pace??1))}
 function passiveAttack(p,data){
  if(kit(p)?.[6][1]==='idlework'){
   data.damage*=1+(p.idleStacks??0)*.05;p.idleStacks=0;p.lastOffense=match.age;
@@ -115,14 +129,61 @@ function returnBackup(p){
   damage(p,q,10,Math.sign(to-from),false,true);
  skillZone(p,'backup',to);soundEffect('dash',to);
 }
+const netbeanOffsets=[0,5,11,18];
+const netbeanDropFrames=[3,12,6,17];
+const stompRadius=211;
+// Rear shoulder plate in Java Smasher's neutral sprite, in arena units.
+const netbeanShoulder={x:-38,y:-171};
+function netbeanLauncher(a,time){
+ const {start,end,pace=1}=a.data;
+ const begins=3/pace;
+ const open=clamp((time-begins)/(start-begins),0,1)*clamp((end-time)/(8/pace),0,1);
+ return {open,x:netbeanShoulder.x+21*open,y:netbeanShoulder.y-28*open};
+}
+function launchNetbean(p,index){
+ const nozzle=netbeanLauncher(p.attack,p.attack.t);
+ const shot={owner:match.p.indexOf(p),kind:'missiles',x:p.x+p.face*nozzle.x,y:floor+p.y+nozzle.y,
+  v:p.face*(9.5+index*.8),vy:[5,-7.2,8,-6][index],missile:index,
+  d:{radius:10,damage:5},color:fighterColor(p),group:p.attack?.started??match.age,
+  spawnedAt:match.age,until:match.age+116,technique:'missiles'};
+ p.attack.missileFiredAt=match.age;
+ match.shots.push(shot);
+ burst(shot.x,shot.y,'#ffb776',5);
+ soundEffect('special',shot.x);
+}
+function steerNetbean(shot,target,lastX){
+ const index=shot.missile, tick=(shot.flightTick??0)+1;
+ shot.flightTick=tick;shot.previousY=shot.y;
+ const forward=(target.x-lastX)*Math.sign(shot.v);
+ const homing=forward>=-36;
+ const distance=homing?Math.max(0,forward):240;
+ const sway=clamp((distance-64)/150,0,1);
+ const jitter=Math.sin(tick*(.48+index*.071)+index*1.83)*59+
+  Math.sin(tick*.89+index*2.35)*23;
+ const height=homing?floor+target.y-105:floor-130;
+ const descent=clamp((tick-netbeanDropFrames[index])/5,0,1);
+ const flightBand=-126*(1-descent);
+ const variation=jitter*(.24+.76*descent);
+ const aim=clamp(height+(flightBand+variation)*sway,25,floor-42);
+ const desired=clamp((aim-shot.y)*(sway?.34:.46),-20,20);
+ shot.vy+=(desired-shot.vy)*(sway?.53:.75);
+ shot.y+=shot.vy;
+}
+function advanceNetbeanSalvo(p){
+ const a=p.attack, index=netbeanOffsets.findIndex(offset=>netbeanDelay(offset,a)===a.t-a.data.start);
+ if(index<1)return;
+ launchNetbean(p,index);
+ if(index===netbeanOffsets.length-1)a.armored=false;
+}
 function techniqueStart(p,q,id){
  switch(id){
   case 'stomp':
-   for(const dx of [-66,0,66])skillZone(p,'stomp',p.x+dx,0,dx?{}:{damage:p.attack.data.damage,radius:137});
+   skillZone(p,'stomp',p.x,0,{damage:p.attack.data.damage,radius:stompRadius,until:match.age+25});
+   match.shake=Math.max(match.shake,8);
    break;
   case 'sande':setStatus(p,'sande',180);setStatus(q,'slowed',180);break;
   case 'missiles':
-   for(let i=0;i<4;i++)skillShot(p,id,5,11+i*.5,42,10,(i-1.5)*22);
+   p.attack.armored=true;launchNetbean(p,0);
    break;
   case 'debug':setStatus(p,'debug',120);break;
   case 'query':p.weakness={type:['light','heavy','launcher'][Math.floor(Math.random()*3)],until:match.age+360};break;
@@ -141,15 +202,15 @@ function techniqueStart(p,q,id){
   }
   case 'exam':{
    const actions=['light','heavy','launcher','dash',0,1,2,3];
-   skillZone(p,id,clamp(p.x+p.face*140,65,W-65),0,{until:match.age+360,action:actions[Math.floor(Math.random()*actions.length)]});break;
+   const margin=examRadius+8, x=margin+Math.random()*(W-2*margin);
+   skillZone(p,id,x,0,{until:match.age+360,action:actions[Math.floor(Math.random()*actions.length)]});break;
   }
   case 'relay':
    skillZone(p,id,clamp(p.x+p.face*120,36,W-36),0,{until:match.age+300,y:floor+p.y-114});
    return;
   case 'xampp':setStatus(p,id,360);break;
   case 'database':skillZone(p,id,q.x,25,{damage:p.attack.data.zoneDamage,radius:70});break;
-  case 'fan':skillZone(p,id,p.x+p.face*80,0,{until:match.age+180});break;
-  case 'maintenance':skillZone(p,id,p.x+p.face*98,0,{until:match.age+240});break;
+  case 'fan':skillZone(p,id,clamp(p.x+p.face*80,28,W-28),0,{until:match.age+180});break;
   case 'review':setStatus(p,id,420);break;
   case 'nodes':
   case 'publish':
@@ -164,27 +225,26 @@ function techniqueHit(p,q,hit){
  switch(hit.technique){
   case 'erasmus':
    q.x=clamp(p.x+p.face*76,52,W-52);q.y=0;q.airLift=false;q.v=q.vy=0;q.stun=Math.max(q.stun,28);break;
-  case 'punch255':
   case 'prompting':
    if(p.attack){p.attack.data.end=Math.max(p.attack.data.end,p.attack.t+49);p.attack.barrage=true}
    skillZone(p,hit.technique,q.x,6,{until:match.age+49,target:match.p.indexOf(q),repeat:true});break;
   case 'cable':setStatus(q,'cabled',360);q.cableOwner=match.p.indexOf(p);break;
   case 'flash':setStatus(q,'paralyzed',60);break;
+  case 'maintenance':setStatus(q,'hindered',120);q.maintenanceAttackTick=0;break;
   case 'register':
    for(const delay of [21,42])skillZone(p,'register',q.x,delay,{damage:9,radius:65});
    break;
  }
 }
-const bookRainFrames=44;
-function scatterBooks(p){
- const lanes=6, width=(W-48)/lanes;
- for(let lane=0;lane<lanes;lane++){
-  const x=24+width*(lane+.15+Math.random()*.7);
-  const wait=Math.floor(Math.random()*42);
-  skillZone(p,'books',x,wait+bookRainFrames,{
-   fallAt:match.age+wait, damage:3,radius:20,variant:lane%3,spin:lane%2?1:-1
-  });
- }
+const bookRainFrames=36, bookRainInterval=44;
+const bookRainLanes=[0,3,1,4,2,5];
+function dropRainBook(p,index){
+ const width=(W-48)/bookRainLanes.length, lane=bookRainLanes[index%bookRainLanes.length];
+ const x=24+width*(lane+.15+Math.random()*.7);
+ skillZone(p,'books',x,bookRainFrames,{
+  fallAt:match.age,until:match.age+bookRainFrames+8,
+  damage:3,radius:20,variant:index%3,open:index%2===1,spin:index%2?1:-1
+ });
 }
 function bookHeight(z,time){
  return floor-12-(z.hitAt-time)*floor/bookRainFrames;
@@ -218,8 +278,8 @@ function skillRoundTick(){
    if(p.lastOffense==null||now-p.lastOffense>=150){p.lungTicks=0;p.lungStacks=0}
    else{p.lungTicks=(p.lungTicks??0)+1;p.lungStacks=Math.min(5,Math.floor(p.lungTicks/60))}
   }
-  const inBlue=activeUltimate(q)?.kind==='wp'&&Math.abs(p.x-wpZones(q.ultimate)[1])<85&&p.y>-38;
-  const slower=activeStatus(p,'cabled')||inBlue;
+  const inDomain=activeUltimate(q)?.kind==='wp';
+  const slower=activeStatus(p,'cabled')||inDomain;
   if(slower&&now%4===0||activeStatus(p,'available')&&now%4===0){
    const delta=Number(slower)-Number(activeStatus(p,'available'));
    for(const key of ['nextSpecialAt','nextDashAt','nextSuperAt'])if(p[key]>now)p[key]+=delta;
@@ -227,9 +287,9 @@ function skillRoundTick(){
   }
   const u=activeUltimate(p);
   if(u&&p.health>0){
-   const t=now-u.at, cadence=u.kind==='java'?90:u.kind==='dns'?120:0;
+   const t=now-u.at, cadence=u.kind==='java'?bookRainInterval:u.kind==='dns'?120:0;
    if(cadence&&t>=0&&t%cadence===0){
-    if(u.kind==='java')scatterBooks(p);
+    if(u.kind==='java')dropRainBook(p,t/bookRainInterval);
     else skillZone(p,'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
    }
   }
@@ -248,10 +308,8 @@ function skillRoundTick(){
    }
    continue;
   }
-  if(z.kind==='maintenance'&&q.y===0&&Math.abs(q.x-z.x)<45){setStatus(q,'hindered',120);z.until=match.age}
   if(z.repeat&&match.age>=z.hitAt&&(match.age-z.hitAt)%7===0&&Math.abs(q.x-p.x)<166&&!invulnerable(q)){
-   damage(p,q,3,p.face,false,z.kind==='punch255',z.kind,false,z.at);
-   if(z.kind==='punch255')q.v=0;
+   damage(p,q,3,p.face,false,false,z.kind,false,z.at);
    continue;
   }
   if(z.damage&&z.hitAt===match.age&&Math.abs(q.x-z.x)<z.radius&&q.y>-80&&!invulnerable(q)){
@@ -261,10 +319,10 @@ function skillRoundTick(){
  match.zones=match.zones.filter(z=>z.until>match.age);
 }
 const techniquePoses={
- stomp:[57,55,14,74,56],sande:[54,55,68,71,11],missiles:[57,55,13,72,56],debug:[59,24,54,58,11],
+ stomp:[57,55,14,74,56],sande:[54,55,68,71,11],missiles:[11,54,24,24,56],debug:[59,24,54,58,11],
  query:[60,61,62,55,11],backup:[57,11,15,73,56],cut:[57,55,7,75,56],cidan:[59,61,68,70,11],
  ray:[57,55,7,58,56],speech:[59,55,68,72,11],error:[57,61,7,70,56],exam:[57,55,74,58,11],
- erasmus:[57,55,8,75,56],punch255:[57,55,1,16,56],relay:[59,55,15,73,11],cable:[57,55,7,58,11],
+ erasmus:[57,55,8,75,56],punch255:[57,8,1,75,56],relay:[59,55,15,73,11],cable:[57,55,7,58,11],
  xampp:[59,55,68,72,11],database:[57,68,14,74,56],fan:[57,55,16,75,56],maintenance:[59,54,24,58,11],
  pink:[57,55,8,75,56],prompting:[57,55,1,16,56],review:[59,55,68,72,11],flash:[57,55,68,70,11]
 };
@@ -312,16 +370,63 @@ function drawSkillHead(paint,head,profile,index){
  paint.drawImage(head,...profile.crop,...target);
  paint.restore();
 }
-const skillBodyCache=new WeakMap();
+const skillBodyCache=new WeakMap(), skillBodyScales=new WeakMap();
+const sandeRunCadence=.36;
+function sandeRunBody(p,blend){
+ if(!p.f.sandeRunAtlas||!p.walk||p.y!==0||p.attack||p.guard||p.dodge||p.flash||p.down||!activeStatus(p,'sande'))return null;
+ const atlas=characterImage(p.f.sandeRunAtlas);
+ if(!atlas.complete||!atlas.naturalWidth)return null;
+ const previous=Math.sign(p.previousWalk)===Math.sign(p.walk)?p.previousWalk:p.walk;
+ const progress=Math.abs(previous+(p.walk-previous)*blend);
+ const phase=Math.floor(progress*sandeRunCadence)%6, index=p.walk>0?phase:(6-phase)%6;
+ let poses=skillBodyCache.get(atlas);
+ if(!poses){poses=[];skillBodyCache.set(atlas,poses)}
+ if(!poses[index]){
+  const frame=document.createElement('canvas'), {width,height}=skillCell;
+  frame.width=width;frame.height=height;
+  const paint=frame.getContext('2d');
+  if(!paint)return null;
+  paint.imageSmoothingEnabled=false;
+  paint.drawImage(atlas,index%3*width,Math.floor(index/3)*height,width,height,0,0,width,height);
+  poses[index]=frame;
+ }
+ return poses[index];
+}
+const compilerStompFrames=new WeakSet();
+function compilerStompPose(p,time){
+ if(!p.f.stompAtlas)return null;
+ const {start}=p.attack.data;
+ if(time>=start+12)return null;
+ const atlas=characterImage(p.f.stompAtlas);
+ if(!atlas.complete||!atlas.naturalWidth)return null;
+ const index=time<start/3?0:time<start*.8?1:time<start?2:3;
+ let poses=skillBodyCache.get(atlas);
+ if(!poses){poses=[];skillBodyCache.set(atlas,poses)}
+ if(!poses[index]){
+  const frame=document.createElement('canvas'), {width,height}=skillCell;
+  frame.width=width;frame.height=height;
+  const paint=frame.getContext('2d');
+  if(!paint)return null;
+  paint.imageSmoothingEnabled=false;
+  paint.drawImage(atlas,index*width,0,width,height,0,0,width,height);
+  compilerStompFrames.add(frame);
+  poses[index]=frame;
+ }
+ return poses[index];
+}
 function skillBody(p,blend){
  // Joestar and his Stand are drawn from their separate original sprite sets.
- if(p.f.slug==='joestar-calvenstein')return null;
+ if(p.f.slug==='joestar-calvenstein'||p.attack?.data.technique==='missiles')return null;
  const a=p.attack, time=a?a.t+blend-1:0;
+ if(a?.data.technique==='stomp'){
+  const stomp=compilerStompPose(p,time);
+  if(stomp)return stomp;
+ }
  const casting=!a&&ultimateTransitioning(p);
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
  const skill=usingImpact&&a.type==='technique'?(skillRows[p.f.slug].get(a.data.technique)??-1):
   usingImpact&&a.type==='super'?5:casting?4:-1;
- if(skill<0||a?.data.technique==='relay'||shodanTransforming(p))return null;
+ if(skill<0||['relay','punch255','cut'].includes(a?.data.technique)||shodanTransforming(p))return null;
  const revealed=shodanRevealed(p);
  const shodan=!!(revealed&&p.f.skillShodanAtlas);
  const source=shodan?p.f.skillShodanAtlas:p.f.skillBodyAtlas;
@@ -341,6 +446,12 @@ function skillBody(p,blend){
    const head=shodan?characterImage(p.f.shodanFrames[0].src):spriteFrames[0][p.id];
    if(!head?.complete||!head.naturalWidth)return frame;
    drawSkillHead(paint,head,profile,skill);
+   const [, , headWidth,headHeight]=profile.crop;
+   const [[, , targetWidth,targetHeight]]=profile.poses[skill];
+   const nativeScale=shodan?p.f.shodanCanvas.referenceHeight/p.f.shodanCanvas.bodyHeight:1;
+   const nominal=p.f.skillBodyHeight/skillCell.body;
+   const matchHead=nativeScale*Math.sqrt(headWidth/targetWidth*headHeight/targetHeight);
+   skillBodyScales.set(frame,clamp(matchHead,nominal*.9,nominal*1.12));
   }
   poses[skill]=frame;
  }
@@ -362,7 +473,7 @@ const castMotion={
  'java-smasher':[11,3,5],'juanan-samurai-fofa':[8,4,2],'joestar-calvenstein':[7,5,3]
 };
 const risingCasts=new Set(['sande','query','cidan','speech','error','xampp','review','flash','thor','shodan','prediction','ods']);
-const groundedCasts=new Set(['stomp','exam','maintenance','database','office','publish','nodes','dhcp']);
+const groundedCasts=new Set(['stomp','exam','database','office','publish','nodes','dhcp']);
 const castFrames=new WeakMap(), castFrameOrder=new Map(), castFrameLimit=64;
 function castSubframe(p,blend,hasImpact){
  const a=p.attack;
@@ -434,17 +545,41 @@ function castFrame(p,source,baseline,blend,hasImpact){
  }
  return frame;
 }
-function drawSkillAction(p,blend){
- const a=p.attack,id=a?.data.technique;
- if(!id||id==='relay')return;
- const time=a.t+blend-1,phase=techniquePhase(a,time);
- if(id==='cut'&&time>=a.data.start&&time<a.data.start+14){
-  const progress=(time-a.data.start)/14, sweep=-.86+easeOut(progress)*1.78;
-  ctx.save();ctx.globalAlpha=(1-progress)*.75;
-  cutRibbon(53,-103,102,51,-.15,sweep-.91,sweep,fighterColor(p),11);
+// The echoes sample the extended forearms from the Stand's own attack sprites.
+const promptingArms=[
+ ['light-1',.50,.15,.50,.19],
+ ['light-2',.46,.12,.54,.19],
+ ['light-4',.43,.12,.57,.24]
+];
+function drawPromptingPunches(p,a,time){
+ const elapsed=time-a.data.start;
+ if(elapsed< -4||elapsed>=a.data.end-a.data.start-4)return;
+ const first=Math.max(0,Math.floor((elapsed-10)/3));
+ const last=Math.min(Math.floor((elapsed+4)/3),a.barrage?17:3);
+ const sprites=standSprites[p.id];
+ for(let i=first;i<=last;i++){
+  const age=elapsed-i*3;
+  const wind=clamp((age+4)/6,0,1), fade=1-clamp(Math.max(0,age-1)/10,0,1);
+  if(fade<=0)continue;
+  const [name,u,v,uw,vh]=promptingArms[i%promptingArms.length];
+  const art=sprites?.[name];
+  if(!art?.complete||!art.naturalWidth)continue;
+  const x=18+easeOut(wind)*(43+i%3*12),y=-114+((i*3)%7-3)*9;
+  const w=Math.round(art.naturalWidth*uw), h=Math.round(art.naturalHeight*vh);
+  ctx.save();ctx.translate(x,y);ctx.rotate(((i*3)%5-2)*.079);
+  ctx.globalAlpha=fade*(.36+wind*.62);
+  ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(art,Math.round(art.naturalWidth*u),Math.round(art.naturalHeight*v),w,h,0,-h,w*1.72,h*1.72);
   ctx.restore();
  }
- const floorAction=['stomp','exam','maintenance','database'].includes(id);
+}
+function drawSkillAction(p,blend){
+ const a=p.attack,id=a?.data.technique;
+ if(!id||['relay','stomp','missiles','exam','punch255','cut'].includes(id))return;
+ const time=a.t+blend-1;
+ if(id==='prompting'){drawPromptingPunches(p,a,time);return}
+ const phase=techniquePhase(a,time);
+ const floorAction=['stomp','exam','database'].includes(id);
  const above=['missiles','query','review','flash','cidan'].includes(id);
  const x=floorAction?42:above?18:49+(phase===3?19:0);
  const y=floorAction?-26:above?-146:-112;
@@ -460,7 +595,14 @@ const rainBookPixels=[
 ];
 const rainBookCovers=[['#b74358','#f3ac7d'],['#355fb0','#8be4ff'],['#387d54','#c5f49e']];
 const rainBookSprites=[];
-function drawBookSprite(variant,x,y,angle){
+function drawBookSprite(variant,x,y,angle,open=false){
+ const url=(open&&generatedCombatArt['object-book-open-'+variant])||generatedCombatArt['object-book-'+variant];
+ if(url){
+  ctx.save();ctx.translate(x,y);ctx.rotate(angle);
+  const drawn=drawCombatSprite(url,0,0,33);
+  ctx.restore();
+  if(drawn)return;
+ }
  let sprite=rainBookSprites[variant];
  if(!sprite){
   sprite=document.createElement('canvas');
@@ -485,7 +627,7 @@ function drawBookSprite(variant,x,y,angle){
 function drawRainBook(z,time){
  if(time>z.hitAt+7)return;
  const sampled=Math.min(time,z.hitAt);
- drawBookSprite(z.variant,z.x,bookHeight(z,sampled),(sampled-z.fallAt)*.12*z.spin);
+ drawBookSprite(z.variant,z.x,bookHeight(z,sampled),(sampled-z.fallAt)*.12*z.spin,z.open);
 }
 function drawRelay(z,age){
  const y=z.y+Math.round(Math.sin(age*.12)*3);
@@ -495,15 +637,58 @@ function drawRelay(z,age){
  ring(0,0,21+pulse,72,'#66d9ff70',2);
  line([[-11,-61],[-11,-17],[-17,-10],[-17,10],[-11,16],[-11,61]],'#51d6ff',3);
  line([[11,-61],[11,-17],[17,-10],[17,10],[11,16],[11,61]],'#51d6ff',3);
- poly([[-17,-11],[13,-11],[18,-5],[18,10],[-13,10],[-18,4]],'#12365e','#a6f1ff',2);
- ctx.fillStyle='#a8ffe1';
- for(const x of [-10,-3,4,11])ctx.fillRect(x,-3,3,5);
+ if(!drawGeneratedObject('relay',0,0,52)){
+  poly([[-17,-11],[13,-11],[18,-5],[18,10],[-13,10],[-18,4]],'#12365e','#a6f1ff',2);
+  ctx.fillStyle='#a8ffe1';
+  for(const x of [-10,-3,4,11])ctx.fillRect(x,-3,3,5);
+ }
+ ctx.restore();
+}
+const skillFieldArt={
+ backup:'status-backup',
+ punch255:'skill-punch255',register:'skill-register'
+};
+function drawGeneratedObject(kind,x,y,size){
+ const art=generatedCombatArt[skillFieldArt[kind]??'object-'+kind];
+ return !!art&&drawCombatSprite(art,x,y,size);
+}
+const compilerLines=['int area = 211;','impacto.compilar();','for (Bloque b : suelo)','b.ejecutar();','return impacto;','suelo.reconstruir();','java.compilado();'];
+function drawCompilerImpact(z,age){
+ const t=clamp(age/25,0,1);
+ ctx.save();
+ ctx.globalAlpha=Math.min(1,(1-t)*2.8);
+ ring(z.x,floor-3,z.radius*easeOut(clamp(t*3,0,1)),19,'#ff825b',3);
+ ctx.textAlign='center';ctx.textBaseline='middle';ctx.font='800 13px monospace';
+ for(const [i,code] of compilerLines.entries()){
+  const time=clamp(t-i*.019,0,1),x=clamp(z.x+(i-3)*58,62,W-62);
+  const y=floor-12-easeOut(time)*88+(i%2)*18;
+  ctx.lineWidth=3;ctx.strokeStyle='#24152b';ctx.strokeText(code,x,y);
+  ctx.fillStyle=i%2?'#ffc78d':'#fff0c1';ctx.fillText(code,x,y);
+ }
  ctx.restore();
 }
 function drawSkillFields(blend){
  for(const z of match.zones??[]){
   const p=match.p[z.owner],age=match.age-z.at+blend;
-  if(z.visualOnly)continue;
+  if(z.visualOnly||z.kind==='prompting')continue;
+  if(z.kind==='stomp'){drawCompilerImpact(z,age);continue}
+  if(z.kind==='fan'){
+   const y=floor-15;
+   if(!drawGeneratedObject('fan',z.x,y,36))skillSprite(p,'fan',2,z.x,y,35);
+   for(let i=0;i<3;i++){
+    const offset=(age*2+i*19)%54, ty=floor-17-offset;
+    line([[z.x-13+i*11,ty],[z.x-8+i*11,ty-7]],'#a6d9fc80',1.5);
+   }
+   continue;
+  }
+  if(z.kind==='exam'){
+   const width=examRadius*2, x=z.x-width/2, y=floor-11;
+   ctx.fillStyle='#422968';ctx.fillRect(x,y,width,11);
+   const art=generatedCombatArt['object-exam'];
+   if(art)drawCombatSprite(art,z.x,y+5,width,15);
+   ctx.strokeStyle='#c985ff';ctx.lineWidth=1.5;ctx.strokeRect(x,y,width,10);
+   continue;
+  }
   if(z.kind==='relay'){
    drawRelay(z,age);continue;
   }
@@ -518,11 +703,12 @@ function drawSkillFields(blend){
   if(z.kind==='dhcp'&&phase>=3)line([[z.x,floor],[z.x-19,floor-90],[z.x+16,floor-142],[z.x-5,floor-224]],'#d9b8ff',6);
   if(z.repeat)y=floor+match.p[z.target].y-112;
   if(scheduled&&phase===1)ring(z.x,floor-3,z.radius??45,12,p.f.color,2);
-  skillSprite(p,z.kind,phase,z.x,y,z.repeat?62:70);
+  if(!drawGeneratedObject(z.kind,z.x,y,z.kind==='dhcp'?56:62))
+   skillSprite(p,z.kind,phase,z.x,y,z.repeat?62:70);
  }
  for(const p of match.p){
   const book=kit(p),x=displayX(p,blend),y=floor+p.y;
-  if(p.backup)skillSprite(p,'backup',2,p.backup.x,floor-18,44);
+  if(p.backup&&!drawGeneratedObject('backup',p.backup.x,floor-18,44))skillSprite(p,'backup',2,p.backup.x,floor-18,44);
   if(activeStatus(p,'cabled')&&match.p[p.cableOwner]){
    const q=match.p[p.cableOwner];
    line([[x,y-100],[(x+q.x)/2,floor-55],[displayX(q,blend),floor+q.y-114]],'#60d6ff',3);

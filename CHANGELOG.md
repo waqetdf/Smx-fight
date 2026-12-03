@@ -1,4 +1,36 @@
-# Historial de actualizaciones de SMX Fighters
+# Historial de actualizaciones de SMX Fight Stars
+
+## Versión 1.0
+
+- El juego pasa a llamarse SMX Fight Stars y el HTML se distribuye como `smx-fight-stars.html`.
+
+## Corrección de visibilidad en combate
+
+- La estela de esquive perfecto recupera la escala del luchador a partir de su identificador, evitando que el render se detenga antes de dibujar a ambos jugadores.
+
+
+## Escala corporal durante los movimientos
+
+- Cada ciclo de marcha usa una escala fija. Los sprites de habilidades se calibran tomando como referencia la cabeza del luchador y mantienen el anclaje en los pies.
+
+
+## 255 golpes mortales
+
+- Un primer golpe limpio encadena 7 impactos de puños y patadas durante 194 fotogramas. Cada golpe tiene una preparación visible, desplaza a los luchadores y el remate los separa.
+
+
+## Habilidades de Java Smasher
+
+- Pisotón compilador levanta la rodilla antes del golpe, muestra líneas de Java y aumenta su alcance.
+- Sandevistan Apache acelera un 75 % los ataques y el desplazamiento. Java Smasher corre con seis poses propias y deja estelas verdes, azules y amarillas.
+- Misiles NetBean despliega el lanzador del hombro y dispara cuatro misiles escalonados con trayectorias curvas.
+
+
+## Arte de proyectiles, habilidades y estados
+
+- Nuevos sprites generados y recortados para los proyectiles, los objetos de habilidad y los iconos del HUD.
+- Los proyectiles, objetos e iconos toman la paleta y el sombreado de los sprites de los luchadores.
+
 
 ## Nombres de habilidades y sprites del Stand
 
@@ -42,7 +74,7 @@
 ## HUD de combate y nuevas habilidades
 
 - El nombre, la vida y los iconos de cada luchador ocupan su esquina inicial durante toda la pelea.
-- Hora de lectura lanza seis libros con sprites pixel art en cada oleada. Caen por toda la arena y cuentan para ¡A dirección! cuando aciertan.
+- Hora de lectura deja caer un libro cada 44 fotogramas, alternando zonas de la arena. Los impactos cuentan para ¡A dirección!.
 - Man in the Middle despliega un relé durante 5 segundos. El primer proyectil enemigo que cruza el relé vuelve hacia su lanzador.
 
 ## Rostros en las habilidades

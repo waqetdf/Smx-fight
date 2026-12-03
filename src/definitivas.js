@@ -122,14 +122,6 @@ function hasOds(p,phase){
  return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase));
 }
 function anyOds(phase){return match.p.some(p=>hasOds(p,phase))}
-const abilityIcons={
- 'alquimista-dns':['✧','◉',150],
- 'cisco-man':['ϟ','☷',210],
- 'condesa-wordpress':['✚','♛',240],
- 'java-smasher':['⬡','✹',270],
- 'juanan-samurai-fofa':['⟋','⨯',225],
- 'joestar-calvenstein':['❖','✺',225],
-};
 function specialRecharge(p){return Math.round((kit(p)?.[0][3]*60||225)*(hasOds(p,6)?.6:1))}
 function specialReady(p){return (p.nextSpecialAt??0)<=match.age}
 function addPower(p,amount){if(!p.ultimate)p.power=clamp(p.power+amount,0,maxEnergy)}
@@ -141,10 +133,10 @@ function launchSuper(p){
  const data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
  const reachBonus=shodanAttackReach(p,'super');
  if(reachBonus)data.range+=reachBonus;
- p.attack={type:'super',data,t:0,done:false,step:null,queued:[],started:match.age};
- if(reachBonus)p.attack.protectedCounter=true;
- if(data.technique==='office'){p.attack.armored=true;data.damage*=1+(p.booksHit??0)*.01}
+ if(data.technique==='office')data.damage*=1+(p.booksHit??0)*.01;
  passiveAttack(p,data);
+ p.attack={type:'super',data:sandeAttackPace(p,data),t:0,done:false,step:null,queued:[],started:match.age,
+  protectedCounter:!!reachBonus,armored:data.technique==='office'};
  observeAction(p,'super');
  soundEffect('superCharge',p.x);
 }
@@ -241,10 +233,6 @@ function updateOds(p,q,u){
  burst(p.x,floor+p.y-185,ods[phase][2],13);
  soundEffect('sector',p.x);
 }
-function wpZones(u){
- const direction=Math.floor((match.age-u.at)/360)%2? -u.direction:u.direction;
- return [clamp(u.x-direction*105,78,W-78),clamp(u.x+direction*105,78,W-78)];
-}
 function updateUltimates(){
  for(const [i,p] of match.p.entries()){
   const u=activeUltimate(p);
@@ -259,7 +247,7 @@ function updateUltimates(){
   const t=match.age-u.at;
   switch(u.kind){
    case 'wp':
-    if(t%60===0&&Math.abs(p.x-wpZones(u)[0])<85&&p.y>-38)heal(p,maxHealth*.01);
+    if(t%60===0)heal(p,maxHealth*.01);
     break;
    case 'stand':updatePrediction(p,u,i);break;
    case 'iai':

@@ -1,4 +1,4 @@
-SMX FIGHTERS
+SMX FIGHT STARS 1.0
 Cómo iniciar el multijugador LAN en Windows y Linux
 ===================================================
 

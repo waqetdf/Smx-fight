@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Host SMX Fighters on a trusted local network using only Python."""
+"""Host SMX Fight Stars on a trusted local network using only Python."""
 
 import argparse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

@@ -1,4 +1,4 @@
-# Añadir luchadores a SMX Fighters
+# Añadir luchadores a SMX Fight Stars
 
 - Configura el repertorio en `personajes/<luchador>/character.json`, dentro de `kit`.
 - El repertorio requiere entre dos y cuatro habilidades activas distintas, con recarga propia y en orden de control.

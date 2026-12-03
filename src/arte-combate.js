@@ -15,7 +15,7 @@ const statusArt={
  thor:['Martillo de Thor','#8fcaff','M2 5L5 2H15L18 6V11L15 13H12V21H8V13H4L2 10Z','M5 6H15 M5 9H15 M19 15H22V19H19Z'],
  cabled:['Cable de Packet Tracer','#72ddff','M3 3H11V10H9V14L12 17H16V13H22V21H13L6 16V10H3Z','M5 5V8 M8 5V8 M18 15V18 M20 15V18'],
  paralyzed:['Parálisis','#ffe483','M13 1L4 13H10L8 23L21 9H14L17 1Z','M12 5L8 11H13L11 18'],
- hindered:['Movimiento entorpecido','#f0b89b','M3 7H12L10 13L14 16H21V21H3Z','M5 10H9 M6 16H9 M14 19H19'],
+ hindered:['Movimiento y ataques ralentizados','#f0b89b','M3 7H12L10 13L14 16H21V21H3Z','M5 10H9 M6 16H9 M14 19H19'],
  sai:['SAI','#ff847e','M4 6H17L20 9V19H3V7Z M9 3H14V6H9Z','M6 12H9L11 9L13 16L15 12H17'],
  disabled:['Habilidad inhabilitada','#ff929f','M4 4H20V20H4Z','M7 7L17 17 M17 7L7 17'],
  exam:['Evaluación práctica','#e1b4ff','M5 3H15L20 8V22H5Z','M8 8H12 M8 12H16 M8 16L10 18L15 14'],
@@ -53,8 +53,9 @@ function combatSpriteUrl(color,shape,detail){
   '</svg>';
  return 'data:image/svg+xml,'+encodeURIComponent(svg);
 }
-const statusSpriteUrls=Object.fromEntries(Object.entries(statusArt).map(([id,[,color,shape,detail]])=>[id,combatSpriteUrl(color,shape,detail)]));
-const projectileSpriteUrls=Object.fromEntries(Object.entries(projectileArt).map(([id,art])=>[id,combatSpriteUrl(...art)]));
+const generatedCombatArt=__COMBAT_ART__;
+const statusSpriteUrls=Object.fromEntries(Object.entries(statusArt).map(([id,[,color,shape,detail]])=>[id,generatedCombatArt["status-"+id]??combatSpriteUrl(color,shape,detail)]));
+const projectileSpriteUrls=Object.fromEntries(Object.entries(projectileArt).map(([id,art])=>[id,generatedCombatArt["projectile-"+id]??combatSpriteUrl(...art)]));
 function drawCombatSprite(url,x,y,width,height=width){
  const sprite=characterImage(url);
  if(!sprite.complete||!sprite.naturalWidth)return false;
@@ -64,3 +65,13 @@ function drawCombatSprite(url,x,y,width,height=width){
  ctx.imageSmoothingEnabled=smoothing;
  return true;
 }
+
+const generatedSkillIcons={
+ sande:'status-sande',debug:'status-debug',relay:'object-relay',backup:'status-backup',
+ query:'status-weakness',cidan:'skill-cidan',speech:'skill-speech',ray:'projectile-ray',
+ missiles:'projectile-missiles',erasmus:'skill-erasmus',cable:'projectile-cable',
+ stomp:'skill-stomp',cut:'skill-cut',error:'skill-error',exam:'status-exam',
+ punch255:'skill-punch255',xampp:'status-xampp',database:'object-database',fan:'object-fan',
+ maintenance:'skill-maintenance',pink:'projectile-pink',prompting:'skill-prompting',
+ review:'object-review',flash:'skill-flash'
+};
