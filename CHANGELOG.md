@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Animaciones de habilidades y definitivas
+
+- Más fotogramas de preparación y recuperación por luchador, compuestos a partir de sus sprites.
+- Los impactos mantienen sus poses. Redención Shodan y el Stand de Calvenstein tienen fotogramas intermedios propios.
+- Las composiciones se guardan en una caché de tamaño limitado.
+
 ## Efectos temporales y proyectiles
 
 - Las mejoras, penalizaciones y ventanas de contraataque muestran un icono propio y su tiempo restante debajo de la vida.

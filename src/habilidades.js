@@ -330,12 +330,12 @@ function drawSkillHead(paint,head,profile,index){
 }
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
- const a=p.attack;
- const skill=a?.type==='technique'&&techniquePhase(a,a.t+blend-1)===3?
-  kit(p).findIndex(it=>it[1]===a.data.technique):
-  a?.type==='super'&&a.t>=a.data.start&&a.t<a.data.start+6?5:
-  !a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age?4:-1;
- if(skill<0||a?.data.technique==='relay'||p.shodanUntil>match.age)return null;
+ const a=p.attack, time=a?a.t+blend-1:0;
+ const casting=!a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age;
+ const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
+ const skill=usingImpact&&a.type==='technique'?kit(p).findIndex(it=>it[1]===a.data.technique):
+  usingImpact&&a.type==='super'?5:casting?4:-1;
+ if(skill<0||a?.data.technique==='relay'||shodanTransforming(p))return null;
  const revealed=shodanRevealed(p);
  const shodan=!!(revealed&&p.f.skillShodanAtlas);
  const source=shodan?p.f.skillShodanAtlas:p.f.skillBodyAtlas;
@@ -367,6 +367,84 @@ function skillSprite(p,id,phase,x,y,size){
  if(!atlas?.complete||!atlas.naturalWidth)return;
  ctx.drawImage(atlas,phase*32,row*32,32,32,Math.round(x-size/2),Math.round(y-size/2),size,size);
 }
+// Relación de avance, elevación y hundimiento de cada silueta.
+const castMotion={
+ 'alquimista-dns':[7,4,3],'cisco-man':[9,3,3],'condesa-wordpress':[5,6,2],
+ 'java-smasher':[11,3,5],'juanan-samurai-fofa':[8,4,2],'joestar-calvenstein':[7,5,3]
+};
+const risingCasts=new Set(['sande','query','cidan','speech','error','xampp','review','flash','thor','shodan','prediction','ods']);
+const groundedCasts=new Set(['stomp','exam','maintenance','database','office','publish','nodes','dhcp']);
+const castFrames=new WeakMap(), castFrameOrder=new Map(), castFrameLimit=64;
+function castSubframe(p,blend,hasImpact){
+ const a=p.attack;
+ if(a?.type==='technique'||a?.type==='super'){
+  const t=a.t+blend-1-a.data.start;
+  if(hasImpact){
+   // La pose de contacto queda exacta durante toda la ventana principal.
+   if(t>=0&&t<6)return 0;
+   return t<0?-Math.ceil(clamp(-t/4,0,1)*4):Math.ceil(clamp((t-5)/5,0,1)*5);
+  }
+  const time=a.t+blend-1;
+  const progress=t<0?time/Math.max(1,a.data.start-4):(t-9)/Math.max(1,a.data.end-a.data.start-9);
+  return Math.round(Math.sin(Math.PI*clamp(progress,0,1))*5)*(t<0?-1:1);
+ }
+ if(shodanTransforming(p)){
+  const elapsed=match.age-(p.shodanUntil-shodanDuration)+blend-1;
+  return elapsed<shodanReveal?-Math.round(Math.sin(Math.PI*clamp(elapsed/shodanReveal,0,1))*5):
+   Math.round(Math.sin(Math.PI*clamp((elapsed-shodanReveal)/(shodanDuration-shodanReveal),0,1))*5);
+ }
+ if(hasImpact){
+  const progress=clamp(1-(p.skillCastUntil-match.age-blend+1)/18,0,1);
+  return progress<.34?-Math.ceil((1-progress/.34)*5):progress>.65?Math.ceil((progress-.65)/.35*5):0;
+ }
+ return 0;
+}
+function castFrame(p,source,baseline,blend,hasImpact){
+ if(!attackRigEnabled)return source;
+ const step=castSubframe(p,blend,hasImpact);
+ if(!step)return source;
+ const width=source.naturalWidth??source.width,height=source.naturalHeight??source.height;
+ if(width<12||height<12)return source;
+ const id=p.attack?.type==='technique'||p.attack?.type==='super'?p.attack.data.technique??'tokens':kit(p)[4][1];
+ const style=risingCasts.has(id)?'rise':groundedCasts.has(id)?'ground':'reach';
+ const key=[p.f.slug,style,step,baseline].join('/');
+ let frames=castFrames.get(source);
+ if(!frames){frames=new Map();castFrames.set(source,frames)}
+ const cached=frames.get(key);
+ if(cached){
+  castFrameOrder.delete(cached);castFrameOrder.set(cached,frames);
+  return cached;
+ }
+ const frame=document.createElement('canvas');
+ frame.width=width;frame.height=height;
+ const paint=frame.getContext('2d');
+ if(!paint)return source;
+ paint.imageSmoothingEnabled=false;
+ const [reach,lift,weight]=castMotion[p.f.slug]??[6,4,3];
+ const strength=step/5, scale=baseline/178;
+ const offsetY=Math.round(scale*(style==='rise'?-lift:style==='ground'?weight:0)*Math.abs(strength));
+ const bands=8,pivot=Math.round(baseline*.62);
+ const skew=strength*reach*scale*(style==='reach'?1:.58);
+ // Mantener unidos los contornos con tiras solapadas; la parte baja queda anclada al suelo.
+ for(let i=0;i<bands;i++){
+  const y=Math.floor(i*height/bands), end=Math.floor((i+1)*height/bands);
+  const heightBand=end-y+Number(i<bands-1);
+  const at=clamp((baseline-y)/Math.max(1,baseline-pivot),0,1);
+  const next=clamp((baseline-end)/Math.max(1,baseline-pivot),0,1);
+  const top=Math.round(y+at*offsetY), bottom=Math.round(end+next*offsetY);
+  paint.save();paint.translate(Math.round(at*skew),top);
+  paint.transform(1,0,(next-at)*skew/Math.max(1,bottom-top),1,0,0);
+  paint.drawImage(source,0,y,width,heightBand,0,0,width,Math.max(1,bottom-top+Number(i<bands-1)));
+  paint.restore();
+ }
+ frames.set(key,frame);castFrameOrder.set(frame,frames);
+ if(castFrameOrder.size>castFrameLimit){
+  const [old,owner]=castFrameOrder.entries().next().value;
+  for(const [oldKey,value] of owner)if(value===old){owner.delete(oldKey);break}
+  castFrameOrder.delete(old);
+ }
+ return frame;
+}
 function drawSkillAction(p,blend){
  const a=p.attack,id=a?.data.technique;
  if(!id||id==='relay')return;
@@ -381,7 +459,9 @@ function drawSkillAction(p,blend){
  const above=['missiles','query','review','flash','cidan'].includes(id);
  const x=floorAction?42:above?18:49+(phase===3?19:0);
  const y=floorAction?-26:above?-146:-112;
- skillSprite(p,id,phase,x,y,phase===3?84:60);
+ const stretch=castSubframe(p,blend,false)/5;
+ skillSprite(p,id,phase,x+Math.round(stretch*7),y-Math.round(Math.abs(stretch)*6),
+  (phase===3?84:60)+Math.round(Math.abs(stretch)*12));
 }
 // The three covers share the same pixel-art book silhouette and page palette.
 const rainBookPixels=[
