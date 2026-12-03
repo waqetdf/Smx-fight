@@ -349,7 +349,10 @@ function skillSprite(p,id,phase,x,y,size){
  if(row<0)return;
  const atlas=characterImage(p.f.skillAtlas);
  if(!atlas?.complete||!atlas.naturalWidth)return;
- ctx.drawImage(atlas,phase*32,row*32,32,32,Math.round(x-size/2),Math.round(y-size/2),size,size);
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(atlas,phase*32,row*32,32,32,Math.round(x-size/2),Math.round(y-size/2),Math.round(size),Math.round(size));
+ ctx.imageSmoothingEnabled=smoothing;
 }
 // Relación de avance, elevación y hundimiento de cada silueta.
 const castMotion={

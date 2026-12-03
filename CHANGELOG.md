@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Nitidez en combate y en el selector
+
+- El lienzo sigue el tamaño visible y la densidad de la pantalla hasta 2560 × 1440. El modo ligero reduce el número de efectos y mantiene la resolución.
+- Los luchadores, retratos, iconos y proyectiles usan escalado de píxel nítido. Las luces conservan sus degradados.
+- La azotea gana detalles de superficie e iluminación en la capa estática del escenario.
+
 ## Teclas en el HUD y transiciones de definitiva
 
 - Las habilidades activas, el dash y las definitivas muestran la tecla configurada en el lado controlado por el jugador.

@@ -133,6 +133,10 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .ability-key{position:absolute;top:-3px;left:-3px;max-width:95%;padding:1px 3px;border:1px solid #8e9abb66;border-radius:4px;background:#0d1426;color:#edf3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 clamp(7px,.92cqw,11px)/1.1 monospace}
 .right .ability-key{left:auto;right:-3px}
 .right .ability-ring small{right:auto;left:-2px}
+
+.arena canvas,.card img,.featured img{image-rendering:pixelated}
+.side strong,.ultimate-status{text-shadow:0 1px #0e1221,0 2px #0e1221}
+.skill-atlas-icon{width:clamp(10px,2.1cqw,24px)}
 </style>
 <main>
 <header id="menuHeader"><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
@@ -142,7 +146,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="settingsHome"><section class="settings-panel" id="settingsPanel" aria-label="Ajustes del juego" hidden>
 <label><input type="checkbox" id="showFps"> Mostrar medidor de FPS</label>
 <label>Calidad gráfica <select id="renderQuality">
- <option value="auto">Automática</option><option value="high">Alta</option><option value="light">Ligera</option>
+ <option value="auto">Automática</option><option value="high">Alta</option><option value="light">Efectos ligeros</option>
 </select></label>
 <label>Límite de tiempo <select id="roundTime">
  <option value="0">Sin límite</option><option value="60">60 segundos</option>
@@ -341,7 +345,7 @@ function noteRenderedFrame(now){
   lowFpsSamples=measured<42?lowFpsSamples+1:0;
   if(lowFpsSamples>=3){
    autoLight=true;
-   $('qualityStatus').textContent='Modo ligero activado automáticamente.';
+   $('qualityStatus').textContent='Efectos ligeros activados automáticamente. La resolución se conserva.';
   }
  }
  fpsSampleStart=now;fpsFrames=0;
@@ -1379,7 +1383,10 @@ function skillSprite(p,id,phase,x,y,size){
  if(row<0)return;
  const atlas=characterImage(p.f.skillAtlas);
  if(!atlas?.complete||!atlas.naturalWidth)return;
- ctx.drawImage(atlas,phase*32,row*32,32,32,Math.round(x-size/2),Math.round(y-size/2),size,size);
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(atlas,phase*32,row*32,32,32,Math.round(x-size/2),Math.round(y-size/2),Math.round(size),Math.round(size));
+ ctx.imageSmoothingEnabled=smoothing;
 }
 // Relación de avance, elevación y hundimiento de cada silueta.
 const castMotion={
@@ -1634,7 +1641,10 @@ const projectileSpriteUrls=Object.fromEntries(Object.entries(projectileArt).map(
 function drawCombatSprite(url,x,y,width,height=width){
  const sprite=characterImage(url);
  if(!sprite.complete||!sprite.naturalWidth)return false;
- ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height/2),width,height);
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height/2),Math.round(width),Math.round(height));
+ ctx.imageSmoothingEnabled=smoothing;
  return true;
 }
 
@@ -2939,7 +2949,10 @@ function glow(x,y,r,color){
   if(glowLayers.size>=48)glowLayers.delete(glowLayers.keys().next().value);
   glowLayers.set(color,layer);
  }
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=true;
  ctx.drawImage(layer,x-r,y-r,r*2,r*2);
+ ctx.imageSmoothingEnabled=smoothing;
 }
 const buildings=Array.from({length:38},(_,i)=>({x:i*34-34,h:65+(i*113%199),w:25+(i*13%48)}));
 function paintStage(){
@@ -2962,16 +2975,45 @@ function paintStage(){
  for(const y of [489,508,534,571,618])line([[0,y],[W,y]],'#44435c',1);
  line([[0,478],[W,478]],'#9b6b85',2);
 
+ // The static layer carries crisp rooftop details without per-frame draw calls.
+ for(let x=14;x<W;x+=112){
+  ctx.fillStyle='#44435a';ctx.fillRect(x,479,2,8);
+  ctx.fillStyle='#898199';ctx.fillRect(x+2,480,9,1);
+ }
+ for(let i=0;i<42;i++){
+  const x=(i*163+21)%W,y=536+(i*53)%87;
+  ctx.fillStyle=i%3?'#3a394d':'#545064';
+  ctx.fillRect(x,y,2+i%4,1);
+ }
+ for(const x of [68,1044]){
+  ctx.fillStyle='#111422';ctx.fillRect(x-14,535,28,12);
+  ctx.fillStyle='#626480';ctx.fillRect(x-13,535,26,2);
+  ctx.fillStyle='#a5a1b3';
+  for(let offset=-10;offset<=10;offset+=4)ctx.fillRect(x+offset,539,1,6);
+ }
  ctx.fillStyle='#b8b2cd88';ctx.font='700 13px monospace';ctx.textAlign='center';ctx.fillText('AZOTEA DEL NÚCLEO',560,601);
 }
-let stageLayer;
+let stageLayer, canvasDisplaySize;
+// Use the visible device pixels, independently of the effects quality preset.
+const maxCanvasWidth=2560,maxCanvasHeight=1440;
+const canvasSizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect;
+ if(width>0&&height>0)canvasDisplaySize={width,height};
+ else canvasDisplaySize=undefined;
+}):null;
+canvasSizeObserver?.observe(canvas);
 function prepareCanvas(){
- const scale=lightGraphics()?.60:1;
- const width=Math.round(W*scale),height=Math.round(H*scale);
+ const bounds=canvasDisplaySize??canvas.getBoundingClientRect?.();
+ const ratio=globalThis.devicePixelRatio||1;
+ const screenWidth=bounds?.width>0?bounds.width*ratio:W;
+ const screenHeight=bounds?.height>0?bounds.height*ratio:H;
+ const scale=Math.min(1,maxCanvasWidth/screenWidth,maxCanvasHeight/screenHeight);
+ const width=Math.max(1,Math.round(screenWidth*scale)),height=Math.max(1,Math.round(screenHeight*scale));
  if(canvas.width!==width||canvas.height!==height){
   canvas.width=width;canvas.height=height;stageLayer=null;
  }
  ctx.setTransform(width/W,0,0,height/H,0,0);
+ ctx.imageSmoothingEnabled=false;
 }
 function stage(){
  if(!stageLayer){
@@ -4264,8 +4306,8 @@ function drawOdsWheels(blend){
    const icon=odsIcons[i], size=radius*(current?.30:.23), track=radius*.75;
    const ix=Math.cos(mid)*track-size/2, iy=Math.sin(mid)*track-size/2;
    if(icon.complete&&icon.naturalWidth){
-    ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(icon,ix,iy,size,size);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(icon,Math.round(ix),Math.round(iy),Math.round(size),Math.round(size));
    }
    if(current){
     ctx.strokeStyle='#fff7da';ctx.lineWidth=3;ctx.strokeRect(ix-2,iy-2,size+4,size+4);

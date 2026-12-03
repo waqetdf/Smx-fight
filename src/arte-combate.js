@@ -57,6 +57,9 @@ const projectileSpriteUrls=Object.fromEntries(Object.entries(projectileArt).map(
 function drawCombatSprite(url,x,y,width,height=width){
  const sprite=characterImage(url);
  if(!sprite.complete||!sprite.naturalWidth)return false;
- ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height/2),width,height);
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(sprite,Math.round(x-width/2),Math.round(y-height/2),Math.round(width),Math.round(height));
+ ctx.imageSmoothingEnabled=smoothing;
  return true;
 }

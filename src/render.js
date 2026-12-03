@@ -27,7 +27,10 @@ function glow(x,y,r,color){
   if(glowLayers.size>=48)glowLayers.delete(glowLayers.keys().next().value);
   glowLayers.set(color,layer);
  }
+ const smoothing=ctx.imageSmoothingEnabled;
+ ctx.imageSmoothingEnabled=true;
  ctx.drawImage(layer,x-r,y-r,r*2,r*2);
+ ctx.imageSmoothingEnabled=smoothing;
 }
 const buildings=Array.from({length:38},(_,i)=>({x:i*34-34,h:65+(i*113%199),w:25+(i*13%48)}));
 function paintStage(){
@@ -50,16 +53,45 @@ function paintStage(){
  for(const y of [489,508,534,571,618])line([[0,y],[W,y]],'#44435c',1);
  line([[0,478],[W,478]],'#9b6b85',2);
 
+ // The static layer carries crisp rooftop details without per-frame draw calls.
+ for(let x=14;x<W;x+=112){
+  ctx.fillStyle='#44435a';ctx.fillRect(x,479,2,8);
+  ctx.fillStyle='#898199';ctx.fillRect(x+2,480,9,1);
+ }
+ for(let i=0;i<42;i++){
+  const x=(i*163+21)%W,y=536+(i*53)%87;
+  ctx.fillStyle=i%3?'#3a394d':'#545064';
+  ctx.fillRect(x,y,2+i%4,1);
+ }
+ for(const x of [68,1044]){
+  ctx.fillStyle='#111422';ctx.fillRect(x-14,535,28,12);
+  ctx.fillStyle='#626480';ctx.fillRect(x-13,535,26,2);
+  ctx.fillStyle='#a5a1b3';
+  for(let offset=-10;offset<=10;offset+=4)ctx.fillRect(x+offset,539,1,6);
+ }
  ctx.fillStyle='#b8b2cd88';ctx.font='700 13px monospace';ctx.textAlign='center';ctx.fillText('AZOTEA DEL NÚCLEO',560,601);
 }
-let stageLayer;
+let stageLayer, canvasDisplaySize;
+// Use the visible device pixels, independently of the effects quality preset.
+const maxCanvasWidth=2560,maxCanvasHeight=1440;
+const canvasSizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect;
+ if(width>0&&height>0)canvasDisplaySize={width,height};
+ else canvasDisplaySize=undefined;
+}):null;
+canvasSizeObserver?.observe(canvas);
 function prepareCanvas(){
- const scale=lightGraphics()?.60:1;
- const width=Math.round(W*scale),height=Math.round(H*scale);
+ const bounds=canvasDisplaySize??canvas.getBoundingClientRect?.();
+ const ratio=globalThis.devicePixelRatio||1;
+ const screenWidth=bounds?.width>0?bounds.width*ratio:W;
+ const screenHeight=bounds?.height>0?bounds.height*ratio:H;
+ const scale=Math.min(1,maxCanvasWidth/screenWidth,maxCanvasHeight/screenHeight);
+ const width=Math.max(1,Math.round(screenWidth*scale)),height=Math.max(1,Math.round(screenHeight*scale));
  if(canvas.width!==width||canvas.height!==height){
   canvas.width=width;canvas.height=height;stageLayer=null;
  }
  ctx.setTransform(width/W,0,0,height/H,0,0);
+ ctx.imageSmoothingEnabled=false;
 }
 function stage(){
  if(!stageLayer){
@@ -1352,8 +1384,8 @@ function drawOdsWheels(blend){
    const icon=odsIcons[i], size=radius*(current?.30:.23), track=radius*.75;
    const ix=Math.cos(mid)*track-size/2, iy=Math.sin(mid)*track-size/2;
    if(icon.complete&&icon.naturalWidth){
-    ctx.imageSmoothingEnabled=true;
-    ctx.drawImage(icon,ix,iy,size,size);
+    ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(icon,Math.round(ix),Math.round(iy),Math.round(size),Math.round(size));
    }
    if(current){
     ctx.strokeStyle='#fff7da';ctx.lineWidth=3;ctx.strokeRect(ix-2,iy-2,size+4,size+4);

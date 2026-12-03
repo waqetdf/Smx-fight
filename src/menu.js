@@ -103,7 +103,7 @@ function noteRenderedFrame(now){
   lowFpsSamples=measured<42?lowFpsSamples+1:0;
   if(lowFpsSamples>=3){
    autoLight=true;
-   $('qualityStatus').textContent='Modo ligero activado automáticamente.';
+   $('qualityStatus').textContent='Efectos ligeros activados automáticamente. La resolución se conserva.';
   }
  }
  fpsSampleStart=now;fpsFrames=0;

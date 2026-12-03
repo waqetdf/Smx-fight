@@ -131,3 +131,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .ability-key{position:absolute;top:-3px;left:-3px;max-width:95%;padding:1px 3px;border:1px solid #8e9abb66;border-radius:4px;background:#0d1426;color:#edf3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 clamp(7px,.92cqw,11px)/1.1 monospace}
 .right .ability-key{left:auto;right:-3px}
 .right .ability-ring small{right:auto;left:-2px}
+
+.arena canvas,.card img,.featured img{image-rendering:pixelated}
+.side strong,.ultimate-status{text-shadow:0 1px #0e1221,0 2px #0e1221}
+.skill-atlas-icon{width:clamp(10px,2.1cqw,24px)}
