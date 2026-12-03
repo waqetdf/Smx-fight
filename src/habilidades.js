@@ -9,7 +9,7 @@ const skillBooks={
  ['Rayo de DNS','ray','ϟ',1],['Charla política','speech','▱',14],['Error de configuración','error','!',15],['Evaluación práctica','exam','⊞',12],
  ['Rayos DHCP','dhcp','☇'],['Zona de propagación','nodes','⊙',15],['Relación servidor-cliente','client','⇄']],
  'cisco-man':[
- ['Lista del Erasmus','erasmus','▰',9],['255 golpes mortales','punch255','✊',13],['Man in the Middle','clone','♟',15],['Packet Tracer','cable','⌁',13],
+ ['Lista del Erasmus','erasmus','▰',9],['255 golpes mortales','punch255','✊',13],['Man in the Middle','relay','⇆',15],['Packet Tracer','cable','⌁',13],
  ['Rueda de los ODS','ods','◉'],['Martillo de Thor','thor','⚒',18],['Protocolo TCP/IP','tcp','▦']],
  'condesa-wordpress':[
  ['Iniciar XAMPP','xampp','⏵',13],['Crear base de datos','database','⛁',9],['Disipador polvoriento','fan','✣',10],['Modo mantenimiento','maintenance','⚙',12],
@@ -29,7 +29,7 @@ const skillTiming={
  stomp:[16,37],sande:[9,25],missiles:[15,38],debug:[7,24],
  query:[12,29],backup:[8,23],cut:[13,38],cidan:[10,25],
  ray:[5,16],speech:[12,31],error:[14,30],exam:[11,28],
- erasmus:[10,26],punch255:[11,30],clone:[13,29],cable:[12,28],
+ erasmus:[10,26],punch255:[11,30],relay:[13,29],cable:[12,28],
  xampp:[8,23],database:[16,34],fan:[11,28],maintenance:[12,30],
  pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],
 };
@@ -159,7 +159,9 @@ function techniqueStart(p,q,id){
    const actions=['light','heavy','launcher','dash',0,1,2,3];
    skillZone(p,id,clamp(p.x+p.face*140,65,W-65),0,{until:match.age+360,action:actions[Math.floor(Math.random()*actions.length)]});break;
   }
-  case 'clone':skillZone(p,id,p.x,0,{until:match.age+360});break;
+  case 'relay':
+   skillZone(p,id,clamp(p.x+p.face*120,36,W-36),0,{until:match.age+300,y:floor+p.y-114});
+   return;
   case 'xampp':setStatus(p,id,360);break;
   case 'database':skillZone(p,id,q.x,25,{damage:p.attack.data.zoneDamage,radius:70});break;
   case 'fan':skillZone(p,id,p.x+p.face*80,0,{until:match.age+180});break;
@@ -189,6 +191,34 @@ function techniqueHit(p,q,hit){
    break;
  }
 }
+const bookRainFrames=44;
+function scatterBooks(p){
+ const lanes=6, width=(W-48)/lanes;
+ for(let lane=0;lane<lanes;lane++){
+  const x=24+width*(lane+.15+Math.random()*.7);
+  const wait=Math.floor(Math.random()*42);
+  skillZone(p,'books',x,wait+bookRainFrames,{
+   fallAt:match.age+wait, damage:3,radius:20,variant:lane%3,spin:lane%2?1:-1
+  });
+ }
+}
+function bookHeight(z,time){
+ return floor-12-(z.hitAt-time)*floor/bookRainFrames;
+}
+function interceptWithRelay(shot,lastX){
+ const relay=match.zones?.find(z=>z.kind==='relay'&&z.owner!==shot.owner&&
+  z.until>match.age&&Math.abs(z.y-shot.y)<95&&
+  Math.min(lastX,shot.x)<=z.x+15&&Math.max(lastX,shot.x)>=z.x-15);
+ if(!relay)return false;
+ const v=-Math.sign(shot.v)*Math.max(Math.abs(shot.v),10);
+ Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'bolt',
+  group:match.age,technique:undefined,superHit:false,evaded:false,
+  until:match.age+100,color:fighterColor(match.p[relay.owner])});
+ relay.until=match.age;
+ burst(relay.x,shot.y,'#84ebff',12);
+ soundEffect('dash',relay.x);
+ return true;
+}
 function skillRoundTick(){
  match.zones??=[];
  for(const [i,p] of match.p.entries()){
@@ -214,14 +244,26 @@ function skillRoundTick(){
   const u=activeUltimate(p);
   if(u&&p.health>0){
    const t=now-u.at, cadence=u.kind==='java'?90:u.kind==='dns'?120:0;
-   if(cadence&&t>=0&&t%cadence===0)
-    skillZone(p,u.kind==='java'?'books':'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
+   if(cadence&&t>=0&&t%cadence===0){
+    if(u.kind==='java')scatterBooks(p);
+    else skillZone(p,'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
+   }
   }
  }
  for(const z of match.zones){
   if(z.until<=match.age||z.visualOnly)continue;
   const p=match.p[z.owner],q=match.p[1-z.owner];
-  if(z.kind==='clone')z.x+=Math.sign(q.x-z.x)*Math.min(3,Math.abs(q.x-z.x));
+  if(z.kind==='books'){
+   if(z.spent||match.age<z.fallAt||match.age>z.hitAt)continue;
+   const difference=Math.abs(bookHeight(z,match.age)-(floor+q.y-75));
+   if(Math.abs(q.x-z.x)<z.radius+21&&difference<73&&!invulnerable(q)){
+    z.spent=true;z.until=match.age;
+    const before=q.health;
+    damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,true,z.hitAt);
+    if(q.health<before&&!q.guard)p.booksHit=(p.booksHit??0)+1;
+   }
+   continue;
+  }
   if(z.kind==='maintenance'&&q.y===0&&Math.abs(q.x-z.x)<45){setStatus(q,'hindered',120);z.until=match.age}
   if(z.repeat&&match.age>=z.hitAt&&(match.age-z.hitAt)%7===0&&Math.abs(q.x-p.x)<166&&!invulnerable(q)){
    damage(p,q,3,p.face,false,z.kind==='punch255',z.kind,false,z.at);
@@ -229,9 +271,7 @@ function skillRoundTick(){
    continue;
   }
   if(z.damage&&z.hitAt===match.age&&Math.abs(q.x-z.x)<z.radius&&q.y>-80&&!invulnerable(q)){
-   const before=q.health;
-   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='books'||z.kind==='dhcp');
-   if(z.kind==='books'&&q.health<before&&!q.guard)p.booksHit=(p.booksHit??0)+1;
+   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='dhcp');
   }
  }
  match.zones=match.zones.filter(z=>z.until>match.age);
@@ -240,7 +280,7 @@ const techniquePoses={
  stomp:[57,55,14,74,56],sande:[54,55,68,71,11],missiles:[57,55,13,72,56],debug:[59,24,54,58,11],
  query:[60,61,62,55,11],backup:[57,11,15,73,56],cut:[57,55,7,75,56],cidan:[59,61,68,70,11],
  ray:[57,55,7,58,56],speech:[59,55,68,72,11],error:[57,61,7,70,56],exam:[57,55,74,58,11],
- erasmus:[57,55,8,75,56],punch255:[57,55,1,16,56],clone:[59,55,15,73,11],cable:[57,55,7,58,11],
+ erasmus:[57,55,8,75,56],punch255:[57,55,1,16,56],relay:[59,55,15,73,11],cable:[57,55,7,58,11],
  xampp:[59,55,68,72,11],database:[57,68,14,74,56],fan:[57,55,16,75,56],maintenance:[59,54,24,58,11],
  pink:[57,55,8,75,56],prompting:[57,55,1,16,56],review:[59,55,68,72,11],flash:[57,55,68,70,11]
 };
@@ -295,7 +335,7 @@ function skillBody(p,blend){
   kit(p).findIndex(it=>it[1]===a.data.technique):
   a?.type==='super'&&a.t>=a.data.start&&a.t<a.data.start+6?5:
   !a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age?4:-1;
- if(skill<0||p.shodanUntil>match.age)return null;
+ if(skill<0||a?.data.technique==='relay'||p.shodanUntil>match.age)return null;
  const revealed=shodanRevealed(p);
  const shodan=!!(revealed&&p.f.skillShodanAtlas);
  const source=shodan?p.f.skillShodanAtlas:p.f.skillBodyAtlas;
@@ -329,7 +369,7 @@ function skillSprite(p,id,phase,x,y,size){
 }
 function drawSkillAction(p,blend){
  const a=p.attack,id=a?.data.technique;
- if(!id)return;
+ if(!id||id==='relay')return;
  const time=a.t+blend-1,phase=techniquePhase(a,time);
  if(id==='cut'&&time>=a.data.start&&time<a.data.start+14){
   const progress=(time-a.data.start)/14, sweep=-.86+easeOut(progress)*1.78;
@@ -343,25 +383,68 @@ function drawSkillAction(p,blend){
  const y=floorAction?-26:above?-146:-112;
  skillSprite(p,id,phase,x,y,phase===3?84:60);
 }
+// The three covers share the same pixel-art book silhouette and page palette.
+const rainBookPixels=[
+ '...######...', '..#CCCCCC#..', '.#CHHHHCC#..', '.#CHCCCCCC#.',
+ '.#CHHHHCCC#.', '#CCHCCCCCC#.', '#CCCCCCCCC#.', '#CCCCCCCCCP#',
+ '#CCCCCCC#PP#', '#CCCCCC#PPP#', '#######PPP#.', '.#########..'
+];
+const rainBookCovers=[['#b74358','#f3ac7d'],['#355fb0','#8be4ff'],['#387d54','#c5f49e']];
+const rainBookSprites=[];
+function drawRainBook(z,time){
+ let sprite=rainBookSprites[z.variant];
+ if(!sprite){
+  sprite=document.createElement('canvas');
+  sprite.width=sprite.height=12;
+  const paint=sprite.getContext('2d');
+  const [C,H]=rainBookCovers[z.variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
+  for(const [y,row] of rainBookPixels.entries()){
+   for(const [x,pixel] of [...row].entries()){
+    if(pixel==='.')continue;
+    paint.fillStyle=palette[pixel];paint.fillRect(x,y,1,1);
+   }
+  }
+  rainBookSprites[z.variant]=sprite;
+ }
+ if(time>z.hitAt+7)return;
+ const timeInAir=Math.min(time,z.hitAt)-z.fallAt;
+ ctx.save();
+ ctx.translate(Math.round(z.x),Math.round(bookHeight(z,Math.min(time,z.hitAt))));
+ ctx.rotate(timeInAir*.12*z.spin);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(sprite,-14,-14,28,28);
+ ctx.restore();
+}
+function drawRelay(z,age){
+ const y=z.y+Math.round(Math.sin(age*.12)*3);
+ ctx.save();ctx.translate(z.x,y);
+ const pulse=3*Math.sin(age*.2);
+ glow(0,0,45,'#38dfff52');
+ ring(0,0,21+pulse,72,'#66d9ff70',2);
+ line([[-11,-61],[-11,-17],[-17,-10],[-17,10],[-11,16],[-11,61]],'#51d6ff',3);
+ line([[11,-61],[11,-17],[17,-10],[17,10],[11,16],[11,61]],'#51d6ff',3);
+ poly([[-17,-11],[13,-11],[18,-5],[18,10],[-13,10],[-18,4]],'#12365e','#a6f1ff',2);
+ ctx.fillStyle='#a8ffe1';
+ for(const x of [-10,-3,4,11])ctx.fillRect(x,-3,3,5);
+ ctx.restore();
+}
 function drawSkillFields(blend){
  for(const z of match.zones??[]){
   const p=match.p[z.owner],age=match.age-z.at+blend;
   if(z.visualOnly){
    skillSprite(p,z.kind,Math.min(5,1+Math.floor(age/5)),displayX(p,blend),floor+p.y-185,53);continue;
   }
-  if(z.kind==='clone'){
-   if(p.attack?.data.technique==='clone'&&techniquePhase(p.attack)===3&&p.f.skillBodyAtlas)continue;
-   const sprite=spriteFrames[47][p.id];
-   if(sprite?.complete&&sprite.naturalWidth){
-    ctx.save();ctx.globalAlpha=.48;const w=sprite.naturalWidth*1.6,h=sprite.naturalHeight*1.6;
-    ctx.drawImage(sprite,z.x-w/2,floor-h,w,h);ctx.restore();
-   }
-   skillSprite(p,'clone',1+Math.floor(age/8)%5,z.x,floor-168,44);continue;
+  if(z.kind==='relay'){
+   drawRelay(z,age);continue;
+  }
+  if(z.kind==='books'){
+   if(match.age>=z.fallAt)drawRainBook(z,match.age+blend);
+   continue;
   }
   const scheduled=z.hitAt>z.at;
   const phase=scheduled?(match.age<z.hitAt?1:3+Math.min(2,Math.floor((match.age-z.hitAt)/5))):1+Math.floor(age/5)%5;
   let y=floor-24;
-  if(z.kind==='books'||z.kind==='database')y-=Math.max(0,z.hitAt-match.age)*11;
+  if(z.kind==='database')y-=Math.max(0,z.hitAt-match.age)*11;
   if(z.kind==='dhcp'&&phase>=3)line([[z.x,floor],[z.x-19,floor-90],[z.x+16,floor-142],[z.x-5,floor-224]],'#d9b8ff',6);
   if(z.repeat)y=floor+match.p[z.target].y-112;
   if(scheduled&&phase===1)ring(z.x,floor-3,z.radius??45,12,p.f.color,2);

@@ -1,5 +1,11 @@
 # Historial de actualizaciones de SMX Fighters
 
+## HUD de combate y nuevas habilidades
+
+- El nombre, la vida y los iconos de cada luchador ocupan su esquina inicial durante toda la pelea.
+- Hora de lectura lanza seis libros con sprites pixel art en cada oleada. Caen por toda la arena y cuentan para ¡A dirección! cuando aciertan.
+- Man in the Middle despliega un relé durante 5 segundos. El primer proyectil enemigo que cruza el relé vuelve hacia su lanzador.
+
 ## Rostros en las habilidades
 
 - Las seis poses de habilidad de cada luchador recuperan el pelo y el rostro de sus sprites originales, incluida la forma Shodan.

@@ -3,7 +3,7 @@
 <style>*{box-sizing:border-box} :root{color-scheme:dark;--acid:#e1ff52;--ink:#10121b;--muted:#a9adc3} body{margin:0;background:#0b0c13;color:#fafafa;font:16px system-ui,sans-serif} button{font:inherit;color:inherit;cursor:pointer} button:focus-visible{outline:2px solid white;outline-offset:3px} [hidden]{display:none!important}
 main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} header{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff26;padding-bottom:13px;gap:12px}.brand{font-weight:950;letter-spacing:.13em;font-size:13px}.brand b{color:var(--acid)} .quiet,.mode button{background:#151722;border:1px solid #ffffff30;padding:8px 13px;border-radius:4px} .quiet:hover,.mode button:hover{border-color:var(--acid)} #select{padding-top:clamp(20px,4vh,44px)} .intro{display:flex;align-items:end;justify-content:space-between;gap:20px;margin-bottom:20px} h1{font:italic 1000 clamp(43px,8.4vw,120px)/.82 Impact,Haettenschweiler,'Arial Narrow',sans-serif;letter-spacing:-.045em;text-transform:uppercase;margin:0} h1 em{display:block;color:var(--acid);font-style:inherit} h2{margin:0;font-size:clamp(21px,3vw,34px);line-height:1}.mode{display:flex;gap:6px;flex-wrap:wrap}.mode [aria-pressed=true]{border-color:var(--acid);color:var(--acid)} .selection{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px}.selection small{color:var(--muted);text-align:right}
 #roster{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}.card{position:relative;overflow:hidden;text-align:left;isolation:isolate;border:1px solid #ffffff27;background:#202030;min-height:180px;height:clamp(190px,42vh,435px);padding:0;display:flex;align-items:end}.card img,.card:after{position:absolute;inset:0;width:100%;height:100%;z-index:-1}.card img{object-fit:cover;object-position:center top;transition:transform .25s}.card:after{content:'';background:linear-gradient(180deg,#0b0c1308 35%,#0b0c13 100%)}.card:hover img,.card[aria-pressed=true] img{transform:scale(1.05)}.card[aria-pressed=true]{border-color:var(--acid);box-shadow:inset 0 0 0 1px var(--acid)}.card span{display:block;padding:12px;width:100%;border-bottom:4px solid var(--tone)}.card strong{display:block;text-transform:uppercase;font:italic 900 clamp(14px,2.1vw,30px)/1 Impact,'Arial Narrow',sans-serif}.card small{display:block;color:#e3e3ed;margin-top:5px;font-size:13px}.picker{position:absolute;top:8px;left:8px;background:var(--acid);color:#141515;font:900 12px system-ui;padding:4px 7px}.actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:15px}.actions p{color:var(--muted);margin:0}.cta{border:0;background:var(--acid);color:#111319;font-weight:950;text-transform:uppercase;letter-spacing:.07em;padding:13px 22px;min-height:46px}.cta:disabled{opacity:.42;cursor:default}.cta:not(:disabled):hover{background:#f1ffb1}
-#fight{padding-top:14px}.arena{position:relative;width:100%;max-height:73vh;aspect-ratio:16/9;overflow:hidden;border:1px solid #ffffff32;background:#151724;margin:auto}.arena canvas{width:100%;height:100%;display:block}.hud{position:absolute;inset:4% 4% auto;display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:start;pointer-events:none}.side{min-width:0}.side.right{text-align:right}.side strong{display:block;text-transform:uppercase;font-weight:950;font-size:clamp(10px,2vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.life,.charge{background:#10121c;border:1px solid #ffffff70;height:clamp(8px,2vw,24px);overflow:hidden}.life i,.charge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9fb82d,var(--acid));transition:width .12s}.right i{margin-left:auto;background:linear-gradient(90deg,#fd7961,#f5ab72)}.charge{height:5px;margin-top:4px;border:0}.charge i,.right .charge i{background:#9cdfff}.rounds{color:var(--acid);font-size:clamp(11px,1.5vw,19px);letter-spacing:.14em}.clock{background:#11121d;border:1px solid #ffffff50;text-align:center;padding:1px 9px;font:italic 950 clamp(22px,5vw,58px)/1 Impact,sans-serif;min-width:1.55em}.banner{position:absolute;inset:25% 0 auto;text-align:center;pointer-events:none;color:var(--acid);text-shadow:3px 4px #141425,0 0 24px #141425;font:italic 950 clamp(25px,7vw,100px)/1 Impact,sans-serif}.result{position:absolute;inset:0;background:#0b0c13cb;display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;padding:10px}.result h2{color:var(--acid);font-size:clamp(24px,6vw,72px);text-transform:uppercase;font-style:italic}.controls{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.controls p{margin:2px 0;color:var(--muted);font-size:14px}.controls b{color:white} kbd{font:700 12px system-ui;background:#1a1d2b;padding:2px 5px;border:1px solid #ffffff25;border-radius:3px}.touch{display:none;flex-basis:100%;flex-wrap:wrap;justify-content:space-between;gap:6px}.touch div{display:flex;flex-wrap:wrap;gap:4px}.touch button{touch-action:none;min-width:36px;border:1px solid #ffffff42;background:#242638;border-radius:4px;padding:8px 6px;font-weight:800}.touch button:active{background:#59632f}@media(pointer:coarse){.touch:not([hidden]){display:flex}}@media(max-width:620px){.intro{align-items:start;flex-direction:column}.selection{margin-top:16px} #roster{grid-template-columns:repeat(6,1fr)}.card{grid-column:span 2;height:158px;min-height:0}.card span{padding:7px}.card small{font-size:11px}.actions p{font-size:13px}.cta{padding:9px 13px}.hud{gap:5px}}
+#fight{padding-top:14px}.arena{position:relative;container-type:inline-size;width:100%;max-height:73vh;aspect-ratio:16/9;overflow:hidden;border:1px solid #ffffff32;background:#151724;margin:auto}.arena canvas{width:100%;height:100%;display:block}.hud{position:absolute;inset:2% 2.5% auto;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:start;pointer-events:none}.side{min-width:0;width:min(100%,36cqw);justify-self:start}.side.right{text-align:right;justify-self:end}.side strong{display:block;text-transform:uppercase;font-weight:950;font-size:clamp(10px,2vw,22px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.life,.charge{background:#10121c;border:1px solid #ffffff70;height:clamp(8px,2vw,24px);overflow:hidden}.life i,.charge i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#9fb82d,var(--acid));transition:width .12s}.right i{margin-left:auto;background:linear-gradient(90deg,#fd7961,#f5ab72)}.charge{height:5px;margin-top:4px;border:0}.charge i,.right .charge i{background:#9cdfff}.rounds{color:var(--acid);font-size:clamp(11px,1.5vw,19px);letter-spacing:.14em}.clock{background:#11121d;border:1px solid #ffffff50;text-align:center;padding:1px 9px;font:italic 950 clamp(22px,5vw,58px)/1 Impact,sans-serif;min-width:1.55em}.banner{position:absolute;inset:25% 0 auto;text-align:center;pointer-events:none;color:var(--acid);text-shadow:3px 4px #141425,0 0 24px #141425;font:italic 950 clamp(25px,7vw,100px)/1 Impact,sans-serif}.result{position:absolute;inset:0;background:#0b0c13cb;display:grid;align-content:center;justify-items:center;gap:13px;text-align:center;padding:10px}.result h2{color:var(--acid);font-size:clamp(24px,6vw,72px);text-transform:uppercase;font-style:italic}.controls{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin-top:10px}.controls p{margin:2px 0;color:var(--muted);font-size:14px}.controls b{color:white} kbd{font:700 12px system-ui;background:#1a1d2b;padding:2px 5px;border:1px solid #ffffff25;border-radius:3px}.touch{display:none;flex-basis:100%;flex-wrap:wrap;justify-content:space-between;gap:6px}.touch div{display:flex;flex-wrap:wrap;gap:4px}.touch button{touch-action:none;min-width:36px;border:1px solid #ffffff42;background:#242638;border-radius:4px;padding:8px 6px;font-weight:800}.touch button:active{background:#59632f}@media(pointer:coarse){.touch:not([hidden]){display:flex}}@media(max-width:620px){.intro{align-items:start;flex-direction:column}.selection{margin-top:16px} #roster{grid-template-columns:repeat(6,1fr)}.card{grid-column:span 2;height:158px;min-height:0}.card span{padding:7px}.card small{font-size:11px}.actions p{font-size:13px}.cta{padding:9px 13px}.hud{gap:5px}}
 
 /* Character-select screen */
 .brand b{display:inline-block;background:var(--acid);color:#101013;letter-spacing:.08em;padding:3px 7px;margin-right:5px;font-style:italic}
@@ -61,8 +61,8 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 @media(max-width:620px){#select .selection{flex-wrap:wrap}}
 .ultimate-status{color:#ffe8a6;font-size:clamp(9px,1.35vw,15px);font-weight:850;line-height:1.15}
 .ultimate-status:empty{display:none}
-.abilities{display:flex;gap:clamp(3px,.55vw,8px);margin:3px 0}
-.right .abilities{flex-direction:row-reverse}
+.abilities{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:clamp(2px,.4cqw,6px);width:min(100%,308px);margin:4px 0}
+.right .abilities{direction:rtl;margin-left:auto}
 .ability-ring{width:clamp(20px,3.2vw,38px);aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%;background:conic-gradient(var(--ability-color,#fff) var(--ready,0%),#3a3b52 0);color:var(--ability-color,#fff);font:800 clamp(12px,1.8vw,22px)/1 system-ui,sans-serif;isolation:isolate}
 .ability-ring::before{content:"";position:absolute;inset:2px;border-radius:inherit;background:#101324;z-index:-1}
 .ability-ring[data-state="locked"]{opacity:.5}
@@ -115,8 +115,12 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .pause-menu .controls p+p{margin-top:8px}
 
 .skill-atlas-icon{width:72%;aspect-ratio:1;font-size:0;background-image:var(--icon-atlas);background-size:600% 700%;background-position:0 var(--icon-row);image-rendering:pixelated}
-.abilities{gap:clamp(2px,.4vw,6px)}
-.ability-ring{width:clamp(15px,2.8vw,33px)}
+.ability-ring{width:100%;max-width:33px}
+@container (max-width:560px){
+ .abilities{grid-template-columns:repeat(4,minmax(0,1fr));width:min(100%,122px)}
+ .side strong{font-size:clamp(8px,2.4cqw,14px)}
+ .ability-ring{font-size:clamp(9px,3cqw,16px)}
+}
 </style>
 <main>
 <header id="menuHeader"><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
@@ -187,7 +191,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
+<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
 <div class="touch" id="touch"></div>
 <dialog id="pauseMenu" class="pause-menu" aria-labelledby="pauseTitle" hidden>
  <h2 id="pauseTitle">Pausa</h2>
@@ -1010,7 +1014,7 @@ const skillBooks={
  ['Rayo de DNS','ray','ϟ',1],['Charla política','speech','▱',14],['Error de configuración','error','!',15],['Evaluación práctica','exam','⊞',12],
  ['Rayos DHCP','dhcp','☇'],['Zona de propagación','nodes','⊙',15],['Relación servidor-cliente','client','⇄']],
  'cisco-man':[
- ['Lista del Erasmus','erasmus','▰',9],['255 golpes mortales','punch255','✊',13],['Man in the Middle','clone','♟',15],['Packet Tracer','cable','⌁',13],
+ ['Lista del Erasmus','erasmus','▰',9],['255 golpes mortales','punch255','✊',13],['Man in the Middle','relay','⇆',15],['Packet Tracer','cable','⌁',13],
  ['Rueda de los ODS','ods','◉'],['Martillo de Thor','thor','⚒',18],['Protocolo TCP/IP','tcp','▦']],
  'condesa-wordpress':[
  ['Iniciar XAMPP','xampp','⏵',13],['Crear base de datos','database','⛁',9],['Disipador polvoriento','fan','✣',10],['Modo mantenimiento','maintenance','⚙',12],
@@ -1030,7 +1034,7 @@ const skillTiming={
  stomp:[16,37],sande:[9,25],missiles:[15,38],debug:[7,24],
  query:[12,29],backup:[8,23],cut:[13,38],cidan:[10,25],
  ray:[5,16],speech:[12,31],error:[14,30],exam:[11,28],
- erasmus:[10,26],punch255:[11,30],clone:[13,29],cable:[12,28],
+ erasmus:[10,26],punch255:[11,30],relay:[13,29],cable:[12,28],
  xampp:[8,23],database:[16,34],fan:[11,28],maintenance:[12,30],
  pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],
 };
@@ -1160,7 +1164,9 @@ function techniqueStart(p,q,id){
    const actions=['light','heavy','launcher','dash',0,1,2,3];
    skillZone(p,id,clamp(p.x+p.face*140,65,W-65),0,{until:match.age+360,action:actions[Math.floor(Math.random()*actions.length)]});break;
   }
-  case 'clone':skillZone(p,id,p.x,0,{until:match.age+360});break;
+  case 'relay':
+   skillZone(p,id,clamp(p.x+p.face*120,36,W-36),0,{until:match.age+300,y:floor+p.y-114});
+   return;
   case 'xampp':setStatus(p,id,360);break;
   case 'database':skillZone(p,id,q.x,25,{damage:p.attack.data.zoneDamage,radius:70});break;
   case 'fan':skillZone(p,id,p.x+p.face*80,0,{until:match.age+180});break;
@@ -1190,6 +1196,34 @@ function techniqueHit(p,q,hit){
    break;
  }
 }
+const bookRainFrames=44;
+function scatterBooks(p){
+ const lanes=6, width=(W-48)/lanes;
+ for(let lane=0;lane<lanes;lane++){
+  const x=24+width*(lane+.15+Math.random()*.7);
+  const wait=Math.floor(Math.random()*42);
+  skillZone(p,'books',x,wait+bookRainFrames,{
+   fallAt:match.age+wait, damage:3,radius:20,variant:lane%3,spin:lane%2?1:-1
+  });
+ }
+}
+function bookHeight(z,time){
+ return floor-12-(z.hitAt-time)*floor/bookRainFrames;
+}
+function interceptWithRelay(shot,lastX){
+ const relay=match.zones?.find(z=>z.kind==='relay'&&z.owner!==shot.owner&&
+  z.until>match.age&&Math.abs(z.y-shot.y)<95&&
+  Math.min(lastX,shot.x)<=z.x+15&&Math.max(lastX,shot.x)>=z.x-15);
+ if(!relay)return false;
+ const v=-Math.sign(shot.v)*Math.max(Math.abs(shot.v),10);
+ Object.assign(shot,{owner:relay.owner,v,x:relay.x+Math.sign(v)*20,kind:'bolt',
+  group:match.age,technique:undefined,superHit:false,evaded:false,
+  until:match.age+100,color:fighterColor(match.p[relay.owner])});
+ relay.until=match.age;
+ burst(relay.x,shot.y,'#84ebff',12);
+ soundEffect('dash',relay.x);
+ return true;
+}
 function skillRoundTick(){
  match.zones??=[];
  for(const [i,p] of match.p.entries()){
@@ -1215,14 +1249,26 @@ function skillRoundTick(){
   const u=activeUltimate(p);
   if(u&&p.health>0){
    const t=now-u.at, cadence=u.kind==='java'?90:u.kind==='dns'?120:0;
-   if(cadence&&t>=0&&t%cadence===0)
-    skillZone(p,u.kind==='java'?'books':'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
+   if(cadence&&t>=0&&t%cadence===0){
+    if(u.kind==='java')scatterBooks(p);
+    else skillZone(p,'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
+   }
   }
  }
  for(const z of match.zones){
   if(z.until<=match.age||z.visualOnly)continue;
   const p=match.p[z.owner],q=match.p[1-z.owner];
-  if(z.kind==='clone')z.x+=Math.sign(q.x-z.x)*Math.min(3,Math.abs(q.x-z.x));
+  if(z.kind==='books'){
+   if(z.spent||match.age<z.fallAt||match.age>z.hitAt)continue;
+   const difference=Math.abs(bookHeight(z,match.age)-(floor+q.y-75));
+   if(Math.abs(q.x-z.x)<z.radius+21&&difference<73&&!invulnerable(q)){
+    z.spent=true;z.until=match.age;
+    const before=q.health;
+    damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,true,z.hitAt);
+    if(q.health<before&&!q.guard)p.booksHit=(p.booksHit??0)+1;
+   }
+   continue;
+  }
   if(z.kind==='maintenance'&&q.y===0&&Math.abs(q.x-z.x)<45){setStatus(q,'hindered',120);z.until=match.age}
   if(z.repeat&&match.age>=z.hitAt&&(match.age-z.hitAt)%7===0&&Math.abs(q.x-p.x)<166&&!invulnerable(q)){
    damage(p,q,3,p.face,false,z.kind==='punch255',z.kind,false,z.at);
@@ -1230,9 +1276,7 @@ function skillRoundTick(){
    continue;
   }
   if(z.damage&&z.hitAt===match.age&&Math.abs(q.x-z.x)<z.radius&&q.y>-80&&!invulnerable(q)){
-   const before=q.health;
-   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='books'||z.kind==='dhcp');
-   if(z.kind==='books'&&q.health<before&&!q.guard)p.booksHit=(p.booksHit??0)+1;
+   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='dhcp');
   }
  }
  match.zones=match.zones.filter(z=>z.until>match.age);
@@ -1241,7 +1285,7 @@ const techniquePoses={
  stomp:[57,55,14,74,56],sande:[54,55,68,71,11],missiles:[57,55,13,72,56],debug:[59,24,54,58,11],
  query:[60,61,62,55,11],backup:[57,11,15,73,56],cut:[57,55,7,75,56],cidan:[59,61,68,70,11],
  ray:[57,55,7,58,56],speech:[59,55,68,72,11],error:[57,61,7,70,56],exam:[57,55,74,58,11],
- erasmus:[57,55,8,75,56],punch255:[57,55,1,16,56],clone:[59,55,15,73,11],cable:[57,55,7,58,11],
+ erasmus:[57,55,8,75,56],punch255:[57,55,1,16,56],relay:[59,55,15,73,11],cable:[57,55,7,58,11],
  xampp:[59,55,68,72,11],database:[57,68,14,74,56],fan:[57,55,16,75,56],maintenance:[59,54,24,58,11],
  pink:[57,55,8,75,56],prompting:[57,55,1,16,56],review:[59,55,68,72,11],flash:[57,55,68,70,11]
 };
@@ -1296,7 +1340,7 @@ function skillBody(p,blend){
   kit(p).findIndex(it=>it[1]===a.data.technique):
   a?.type==='super'&&a.t>=a.data.start&&a.t<a.data.start+6?5:
   !a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age?4:-1;
- if(skill<0||p.shodanUntil>match.age)return null;
+ if(skill<0||a?.data.technique==='relay'||p.shodanUntil>match.age)return null;
  const revealed=shodanRevealed(p);
  const shodan=!!(revealed&&p.f.skillShodanAtlas);
  const source=shodan?p.f.skillShodanAtlas:p.f.skillBodyAtlas;
@@ -1330,7 +1374,7 @@ function skillSprite(p,id,phase,x,y,size){
 }
 function drawSkillAction(p,blend){
  const a=p.attack,id=a?.data.technique;
- if(!id)return;
+ if(!id||id==='relay')return;
  const time=a.t+blend-1,phase=techniquePhase(a,time);
  if(id==='cut'&&time>=a.data.start&&time<a.data.start+14){
   const progress=(time-a.data.start)/14, sweep=-.86+easeOut(progress)*1.78;
@@ -1344,25 +1388,68 @@ function drawSkillAction(p,blend){
  const y=floorAction?-26:above?-146:-112;
  skillSprite(p,id,phase,x,y,phase===3?84:60);
 }
+// The three covers share the same pixel-art book silhouette and page palette.
+const rainBookPixels=[
+ '...######...', '..#CCCCCC#..', '.#CHHHHCC#..', '.#CHCCCCCC#.',
+ '.#CHHHHCCC#.', '#CCHCCCCCC#.', '#CCCCCCCCC#.', '#CCCCCCCCCP#',
+ '#CCCCCCC#PP#', '#CCCCCC#PPP#', '#######PPP#.', '.#########..'
+];
+const rainBookCovers=[['#b74358','#f3ac7d'],['#355fb0','#8be4ff'],['#387d54','#c5f49e']];
+const rainBookSprites=[];
+function drawRainBook(z,time){
+ let sprite=rainBookSprites[z.variant];
+ if(!sprite){
+  sprite=document.createElement('canvas');
+  sprite.width=sprite.height=12;
+  const paint=sprite.getContext('2d');
+  const [C,H]=rainBookCovers[z.variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
+  for(const [y,row] of rainBookPixels.entries()){
+   for(const [x,pixel] of [...row].entries()){
+    if(pixel==='.')continue;
+    paint.fillStyle=palette[pixel];paint.fillRect(x,y,1,1);
+   }
+  }
+  rainBookSprites[z.variant]=sprite;
+ }
+ if(time>z.hitAt+7)return;
+ const timeInAir=Math.min(time,z.hitAt)-z.fallAt;
+ ctx.save();
+ ctx.translate(Math.round(z.x),Math.round(bookHeight(z,Math.min(time,z.hitAt))));
+ ctx.rotate(timeInAir*.12*z.spin);
+ ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(sprite,-14,-14,28,28);
+ ctx.restore();
+}
+function drawRelay(z,age){
+ const y=z.y+Math.round(Math.sin(age*.12)*3);
+ ctx.save();ctx.translate(z.x,y);
+ const pulse=3*Math.sin(age*.2);
+ glow(0,0,45,'#38dfff52');
+ ring(0,0,21+pulse,72,'#66d9ff70',2);
+ line([[-11,-61],[-11,-17],[-17,-10],[-17,10],[-11,16],[-11,61]],'#51d6ff',3);
+ line([[11,-61],[11,-17],[17,-10],[17,10],[11,16],[11,61]],'#51d6ff',3);
+ poly([[-17,-11],[13,-11],[18,-5],[18,10],[-13,10],[-18,4]],'#12365e','#a6f1ff',2);
+ ctx.fillStyle='#a8ffe1';
+ for(const x of [-10,-3,4,11])ctx.fillRect(x,-3,3,5);
+ ctx.restore();
+}
 function drawSkillFields(blend){
  for(const z of match.zones??[]){
   const p=match.p[z.owner],age=match.age-z.at+blend;
   if(z.visualOnly){
    skillSprite(p,z.kind,Math.min(5,1+Math.floor(age/5)),displayX(p,blend),floor+p.y-185,53);continue;
   }
-  if(z.kind==='clone'){
-   if(p.attack?.data.technique==='clone'&&techniquePhase(p.attack)===3&&p.f.skillBodyAtlas)continue;
-   const sprite=spriteFrames[47][p.id];
-   if(sprite?.complete&&sprite.naturalWidth){
-    ctx.save();ctx.globalAlpha=.48;const w=sprite.naturalWidth*1.6,h=sprite.naturalHeight*1.6;
-    ctx.drawImage(sprite,z.x-w/2,floor-h,w,h);ctx.restore();
-   }
-   skillSprite(p,'clone',1+Math.floor(age/8)%5,z.x,floor-168,44);continue;
+  if(z.kind==='relay'){
+   drawRelay(z,age);continue;
+  }
+  if(z.kind==='books'){
+   if(match.age>=z.fallAt)drawRainBook(z,match.age+blend);
+   continue;
   }
   const scheduled=z.hitAt>z.at;
   const phase=scheduled?(match.age<z.hitAt?1:3+Math.min(2,Math.floor((match.age-z.hitAt)/5))):1+Math.floor(age/5)%5;
   let y=floor-24;
-  if(z.kind==='books'||z.kind==='database')y-=Math.max(0,z.hitAt-match.age)*11;
+  if(z.kind==='database')y-=Math.max(0,z.hitAt-match.age)*11;
   if(z.kind==='dhcp'&&phase>=3)line([[z.x,floor],[z.x-19,floor-90],[z.x+16,floor-142],[z.x-5,floor-224]],'#d9b8ff',6);
   if(z.repeat)y=floor+match.p[z.target].y-112;
   if(scheduled&&phase===1)ring(z.x,floor-3,z.radius??45,12,p.f.color,2);
@@ -1780,7 +1867,10 @@ function hud(){
    const [name,,mark,seconds]=book[slot];
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
-   hudSkillArt(icon,p,slot);
+   if(book[slot][1]==='relay'){
+    icon.atlas=null;
+    if(icon.icon.className)icon.icon.className='';
+   }else hudSkillArt(icon,p,slot);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
@@ -2385,7 +2475,9 @@ function update(){
  match.shots=match.shots.filter(s=>{
   if(s.until!==undefined&&match.age>=s.until)return false;
   const lastX=s.x;
-  s.x+=s.v;const q=match.p[1-s.owner];
+  s.x+=s.v;
+  if(interceptWithRelay(s,lastX))return true;
+  const q=match.p[1-s.owner];
   if(match.zones?.some(z=>z.kind==='fan'&&!z.visualOnly&&z.until>match.age&&z.owner!==s.owner&&Math.abs(z.x-s.x)<27&&(z.until=match.age)))return false;
   if(s.technique==='pink'){
    s.vy=(s.vy??-3)+.38;s.y+=s.vy;

@@ -322,7 +322,10 @@ function hud(){
    const [name,,mark,seconds]=book[slot];
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restrictions(p)===slot;
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
-   hudSkillArt(icon,p,slot);
+   if(book[slot][1]==='relay'){
+    icon.atlas=null;
+    if(icon.icon.className)icon.icon.className='';
+   }else hudSkillArt(icon,p,slot);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
@@ -927,7 +930,9 @@ function update(){
  match.shots=match.shots.filter(s=>{
   if(s.until!==undefined&&match.age>=s.until)return false;
   const lastX=s.x;
-  s.x+=s.v;const q=match.p[1-s.owner];
+  s.x+=s.v;
+  if(interceptWithRelay(s,lastX))return true;
+  const q=match.p[1-s.owner];
   if(match.zones?.some(z=>z.kind==='fan'&&!z.visualOnly&&z.until>match.age&&z.owner!==s.owner&&Math.abs(z.x-s.x)<27&&(z.until=match.age)))return false;
   if(s.technique==='pink'){
    s.vy=(s.vy??-3)+.38;s.y+=s.vy;
