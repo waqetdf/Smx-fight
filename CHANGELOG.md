@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fighters
 
+## Teclas en el HUD y transiciones de definitiva
+
+- Las habilidades activas, el dash y las definitivas muestran la tecla configurada en el lado controlado por el jugador.
+- Cada primera definitiva tiene una secuencia visual propia. Durante la transición el luchador es invulnerable y recupera el control al terminar.
+
 ## Recursos y reglas de luchadores
 
 - El HTML guarda una sola copia de cada imagen. La caché libera los sprites que dejan de pertenecer al combate y las precargas ignoran los alias repetidos.

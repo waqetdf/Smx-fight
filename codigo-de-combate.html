@@ -129,6 +129,10 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .status-effect img{display:block;width:clamp(12px,1.9cqw,22px);height:auto;aspect-ratio:1;image-rendering:pixelated}
 .status-effect small{min-width:1ch;text-align:center;font:700 clamp(8px,1cqw,12px)/1 monospace;font-variant-numeric:tabular-nums}
 .skill-single-icon{background-size:100% 100%;background-position:center}
+
+.ability-key{position:absolute;top:-3px;left:-3px;max-width:95%;padding:1px 3px;border:1px solid #8e9abb66;border-radius:4px;background:#0d1426;color:#edf3ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font:700 clamp(7px,.92cqw,11px)/1.1 monospace}
+.right .ability-key{left:auto;right:-3px}
+.right .ability-ring small{right:auto;left:-2px}
 </style>
 <main>
 <header id="menuHeader"><div class="brand"><b>SMX</b> FIGHTERS</div><div class="header-actions">
@@ -199,7 +203,7 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 <div id="roster"></div>
 </section>
 <section id="fight" hidden>
-<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="status-effects" id="effects0" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="status-effects" id="effects1" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
+<div class="arena"><canvas tabindex="-1" width="1120" height="630" aria-label="Arena de combate"></canvas><output id="fpsMeter" class="fps-meter" aria-label="Fotogramas por segundo" aria-live="off" hidden>— FPS</output><div class="hud"><div class="side" aria-labelledby="name0"><strong id="name0"></strong><div class="life"><i id="hp0"></i></div><div class="status-effects" id="effects0" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing0" role="img"><span id="specialIcon0" aria-hidden="true"></span><small id="specialTime0" aria-hidden="true"></small><kbd id="specialKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill2Ring0" role="img"><span id="skill2Icon0" aria-hidden="true"></span><small id="skill2Time0" aria-hidden="true"></small><kbd id="skill2Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill3Ring0" role="img"><span id="skill3Icon0" aria-hidden="true"></span><small id="skill3Time0" aria-hidden="true"></small><kbd id="skill3Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill4Ring0" role="img"><span id="skill4Icon0" aria-hidden="true"></span><small id="skill4Time0" aria-hidden="true"></small><kbd id="skill4Key0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="passiveRing0" role="img"><span id="passiveIcon0" aria-hidden="true"></span><small id="passiveTime0" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing0" role="img"><span id="dashIcon0" aria-hidden="true"></span><small id="dashTime0" aria-hidden="true"></small><kbd id="dashKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="ultimateRing0" role="img"><span id="ultimateIcon0" aria-hidden="true"></span><small id="ultimateTime0" aria-hidden="true"></small><kbd id="ultimateKey0" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="superRing0" role="img"><span id="superIcon0" aria-hidden="true"></span><small id="superTime0" aria-hidden="true"></small><kbd id="superKey0" class="ability-key" aria-hidden="true" hidden></kbd></div></div><div class="charge" id="energy0" aria-label="Energía de definitiva"><i id="meter0"></i></div><div class="ultimate-status" id="ultimate0"></div><div class="rounds" id="round0"></div></div><div class="clock" id="clock" aria-label="Sin límite de tiempo">∞</div><div class="side right" aria-labelledby="name1"><strong id="name1"></strong><div class="life"><i id="hp1"></i></div><div class="status-effects" id="effects1" aria-label="Efectos temporales"></div><div class="abilities"><div class="ability-ring" id="specialRing1" role="img"><span id="specialIcon1" aria-hidden="true"></span><small id="specialTime1" aria-hidden="true"></small><kbd id="specialKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill2Ring1" role="img"><span id="skill2Icon1" aria-hidden="true"></span><small id="skill2Time1" aria-hidden="true"></small><kbd id="skill2Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill3Ring1" role="img"><span id="skill3Icon1" aria-hidden="true"></span><small id="skill3Time1" aria-hidden="true"></small><kbd id="skill3Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="skill4Ring1" role="img"><span id="skill4Icon1" aria-hidden="true"></span><small id="skill4Time1" aria-hidden="true"></small><kbd id="skill4Key1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="passiveRing1" role="img"><span id="passiveIcon1" aria-hidden="true"></span><small id="passiveTime1" aria-hidden="true"></small></div><div class="ability-ring" id="dashRing1" role="img"><span id="dashIcon1" aria-hidden="true"></span><small id="dashTime1" aria-hidden="true"></small><kbd id="dashKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="ultimateRing1" role="img"><span id="ultimateIcon1" aria-hidden="true"></span><small id="ultimateTime1" aria-hidden="true"></small><kbd id="ultimateKey1" class="ability-key" aria-hidden="true" hidden></kbd></div><div class="ability-ring" id="superRing1" role="img"><span id="superIcon1" aria-hidden="true"></span><small id="superTime1" aria-hidden="true"></small><kbd id="superKey1" class="ability-key" aria-hidden="true" hidden></kbd></div></div><div class="charge" id="energy1" aria-label="Energía de definitiva"><i id="meter1"></i></div><div class="ultimate-status" id="ultimate1"></div><div class="rounds" id="round1"></div></div></div><div class="banner" id="banner"></div><div class="result" id="result" hidden><h2 id="winner"></h2><div id="score"></div><button class="cta" id="rematch">Revancha</button></div></div>
 <div class="touch" id="touch"></div>
 <dialog id="pauseMenu" class="pause-menu" aria-labelledby="pauseTitle" hidden>
  <h2 id="pauseTitle">Pausa</h2>
@@ -843,6 +847,13 @@ const ods=[
 ];
 const maxHealth=220, maxEnergy=100;
 const shodanDuration=66, shodanReveal=29, shodanRed='#ff394d';
+const ultimateCastFrames={dns:32,ods:36,wp:34,java:30,stand:38};
+function ultimateTransitioning(p){return (p.ultimateCastUntil??p.shodanUntil??0)>match.age}
+function ultimateTransitionProgress(p,blend){
+ const shodan=p.ultimate?.kind==='iai', length=shodan?shodanDuration:ultimateCastFrames[p.ultimate?.kind];
+ const until=shodan?p.shodanUntil:p.ultimateCastUntil;
+ return clamp(1-(until-match.age-blend+1)/length,0,1);
+}
 function shodanTransforming(p){return (p.shodanUntil??0)>match.age}
 function shodanRevealed(p){
  return p.ultimate?.kind==='iai'&&(p.shodanUntil??0)-match.age<=shodanDuration-shodanReveal;
@@ -878,7 +889,7 @@ function specialReady(p){return (p.nextSpecialAt??0)<=match.age}
 function addPower(p,amount){if(!p.ultimate)p.power=clamp(p.power+amount,0,maxEnergy)}
 function heal(p,amount){if(p.health>0)p.health=Math.min(roundHealth(p),p.health+amount)}
 function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultimate}
-function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=match.age}
+function superReady(p){return !!activeUltimate(p)&&!ultimateTransitioning(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
  p.nextSuperAt=match.age+kit(p)[5][3]*60;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
@@ -894,13 +905,11 @@ function launchSuper(p){
 function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;p.nextSuperAt=match.age+kit(p)[5][3]*60;
- if(info.kind!=='iai')p.skillCastUntil=match.age+18;
+ if(info.kind!=='iai')p.ultimateCastUntil=match.age+ultimateCastFrames[info.kind];
+ p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
  p.ultimate={kind:info.kind,at:match.age,
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0};
- if(info.kind==='iai'){
-  p.shodanUntil=match.age+shodanDuration;
-  p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
- }
+ if(info.kind==='iai')p.shodanUntil=match.age+shodanDuration;
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  skillZone(p,kit(p)[4][1],p.x,0,{visualOnly:true,until:match.age+35});
  burst(p.x,floor+p.y-125,p.f.color,26);
@@ -1068,7 +1077,7 @@ function playTechnique(p,i){
 }
 function roundHealth(p){return p.healthCap??maxHealth}
 function applyHealth(p,amount){
- if(p.health<=0||activeStatus(p,'sai'))return;
+ if(p.health<=0||ultimateTransitioning(p)||activeStatus(p,'sai'))return;
  if(kit(p)?.[6][1]==='sai'&&!p.saiUsed&&p.health<=amount){
   p.health=1;p.saiUsed=true;setStatus(p,'sai',600);return;
  }
@@ -1336,7 +1345,7 @@ function drawSkillHead(paint,head,profile,index){
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
  const a=p.attack, time=a?a.t+blend-1:0;
- const casting=!a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age;
+ const casting=!a&&ultimateTransitioning(p);
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
  const skill=usingImpact&&a.type==='technique'?(skillRows[p.f.slug].get(a.data.technique)??-1):
   usingImpact&&a.type==='super'?5:casting?4:-1;
@@ -1399,7 +1408,7 @@ function castSubframe(p,blend,hasImpact){
    Math.round(Math.sin(Math.PI*clamp((elapsed-shodanReveal)/(shodanDuration-shodanReveal),0,1))*5);
  }
  if(hasImpact){
-  const progress=clamp(1-(p.skillCastUntil-match.age-blend+1)/18,0,1);
+  const progress=ultimateTransitionProgress(p,blend);
   return progress<.34?-Math.ceil((1-progress/.34)*5):progress>.65?Math.ceil((progress-.65)/.35*5):0;
  }
  return 0;
@@ -1476,29 +1485,32 @@ const rainBookPixels=[
 ];
 const rainBookCovers=[['#b74358','#f3ac7d'],['#355fb0','#8be4ff'],['#387d54','#c5f49e']];
 const rainBookSprites=[];
-function drawRainBook(z,time){
- let sprite=rainBookSprites[z.variant];
+function drawBookSprite(variant,x,y,angle){
+ let sprite=rainBookSprites[variant];
  if(!sprite){
   sprite=document.createElement('canvas');
   sprite.width=sprite.height=12;
   const paint=sprite.getContext('2d');
-  const [C,H]=rainBookCovers[z.variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
+  const [C,H]=rainBookCovers[variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
   for(const [y,row] of rainBookPixels.entries()){
    for(const [x,pixel] of [...row].entries()){
     if(pixel==='.')continue;
     paint.fillStyle=palette[pixel];paint.fillRect(x,y,1,1);
    }
   }
-  rainBookSprites[z.variant]=sprite;
+  rainBookSprites[variant]=sprite;
  }
- if(time>z.hitAt+7)return;
- const timeInAir=Math.min(time,z.hitAt)-z.fallAt;
  ctx.save();
- ctx.translate(Math.round(z.x),Math.round(bookHeight(z,Math.min(time,z.hitAt))));
- ctx.rotate(timeInAir*.12*z.spin);
+ ctx.translate(Math.round(x),Math.round(y));
+ ctx.rotate(angle);
  ctx.imageSmoothingEnabled=false;
  ctx.drawImage(sprite,-14,-14,28,28);
  ctx.restore();
+}
+function drawRainBook(z,time){
+ if(time>z.hitAt+7)return;
+ const sampled=Math.min(time,z.hitAt);
+ drawBookSprite(z.variant,z.x,bookHeight(z,sampled),(sampled-z.fallAt)*.12*z.spin);
 }
 function drawRelay(z,age){
  const y=z.y+Math.round(Math.sin(age*.12)*3);
@@ -1589,6 +1601,7 @@ const statusArt={
  relay:['Relé Man in the Middle','#8aeafa','M3 5H21V19H3Z M6 2H8V5H6Z M16 19H18V22H16Z','M6 9H16L13 6 M18 15H8L11 18'],
  perfectDash:['Contraataque de esquive perfecto','#b9efff','M5 4H11L17 12L11 20H5L11 12Z M15 4H19L23 12L19 20H15L20 12Z','M1 8H5 M1 16H5'],
  perfectBlock:['Contraataque de bloqueo perfecto','#fff0a5','M4 4H9L12 2L15 4H20V13L17 18L12 22L7 18L4 13Z','M12 6V16 M7 11H17'],
+ ultimateCast:['Activación invulnerable','#fff5ac','M12 1L15 7L22 8L17 13L18 21L12 17L6 21L7 13L2 8L9 7Z','M12 6V15 M9 10H15'],
  shodanForm:['Transformación Shodan','#ff766e','M4 8L9 3H16L20 7V17L15 21H8L4 17Z','M8 12L12 7L16 12L12 17Z M8 12H16'],
  airChain:['Ventana de combo aéreo','#b1c8ff','M12 2L3 12H8V21H16V12H21Z','M8 10L12 6L16 10 M12 12V18'],
  barrage:['Aluvión de tokens','#91ffbf','M3 5L8 3L12 7V12L8 15L3 12Z M12 12L17 9L21 12V18L17 21L12 17Z','M5 8H9 M15 14H19'],
@@ -1900,7 +1913,7 @@ const airMoves={
  heavy:pacedMove({start:9,end:29,range:129,damage:14,pose:21,drive:2.4,height:69,landing:12,above:133},13,7)
 };
 function phasing(p){return !!p.dodge&&p.dodge.frame<=dashSpeeds.length}
-function invulnerable(p){return shodanTransforming(p)||activeStatus(p,'sai')||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
+function invulnerable(p){return ultimateTransitioning(p)||activeStatus(p,'sai')||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
 function blockCounterReady(p){return (p.blockCounterUntil??0)>match.age}
 function startDash(p,direction){
  p.nextDashAt=match.age+dashRecharge;
@@ -1968,7 +1981,7 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
  ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
- ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
+ ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),key:$(key+'Key'+i)
 })));
 function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
@@ -1976,6 +1989,22 @@ function hudSkillArt(ui,p,row,art=null){
  ui.icon.className=art?'skill-atlas-icon skill-single-icon':'skill-atlas-icon';
  ui.icon.style.setProperty('--icon-atlas','url("'+(art??p.f.skillAtlas)+'")');
  ui.icon.style.setProperty('--icon-row',String(row*100/6)+'%');
+}
+function combatBinding(index,action){
+ if(lanRoom){
+  const guest=lanRoom.role==='guest';
+  return index===Number(guest)?binds[0][action]:null;
+ }
+ return index===0||local&&!match.training?binds[index][action]:null;
+}
+function hudBinding(ui,index,action){
+ const binding=combatBinding(index,action);
+ if(ui.binding===binding)return;
+ ui.binding=binding;
+ ui.key.hidden=!binding;
+ const label=binding?keyLabel(binding):'';
+ hudText(ui.key,label.replace('Espacio','Esp.').replace('Mayús ','⇧'));
+ ui.key.title=label;
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
  const state=remaining===null?'locked':remaining>0?'cooling':'ready';
@@ -1986,7 +2015,7 @@ function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere d
  hudText(ui.icon,icon);
  const seconds=remaining>0&&timer?String(Math.ceil(remaining/60)):'';
  hudText(ui.time,seconds);
- const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
+ const label=name+(ui.binding?' · '+keyLabel(ui.binding):'')+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
 const statusHudKeys=Object.keys(statusArt);
@@ -1995,7 +2024,7 @@ function timedEffects(p){
  const effects={...p.status,
   disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
   perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
-  airChain:p.airChain?.until};
+  airChain:p.airChain?.until,ultimateCast:p.ultimateCastUntil};
  const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
  if(tokenBarrage&&tokenBarrage.owner!==index)effects.barrage=tokenBarrage.at+tokenBarrageFrames;
  if(shodanFinisher&&shodanFinisher.owner!==index)effects.finisher=shodanFinisher.at+shodanCutSpacing*shodanCutCount;
@@ -2058,17 +2087,21 @@ function hud(){
    if(!move)continue;
    const [name,,mark,seconds]=move;
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restricted===slot;
+   hudBinding(icon,i,skillKeys[slot]);
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
    hudSkillArt(icon,p,slot,book[slot][1]==='relay'?statusSpriteUrls.relay:null);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
   hudText(passive.time,String(p.idleStacks||p.lungStacks||p.tcp||''));
+  hudBinding(firstUltimate,i,8);
   hudAbility(firstUltimate,book[4][0],book[4][2],'#ffe19f',p.ultimate?0:maxEnergy-p.power,maxEnergy,'',false);
   hudSkillArt(firstUltimate,p,4);
+  hudBinding(dash,i,7);
   hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
+  hudBinding(superAttack,i,8);
   hudAbility(superAttack,book[5][0],book[5][2]??superIcon,'#ff836b',
-   p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,book[5][3]*60);
+   p.ultimate?Math.max(0,Math.max(p.nextSuperAt,p.ultimateCastUntil??p.shodanUntil??0)-match.age):null,book[5][3]*60);
   hudSkillArt(superAttack,p,5);
   hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
    superReady(p)?'Superataque listo':u?book[4][0]:ultimateReady(p)?'Definitiva lista':'');
@@ -2110,6 +2143,7 @@ function burst(x,y,color,n=18){
  for(let j=0;j<n;j++){const a=Math.random()*Math.PI*2,s=2+Math.random()*10;match.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:14+Math.random()*15,color})}
 }
 function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,noStun=false,group){
+ if(ultimateTransitioning(q))return;
  const block=!unblockable&&q.guard&&q.face===-dir;
  if(block&&q.perfectBlockAge===match.age)return;
  if(block&&q.guardTap!==undefined&&match.age-q.guardTap<q.guardTapWindow){
@@ -2477,6 +2511,7 @@ function update(refreshHud=true){
   u.at++;
   if(match.tokenBarrage||match.shodanFinisher){
    if(shodanTransforming(p))p.shodanUntil++;
+   if(p.ultimateCastUntil>=match.age)p.ultimateCastUntil++;
    if(u.responseAt!=null)u.responseAt++;
    if(u.nextPrediction>match.age)u.nextPrediction++;
   }
@@ -2527,7 +2562,7 @@ function update(refreshHud=true){
   const [left,right,jump,guard,orders,special,dash,guardPressed,ultimate,chosen]=inputs[i];
   const restricted=restrictions(p),commands=orders.filter(order=>order!==restricted);
   const slot=chosen>=0?chosen:(i===1&&!local&&special?Math.min(3,Math.floor((p.choice-.86)*29)):null);
-  if(shodanTransforming(p))return;
+  if(ultimateTransitioning(p))return;
   if(slot===1&&p.backup&&p.health>0&&restricted!==1&&!(p.disabledSkill?.slot===1&&p.disabledSkill.until>match.age)){returnBackup(p);return}
   if(activeStatus(p,'paralyzed')){p.guard=false;p.walk=0;advanceJump(p);return}
   const preciseGuard=Number(guardPressed)===1&&match.age-(p.lastGuardPress??-Infinity)>=guardTapInterval;
@@ -3702,6 +3737,60 @@ function shodanCape(p,blend){
  line([[10,13],[-29,36],[-49,53],[-80,78]],'#756366',4);
  ctx.restore();
 }
+function ultimateTransitionFX(p,blend){
+ if(!ultimateTransitioning(p))return;
+ const t=ultimateTransitionProgress(p,blend), pulse=Math.sin(t*Math.PI);
+ const color=fighterColor(p), turn=t*Math.PI*2;
+ ctx.save();
+ ctx.globalAlpha=Math.min(1,(1-t)*4)*(.44+.56*pulse);
+ ring(0,-2,42+pulse*48,9+pulse*10,color,3);
+ switch(p.ultimate.kind){
+  case 'dns':
+   sigil(24,-128,29+18*pulse,turn,'#ddc0ff');
+   for(let i=0;i<4;i++){
+    const a=turn+i*Math.PI/2, x=Math.cos(a)*67;
+    const y=-82+Math.sin(a)*58;
+    poly([[x,y-8],[x+5,y],[x,y+8],[x-5,y]],i%2?'#f3d9ff':'#aa70ff');
+   }
+   break;
+  case 'ods':
+   for(let i=0;i<ods.length;i++){
+    const a=turn+i*Math.PI*2/ods.length;
+    const x=Math.cos(a)*(42+pulse*28),y=-173+Math.sin(a)*(16+pulse*20);
+    ellipse(x,y,5,4,ods[i][2]);
+   }
+   ring(0,-173,47+pulse*20,20+pulse*17,'#d7f3ff',2);
+   break;
+  case 'wp':
+   for(let i=-1;i<=1;i++){
+    const x=i*(28+24*pulse),h=74+Math.abs(i)*30;
+    poly([[x-22,-h],[x+22,-h],[x+22,-h+31],[x-22,-h+31]],'#2a4d8caa','#f1cb83',2);
+    line([[x-17,-h+7],[x+17,-h+7]],'#f7e1b0',2);
+   }
+   break;
+  case 'java':
+   for(let i=0;i<3;i++){
+    const a=turn+i*Math.PI*2/3, x=Math.cos(a)*(38+pulse*37);
+    drawBookSprite(i,x,-114+Math.sin(a)*(19+pulse*23),a);
+   }
+   break;
+  case 'stand':
+   for(let i=0;i<4;i++){
+    const a=turn+i*Math.PI/2;
+    drawCombatSprite(projectileSpriteUrls.token,Math.cos(a)*(57+pulse*26),
+     -126+Math.sin(a)*36,16+i*2);
+   }
+   break;
+  case 'iai':
+   if(t>.18){
+    const sweep=-1.9+t*2.7;
+    cutRibbon(-11,-95,89+pulse*42,76,-.55,sweep-.55,sweep,'#ff424e',5);
+   }
+   break;
+ }
+ ctx.restore();
+}
+
 function fighter(p,blend=1,facing=p.face){
  let pose=spritePose(p,blend);
  const bridge=transition(p,blend);
@@ -3824,6 +3913,7 @@ function fighter(p,blend=1,facing=p.face){
  shodanCape(p,blend);
  ctx.drawImage(art,left,top,w,h);
  if(hasStand&&standInFront)drawStand(p,blend);
+ ultimateTransitionFX(p,blend);
  drawSkillAction(p,blend);
  if(p.guard)guardFX(p,blend);
  if(!cast&&hasBladeTracking(p))bladeSweep(p,pose,blend);
@@ -3841,7 +3931,7 @@ function ownsAirForeground(p){
 function frontFighter(){
  const [first,second]=match.p;
  const a=first.attack,b=second.attack;
- if(shodanTransforming(first)!==shodanTransforming(second))return shodanTransforming(first)?0:1;
+ if(ultimateTransitioning(first)!==ultimateTransitioning(second))return ultimateTransitioning(first)?0:1;
  const firstAir=ownsAirForeground(first),secondAir=ownsAirForeground(second);
  if(firstAir!==secondAir)return firstAir?0:1;
  if(!!a?.protectedCounter!==!!b?.protectedCounter)return a?.protectedCounter?0:1;

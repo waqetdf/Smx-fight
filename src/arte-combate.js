@@ -24,6 +24,7 @@ const statusArt={
  relay:['Relé Man in the Middle','#8aeafa','M3 5H21V19H3Z M6 2H8V5H6Z M16 19H18V22H16Z','M6 9H16L13 6 M18 15H8L11 18'],
  perfectDash:['Contraataque de esquive perfecto','#b9efff','M5 4H11L17 12L11 20H5L11 12Z M15 4H19L23 12L19 20H15L20 12Z','M1 8H5 M1 16H5'],
  perfectBlock:['Contraataque de bloqueo perfecto','#fff0a5','M4 4H9L12 2L15 4H20V13L17 18L12 22L7 18L4 13Z','M12 6V16 M7 11H17'],
+ ultimateCast:['Activación invulnerable','#fff5ac','M12 1L15 7L22 8L17 13L18 21L12 17L6 21L7 13L2 8L9 7Z','M12 6V15 M9 10H15'],
  shodanForm:['Transformación Shodan','#ff766e','M4 8L9 3H16L20 7V17L15 21H8L4 17Z','M8 12L12 7L16 12L12 17Z M8 12H16'],
  airChain:['Ventana de combo aéreo','#b1c8ff','M12 2L3 12H8V21H16V12H21Z','M8 10L12 6L16 10 M12 12V18'],
  barrage:['Aluvión de tokens','#91ffbf','M3 5L8 3L12 7V12L8 15L3 12Z M12 12L17 9L21 12V18L17 21L12 17Z','M5 8H9 M15 14H19'],

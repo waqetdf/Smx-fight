@@ -47,7 +47,7 @@ function playTechnique(p,i){
 }
 function roundHealth(p){return p.healthCap??maxHealth}
 function applyHealth(p,amount){
- if(p.health<=0||activeStatus(p,'sai'))return;
+ if(p.health<=0||ultimateTransitioning(p)||activeStatus(p,'sai'))return;
  if(kit(p)?.[6][1]==='sai'&&!p.saiUsed&&p.health<=amount){
   p.health=1;p.saiUsed=true;setStatus(p,'sai',600);return;
  }
@@ -315,7 +315,7 @@ function drawSkillHead(paint,head,profile,index){
 const skillBodyCache=new WeakMap();
 function skillBody(p,blend){
  const a=p.attack, time=a?a.t+blend-1:0;
- const casting=!a&&!p.flash&&!p.walk&&!p.dodge&&!p.guard&&p.skillCastUntil>match.age;
+ const casting=!a&&ultimateTransitioning(p);
  const usingImpact=a&&time>=a.data.start-4&&time<a.data.start+10;
  const skill=usingImpact&&a.type==='technique'?(skillRows[p.f.slug].get(a.data.technique)??-1):
   usingImpact&&a.type==='super'?5:casting?4:-1;
@@ -378,7 +378,7 @@ function castSubframe(p,blend,hasImpact){
    Math.round(Math.sin(Math.PI*clamp((elapsed-shodanReveal)/(shodanDuration-shodanReveal),0,1))*5);
  }
  if(hasImpact){
-  const progress=clamp(1-(p.skillCastUntil-match.age-blend+1)/18,0,1);
+  const progress=ultimateTransitionProgress(p,blend);
   return progress<.34?-Math.ceil((1-progress/.34)*5):progress>.65?Math.ceil((progress-.65)/.35*5):0;
  }
  return 0;
@@ -455,29 +455,32 @@ const rainBookPixels=[
 ];
 const rainBookCovers=[['#b74358','#f3ac7d'],['#355fb0','#8be4ff'],['#387d54','#c5f49e']];
 const rainBookSprites=[];
-function drawRainBook(z,time){
- let sprite=rainBookSprites[z.variant];
+function drawBookSprite(variant,x,y,angle){
+ let sprite=rainBookSprites[variant];
  if(!sprite){
   sprite=document.createElement('canvas');
   sprite.width=sprite.height=12;
   const paint=sprite.getContext('2d');
-  const [C,H]=rainBookCovers[z.variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
+  const [C,H]=rainBookCovers[variant], palette={'#':'#22182d',C,H,P:'#f9e3b4'};
   for(const [y,row] of rainBookPixels.entries()){
    for(const [x,pixel] of [...row].entries()){
     if(pixel==='.')continue;
     paint.fillStyle=palette[pixel];paint.fillRect(x,y,1,1);
    }
   }
-  rainBookSprites[z.variant]=sprite;
+  rainBookSprites[variant]=sprite;
  }
- if(time>z.hitAt+7)return;
- const timeInAir=Math.min(time,z.hitAt)-z.fallAt;
  ctx.save();
- ctx.translate(Math.round(z.x),Math.round(bookHeight(z,Math.min(time,z.hitAt))));
- ctx.rotate(timeInAir*.12*z.spin);
+ ctx.translate(Math.round(x),Math.round(y));
+ ctx.rotate(angle);
  ctx.imageSmoothingEnabled=false;
  ctx.drawImage(sprite,-14,-14,28,28);
  ctx.restore();
+}
+function drawRainBook(z,time){
+ if(time>z.hitAt+7)return;
+ const sampled=Math.min(time,z.hitAt);
+ drawBookSprite(z.variant,z.x,bookHeight(z,sampled),(sampled-z.fallAt)*.12*z.spin);
 }
 function drawRelay(z,age){
  const y=z.y+Math.round(Math.sin(age*.12)*3);

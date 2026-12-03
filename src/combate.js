@@ -211,7 +211,7 @@ const airMoves={
  heavy:pacedMove({start:9,end:29,range:129,damage:14,pose:21,drive:2.4,height:69,landing:12,above:133},13,7)
 };
 function phasing(p){return !!p.dodge&&p.dodge.frame<=dashSpeeds.length}
-function invulnerable(p){return shodanTransforming(p)||activeStatus(p,'sai')||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
+function invulnerable(p){return ultimateTransitioning(p)||activeStatus(p,'sai')||!!p.attack?.protectedCounter||!!p.dodge&&p.dodge.frame<=safeDashFrames}
 function blockCounterReady(p){return (p.blockCounterUntil??0)>match.age}
 function startDash(p,direction){
  p.nextDashAt=match.age+dashRecharge;
@@ -279,7 +279,7 @@ const hudPlayers=[0,1].map(i=>Object.fromEntries(
  ['name','hp','meter','energy','ultimate','round'].map(key=>[key,$(key+i)])
 ));
 const hudAbilities=[0,1].map(i=>['special','skill2','skill3','skill4','dash','ultimate','super','passive'].map(key=>({
- ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i)
+ ring:$(key+'Ring'+i),icon:$(key+'Icon'+i),time:$(key+'Time'+i),key:$(key+'Key'+i)
 })));
 function hudSkillArt(ui,p,row,art=null){
  if(ui.atlas===p.id)return;
@@ -287,6 +287,22 @@ function hudSkillArt(ui,p,row,art=null){
  ui.icon.className=art?'skill-atlas-icon skill-single-icon':'skill-atlas-icon';
  ui.icon.style.setProperty('--icon-atlas','url("'+(art??p.f.skillAtlas)+'")');
  ui.icon.style.setProperty('--icon-row',String(row*100/6)+'%');
+}
+function combatBinding(index,action){
+ if(lanRoom){
+  const guest=lanRoom.role==='guest';
+  return index===Number(guest)?binds[0][action]:null;
+ }
+ return index===0||local&&!match.training?binds[index][action]:null;
+}
+function hudBinding(ui,index,action){
+ const binding=combatBinding(index,action);
+ if(ui.binding===binding)return;
+ ui.binding=binding;
+ ui.key.hidden=!binding;
+ const label=binding?keyLabel(binding):'';
+ hudText(ui.key,label.replace('Espacio','Esp.').replace('Mayús ','⇧'));
+ ui.key.title=label;
 }
 function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere definitiva',timer=true){
  const state=remaining===null?'locked':remaining>0?'cooling':'ready';
@@ -297,7 +313,7 @@ function hudAbility(ui,name,icon,color,remaining,duration,lockedText='Requiere d
  hudText(ui.icon,icon);
  const seconds=remaining>0&&timer?String(Math.ceil(remaining/60)):'';
  hudText(ui.time,seconds);
- const label=name+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
+ const label=name+(ui.binding?' · '+keyLabel(ui.binding):'')+' · '+(seconds?seconds+' s':state==='locked'?lockedText:remaining>0?'Cargando':'Listo');
  if(ui.label!==label){ui.label=label;ui.ring.title=label;ui.ring.setAttribute('aria-label',label)}
 }
 const statusHudKeys=Object.keys(statusArt);
@@ -306,7 +322,7 @@ function timedEffects(p){
  const effects={...p.status,
   disabled:p.disabledSkill?.until,weakness:p.weakness?.until,backup:p.backup?.until,
   perfectDash:p.perfectUntil,perfectBlock:p.blockCounterUntil,shodanForm:p.shodanUntil,
-  airChain:p.airChain?.until};
+  airChain:p.airChain?.until,ultimateCast:p.ultimateCastUntil};
  const index=match.p.indexOf(p), {tokenBarrage,shodanFinisher}=match;
  if(tokenBarrage&&tokenBarrage.owner!==index)effects.barrage=tokenBarrage.at+tokenBarrageFrames;
  if(shodanFinisher&&shodanFinisher.owner!==index)effects.finisher=shodanFinisher.at+shodanCutSpacing*shodanCutCount;
@@ -369,17 +385,21 @@ function hud(){
    if(!move)continue;
    const [name,,mark,seconds]=move;
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restricted===slot;
+   hudBinding(icon,i,skillKeys[slot]);
    hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
    hudSkillArt(icon,p,slot,book[slot][1]==='relay'?statusSpriteUrls.relay:null);
   }
   hudAbility(passive,book[6][0],book[6][2],'#d3c9f8',0,1);
   hudSkillArt(passive,p,6);
   hudText(passive.time,String(p.idleStacks||p.lungStacks||p.tcp||''));
+  hudBinding(firstUltimate,i,8);
   hudAbility(firstUltimate,book[4][0],book[4][2],'#ffe19f',p.ultimate?0:maxEnergy-p.power,maxEnergy,'',false);
   hudSkillArt(firstUltimate,p,4);
+  hudBinding(dash,i,7);
   hudAbility(dash,'Dash','»','#88dbff',remaining,dashRecharge);
+  hudBinding(superAttack,i,8);
   hudAbility(superAttack,book[5][0],book[5][2]??superIcon,'#ff836b',
-   p.ultimate?Math.max(0,p.nextSuperAt-match.age):null,book[5][3]*60);
+   p.ultimate?Math.max(0,Math.max(p.nextSuperAt,p.ultimateCastUntil??p.shodanUntil??0)-match.age):null,book[5][3]*60);
   hudSkillArt(superAttack,p,5);
   hudText(ui.ultimate,p.attack?.type==='super'?p.attack.data.name:
    superReady(p)?'Superataque listo':u?book[4][0]:ultimateReady(p)?'Definitiva lista':'');
@@ -421,6 +441,7 @@ function burst(x,y,color,n=18){
  for(let j=0;j<n;j++){const a=Math.random()*Math.PI*2,s=2+Math.random()*10;match.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:14+Math.random()*15,color})}
 }
 function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,noStun=false,group){
+ if(ultimateTransitioning(q))return;
  const block=!unblockable&&q.guard&&q.face===-dir;
  if(block&&q.perfectBlockAge===match.age)return;
  if(block&&q.guardTap!==undefined&&match.age-q.guardTap<q.guardTapWindow){
@@ -788,6 +809,7 @@ function update(refreshHud=true){
   u.at++;
   if(match.tokenBarrage||match.shodanFinisher){
    if(shodanTransforming(p))p.shodanUntil++;
+   if(p.ultimateCastUntil>=match.age)p.ultimateCastUntil++;
    if(u.responseAt!=null)u.responseAt++;
    if(u.nextPrediction>match.age)u.nextPrediction++;
   }
@@ -838,7 +860,7 @@ function update(refreshHud=true){
   const [left,right,jump,guard,orders,special,dash,guardPressed,ultimate,chosen]=inputs[i];
   const restricted=restrictions(p),commands=orders.filter(order=>order!==restricted);
   const slot=chosen>=0?chosen:(i===1&&!local&&special?Math.min(3,Math.floor((p.choice-.86)*29)):null);
-  if(shodanTransforming(p))return;
+  if(ultimateTransitioning(p))return;
   if(slot===1&&p.backup&&p.health>0&&restricted!==1&&!(p.disabledSkill?.slot===1&&p.disabledSkill.until>match.age)){returnBackup(p);return}
   if(activeStatus(p,'paralyzed')){p.guard=false;p.walk=0;advanceJump(p);return}
   const preciseGuard=Number(guardPressed)===1&&match.age-(p.lastGuardPress??-Infinity)>=guardTapInterval;

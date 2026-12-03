@@ -93,6 +93,13 @@ const ods=[
 ];
 const maxHealth=220, maxEnergy=100;
 const shodanDuration=66, shodanReveal=29, shodanRed='#ff394d';
+const ultimateCastFrames={dns:32,ods:36,wp:34,java:30,stand:38};
+function ultimateTransitioning(p){return (p.ultimateCastUntil??p.shodanUntil??0)>match.age}
+function ultimateTransitionProgress(p,blend){
+ const shodan=p.ultimate?.kind==='iai', length=shodan?shodanDuration:ultimateCastFrames[p.ultimate?.kind];
+ const until=shodan?p.shodanUntil:p.ultimateCastUntil;
+ return clamp(1-(until-match.age-blend+1)/length,0,1);
+}
 function shodanTransforming(p){return (p.shodanUntil??0)>match.age}
 function shodanRevealed(p){
  return p.ultimate?.kind==='iai'&&(p.shodanUntil??0)-match.age<=shodanDuration-shodanReveal;
@@ -128,7 +135,7 @@ function specialReady(p){return (p.nextSpecialAt??0)<=match.age}
 function addPower(p,amount){if(!p.ultimate)p.power=clamp(p.power+amount,0,maxEnergy)}
 function heal(p,amount){if(p.health>0)p.health=Math.min(roundHealth(p),p.health+amount)}
 function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultimate}
-function superReady(p){return !!activeUltimate(p)&&(p.nextSuperAt??Infinity)<=match.age}
+function superReady(p){return !!activeUltimate(p)&&!ultimateTransitioning(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
  p.nextSuperAt=match.age+kit(p)[5][3]*60;p.walk=0;p.moveVelocity=0;
  const data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
@@ -144,13 +151,11 @@ function launchSuper(p){
 function activateUltimate(p){
  const info=ultimateInfo(p);
  p.power=0;p.nextSuperAt=match.age+kit(p)[5][3]*60;
- if(info.kind!=='iai')p.skillCastUntil=match.age+18;
+ if(info.kind!=='iai')p.ultimateCastUntil=match.age+ultimateCastFrames[info.kind];
+ p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
  p.ultimate={kind:info.kind,at:match.age,
   x:clamp(p.x,info.kind==='dns'?255:183,W-(info.kind==='dns'?255:183)),direction:p.face,lastSector:-1,odsUnlocked:0};
- if(info.kind==='iai'){
-  p.shodanUntil=match.age+shodanDuration;
-  p.guard=false;p.guardTap=undefined;p.walk=0;p.moveVelocity=0;p.v=0;p.bridge=null;
- }
+ if(info.kind==='iai')p.shodanUntil=match.age+shodanDuration;
  if(info.kind==='stand')Object.assign(p.ultimate,predictionState());
  skillZone(p,kit(p)[4][1],p.x,0,{visualOnly:true,until:match.age+35});
  burst(p.x,floor+p.y-125,p.f.color,26);

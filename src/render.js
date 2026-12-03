@@ -825,6 +825,60 @@ function shodanCape(p,blend){
  line([[10,13],[-29,36],[-49,53],[-80,78]],'#756366',4);
  ctx.restore();
 }
+function ultimateTransitionFX(p,blend){
+ if(!ultimateTransitioning(p))return;
+ const t=ultimateTransitionProgress(p,blend), pulse=Math.sin(t*Math.PI);
+ const color=fighterColor(p), turn=t*Math.PI*2;
+ ctx.save();
+ ctx.globalAlpha=Math.min(1,(1-t)*4)*(.44+.56*pulse);
+ ring(0,-2,42+pulse*48,9+pulse*10,color,3);
+ switch(p.ultimate.kind){
+  case 'dns':
+   sigil(24,-128,29+18*pulse,turn,'#ddc0ff');
+   for(let i=0;i<4;i++){
+    const a=turn+i*Math.PI/2, x=Math.cos(a)*67;
+    const y=-82+Math.sin(a)*58;
+    poly([[x,y-8],[x+5,y],[x,y+8],[x-5,y]],i%2?'#f3d9ff':'#aa70ff');
+   }
+   break;
+  case 'ods':
+   for(let i=0;i<ods.length;i++){
+    const a=turn+i*Math.PI*2/ods.length;
+    const x=Math.cos(a)*(42+pulse*28),y=-173+Math.sin(a)*(16+pulse*20);
+    ellipse(x,y,5,4,ods[i][2]);
+   }
+   ring(0,-173,47+pulse*20,20+pulse*17,'#d7f3ff',2);
+   break;
+  case 'wp':
+   for(let i=-1;i<=1;i++){
+    const x=i*(28+24*pulse),h=74+Math.abs(i)*30;
+    poly([[x-22,-h],[x+22,-h],[x+22,-h+31],[x-22,-h+31]],'#2a4d8caa','#f1cb83',2);
+    line([[x-17,-h+7],[x+17,-h+7]],'#f7e1b0',2);
+   }
+   break;
+  case 'java':
+   for(let i=0;i<3;i++){
+    const a=turn+i*Math.PI*2/3, x=Math.cos(a)*(38+pulse*37);
+    drawBookSprite(i,x,-114+Math.sin(a)*(19+pulse*23),a);
+   }
+   break;
+  case 'stand':
+   for(let i=0;i<4;i++){
+    const a=turn+i*Math.PI/2;
+    drawCombatSprite(projectileSpriteUrls.token,Math.cos(a)*(57+pulse*26),
+     -126+Math.sin(a)*36,16+i*2);
+   }
+   break;
+  case 'iai':
+   if(t>.18){
+    const sweep=-1.9+t*2.7;
+    cutRibbon(-11,-95,89+pulse*42,76,-.55,sweep-.55,sweep,'#ff424e',5);
+   }
+   break;
+ }
+ ctx.restore();
+}
+
 function fighter(p,blend=1,facing=p.face){
  let pose=spritePose(p,blend);
  const bridge=transition(p,blend);
@@ -947,6 +1001,7 @@ function fighter(p,blend=1,facing=p.face){
  shodanCape(p,blend);
  ctx.drawImage(art,left,top,w,h);
  if(hasStand&&standInFront)drawStand(p,blend);
+ ultimateTransitionFX(p,blend);
  drawSkillAction(p,blend);
  if(p.guard)guardFX(p,blend);
  if(!cast&&hasBladeTracking(p))bladeSweep(p,pose,blend);
@@ -964,7 +1019,7 @@ function ownsAirForeground(p){
 function frontFighter(){
  const [first,second]=match.p;
  const a=first.attack,b=second.attack;
- if(shodanTransforming(first)!==shodanTransforming(second))return shodanTransforming(first)?0:1;
+ if(ultimateTransitioning(first)!==ultimateTransitioning(second))return ultimateTransitioning(first)?0:1;
  const firstAir=ownsAirForeground(first),secondAir=ownsAirForeground(second);
  if(firstAir!==secondAir)return firstAir?0:1;
  if(!!a?.protectedCounter!==!!b?.protectedCounter)return a?.protectedCounter?0:1;
