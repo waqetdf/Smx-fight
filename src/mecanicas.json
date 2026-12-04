@@ -23,7 +23,11 @@
     "pink",
     "prompting",
     "review",
-    "flash"
+    "flash",
+    "duoCross",
+    "duoLeash",
+    "duoTurron",
+    "duoCloud"
   ],
   "fieldUltimate": {
     "java": "books",
@@ -31,7 +35,8 @@
     "dns": "dhcp",
     "ods": "ods",
     "wp": "domain",
-    "stand": "prediction"
+    "stand": "prediction",
+    "duo": "duoField"
   },
   "attackUltimate": {
     "java": "office",
@@ -39,7 +44,8 @@
     "dns": "nodes",
     "ods": "thor",
     "wp": "publish",
-    "stand": "tokens"
+    "stand": "tokens",
+    "duo": "duoFinal"
   },
   "passive": [
     "aura",
@@ -47,6 +53,7 @@
     "client",
     "tcp",
     "idlework",
-    "lungs"
+    "lungs",
+    "duoRelay"
   ]
 }

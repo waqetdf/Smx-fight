@@ -14,7 +14,7 @@ SUPER_POSES = ("super-windup", "super-impact", "super-recoil")
 SUPER_TRANSITIONS = ("super-approach", "super-followthrough")
 OPTIONAL_POSES = set(SUPER_POSES + SUPER_TRANSITIONS) | {"light-windup", "light-approach", "light-clear", "light-turn", "launcher", "launcher-windup", "air-finisher", "air-second",
                   "dash-exit", "land", "attack-followthrough",
-                  "walk-contact", "walk-midstep", "walk-pushoff"}
+                  "walk-contact", "walk-midstep", "walk-pushoff", "hit"}
 MECHANICS = json.loads((ROOT / "src/mecanicas.json").read_text(encoding="utf-8"))
 KINDS = {"orb", "bolt", "seal", "quake", "dash", "stand"}
 SHAPES = {"magic", "fist", "staff", "armor", "blade"}
@@ -98,6 +98,8 @@ def load_character(folder, embed=True):
                     f"'{field}' debe ser texto")
         require(number(profile.get("speed"), 0.1, 15), "'speed' debe estar entre 0.1 y 15")
         require(number(profile.get("power"), .1, 4), "'power' debe estar entre 0.1 y 4")
+        require(number(profile.get("artScale", 1), .4, 2),
+                "'artScale' debe estar entre 0.4 y 2")
         require(isinstance(profile.get("color"), str) and re.fullmatch(r"#[\da-fA-F]{6}", profile["color"]),
                 "'color' debe tener formato #RRGGBB")
         require(profile.get("kind") in KINDS, f"'kind' debe ser uno de {', '.join(sorted(KINDS))}")
@@ -175,6 +177,56 @@ def load_character(folder, embed=True):
                 frame["blade"] = blade
             frames.append(frame)
 
+
+        if profile.get("duo"):
+            partner = folder / "companion"
+            partner_poses = profile.pop("duoPoseFiles", {})
+            require(isinstance(partner_poses, dict) and all(
+                pose in POSES and isinstance(name, str) and re.fullmatch(r"[a-z0-9-]+", name)
+                for pose, name in partner_poses.items()
+            ), "'duoPoseFiles' debe asignar nombres de sprites válidos")
+            profile["duoFrames"] = [
+                data_url(partner / f"{partner_poses.get(name, aliases.get(name, name))}.png",
+                         "image/png", lambda data: data.startswith(PNG), embed) if frame else None
+                for name, frame in zip(POSES, frames)
+            ]
+            relay_poses = ("relay-ready", "relay-stride", "relay-brake", "relay-retreat")
+            relay_files = [folder / side / f"{pose}.png"
+                           for side in ("sprites", "companion") for pose in relay_poses]
+            if any(file.is_file() for file in relay_files):
+                profile["duoRelayFrames"] = [
+                    data_url(file, "image/png", lambda data: data.startswith(PNG), embed)
+                    for file in relay_files
+                ]
+            basic_files = [folder / side / f"basic-{kind}-{variant}.png"
+                           for side in ("sprites", "companion")
+                           for kind in ("light", "heavy") for variant in range(1, 4)]
+            if any(file.is_file() for file in basic_files):
+                profile["duoBasicFrames"] = [
+                    data_url(file, "image/png", lambda data: data.startswith(PNG), embed)
+                    for file in basic_files
+                ]
+            leash_files = [partner / f"leash-{phase}.png"
+                           for phase in ("windup", "cast", "pull")]
+            if any(file.is_file() for file in leash_files):
+                profile["duoLeashFrames"] = [
+                    data_url(file, "image/png", lambda data: data.startswith(PNG), embed)
+                    for file in leash_files
+                ]
+            pounce_files = [folder / "sprites" / f"pounce-{phase}.png"
+                            for phase in ("collar", "crouch", "flight", "land")]
+            if any(file.is_file() for file in pounce_files):
+                profile["duoPounceFrames"] = [
+                    data_url(file, "image/png", lambda data: data.startswith(PNG), embed)
+                    for file in pounce_files
+                ]
+            turron_files = [folder / "sprites" / f"turron-{phase}.png"
+                            for phase in ("windup", "throw", "recover")]
+            if any(file.is_file() for file in turron_files):
+                profile["duoTurronFrames"] = [
+                    data_url(file, "image/png", lambda data: data.startswith(PNG), embed)
+                    for file in turron_files
+                ]
 
         pixel_portrait = folder / "portrait-pixel.webp"
         portrait = pixel_portrait if pixel_portrait.is_file() else folder / "portrait.webp"
@@ -374,11 +426,16 @@ def build_script(roster, lan=False):
         file.stem: data_url(file, "image/png", lambda content: content.startswith(PNG), True)
         for file in sorted((ROOT / "recursos" / "arte-combate").glob("*.png"))
     }
+    courtyard = data_url(
+        ROOT / "recursos" / "escenarios" / "patio.webp", "image/webp",
+        lambda content: content.startswith(b"RIFF") and content[8:12] == b"WEBP", True,
+    )
     script = "\n".join((src / part).read_text(encoding="utf-8")
                        for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "arte-combate.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
     return (script.replace("__FIGHTER_ASSETS__", json.dumps(list(assets), separators=(",", ":")), 1)
             .replace("__FIGHTERS__", data, 1)
             .replace("__COMBAT_ART__", json.dumps(combat_icons, separators=(",", ":")), 1)
+            .replace("__COURTYARD__", json.dumps(courtyard), 1)
             .replace("__ODS_ICONS__", json.dumps(icons, separators=(",", ":")), 1)
             .replace("__LAN_ENABLED__", "true" if lan else "false", 1))
 
@@ -388,6 +445,11 @@ def build(output, lan=False):
     src = ROOT / "src"
     html = (src / "juego.html").read_text(encoding="utf-8")
     html = html.replace("__STYLES__", (src / "estilos.css").read_text(encoding="utf-8"), 1)
+    diego_selection_background = data_url(
+        ROOT / "personajes" / "diego" / "fondo-seleccion.webp", "image/webp",
+        lambda content: content.startswith(b"RIFF") and content[8:12] == b"WEBP", True,
+    )
+    html = html.replace("__DIEGO_SELECTION_BACKGROUND__", diego_selection_background, 1)
     html = html.replace("__SCRIPTS__", build_script(roster, lan), 1)
     output.parent.mkdir(parents=True, exist_ok=True)
     output.write_text(html, encoding="utf-8")

@@ -15,6 +15,10 @@
  <option value="0">Sin límite</option><option value="60">60 segundos</option>
  <option value="90">90 segundos</option><option value="120">120 segundos</option>
 </select></label>
+<label>Escenario <select id="stageChoice">
+ <option value="courtyard" selected>Patio del mural</option>
+ <option value="rooftop">Azotea del núcleo</option>
+</select></label>
 <p id="qualityStatus" role="status"></p>
 <label><input type="checkbox" id="walkRigToggle" checked> Marcha por piezas</label>
 <label><input type="checkbox" id="attackRigToggle" checked> Ataques por piezas</label>
@@ -26,6 +30,13 @@
   <div class="menu-settings">
    <h2>Modo de juego</h2>
    <div class="mode" role="group" aria-label="Modo de juego"><button id="solo" aria-pressed="true">Contra CPU</button><button id="dual" aria-pressed="false">2 jugadores local</button><button id="trainingMode" aria-pressed="false">Entrenamiento</button><button id="lanToggle">Jugar por LAN</button></div>
+   <label id="cpuDifficultyRow" class="cpu-difficulty">Dificultad de la CPU
+    <select id="cpuDifficulty">
+     <option value="easy">Fácil</option>
+     <option value="normal" selected>Normal</option>
+     <option value="hard">Difícil</option>
+    </select>
+   </label>
    <div id="lanPanel" class="lan-panel" hidden>
     <div id="lanJoinControls">
      <button id="lanHost" class="quiet">Crear sala</button>

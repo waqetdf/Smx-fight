@@ -42,6 +42,7 @@ let controls=storedControls(), captureControl=null;
 const heldControls=new Map();
 let activePadSources=new Map(), listedPads=-1;
 const assignedPads=[null,null];
+const connectedPadList=[];
 function saveControls(){
  try{localStorage.setItem('smx-controles',JSON.stringify(controls))}catch{}
 }
@@ -69,11 +70,11 @@ function releaseLocalControls(){
   for(const source of sources)localControl(code,source,false);
  }
 }
-function keyLabel(code){
- const labels={Space:'Espacio',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',
+const keyLabels={Space:'Espacio',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',
   ShiftLeft:'Mayús izq.',ShiftRight:'Mayús der.',Comma:',',Period:'.',Slash:'/',Semicolon:';',
   Quote:"'",Backslash:'\\',BracketLeft:'[',BracketRight:']',Minus:'-',Equal:'='};
- return labels[code]??code.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ');
+function keyLabel(code){
+ return keyLabels[code]??code.replace(/^(Key|Digit)/,'').replace(/^Numpad/,'Num ');
 }
 function padLabel(button){
  const names=['A / ✕','B / ○','X / □','Y / △','LB / L1','RB / R1','LT / L2','RT / R2',
@@ -131,7 +132,17 @@ function captureKeyboard(event){
  return true;
 }
 function connectedPads(){
- try{return Array.from(navigator.getGamepads?.()??[]).filter(pad=>pad?.connected)}catch{return []}
+ connectedPadList.length=0;
+ try{
+  const slots=globalThis.navigator?.getGamepads?.();
+  for(let i=0;i<(slots?.length??0);i++){
+   const pad=slots[i];
+   if(pad?.connected)connectedPadList.push(pad);
+  }
+ }catch{
+  connectedPadList.length=0;
+ }
+ return connectedPadList;
 }
 function padButton(pad,index){const button=pad.buttons[index];return !!button&&(button.pressed||button.value>=.55)}
 function pollGamepads(){
@@ -139,6 +150,15 @@ function pollGamepads(){
  if(listedPads!==pads.length){
   listedPads=pads.length;
   $('padStatus').textContent=pads.length?'Mandos detectados: '+pads.length:'Pulsa un botón para detectar el mando.';
+ }
+ if(!pads.length){
+  if(captureControl?.device==='pad')captureControl.released=true;
+  if(activePadSources.size){
+   for(const [source,code] of activePadSources)localControl(code,source,false);
+   activePadSources.clear();
+  }
+  if(assignedPads[0]!==null||assignedPads[1]!==null)assignedPads.fill(null);
+  return;
  }
  if(captureControl?.device==='pad'){
   for(const pad of pads){

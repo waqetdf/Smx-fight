@@ -77,5 +77,6 @@
   "attack-followthrough",
   "walk-contact",
   "walk-midstep",
-  "walk-pushoff"
+  "walk-pushoff",
+  "hit"
 ]

@@ -1,0 +1,243 @@
+{
+  "name": "Diego",
+  "role": "Dúo de relevo",
+  "special": "Cruce coordinado",
+  "kind": "dash",
+  "duo": true,
+  "artScale": 0.82,
+  "order": 7,
+  "color": "#99bfff",
+  "speed": 4.45,
+  "power": 1.02,
+  "motion": {
+    "steps": 8,
+    "bob": 2,
+    "lean": 0.027,
+    "entry": 23,
+    "drop": 21,
+    "beat": [
+      0,
+      0,
+      1,
+      1
+    ],
+    "shape": "fist"
+  },
+  "frames": {
+    "walk-1": {
+      "anchor": 0.5
+    },
+    "walk-2": {
+      "anchor": 0.5
+    },
+    "special": {
+      "anchor": 0.5
+    },
+    "heavy-2": {
+      "anchor": 0.5
+    },
+    "light-2": {
+      "anchor": 0.5
+    },
+    "attack-approach": {
+      "anchor": 0.5
+    },
+    "jump-fall": {
+      "anchor": 0.5
+    },
+    "super-followthrough": {
+      "anchor": 0.5
+    },
+    "super-windup": {
+      "anchor": 0.5
+    },
+    "walk-5": {
+      "anchor": 0.5
+    },
+    "super-impact": {
+      "anchor": 0.5
+    },
+    "land": {
+      "anchor": 0.5
+    },
+    "settle": {
+      "anchor": 0.5
+    },
+    "entrance": {
+      "anchor": 0.5
+    },
+    "air-light": {
+      "anchor": 0.5
+    },
+    "launcher-windup": {
+      "anchor": 0.5
+    },
+    "walk-3": {
+      "anchor": 0.5
+    },
+    "attack-followthrough": {
+      "anchor": 0.5
+    },
+    "air-second": {
+      "anchor": 0.5
+    },
+    "walk-6": {
+      "anchor": 0.5
+    },
+    "heavy-1": {
+      "anchor": 0.5
+    },
+    "attack-windup": {
+      "anchor": 0.5
+    },
+    "walk-4": {
+      "anchor": 0.5
+    },
+    "light-1": {
+      "anchor": 0.5
+    },
+    "defeat": {
+      "anchor": 0.5
+    },
+    "jump-rise": {
+      "anchor": 0.5
+    },
+    "light-4": {
+      "anchor": 0.5
+    },
+    "launcher": {
+      "anchor": 0.5
+    },
+    "light-3": {
+      "anchor": 0.5
+    },
+    "guard": {
+      "anchor": 0.5
+    },
+    "attack-recoil": {
+      "anchor": 0.5
+    },
+    "super-approach": {
+      "anchor": 0.5
+    },
+    "dash-exit": {
+      "anchor": 0.5
+    },
+    "air-finisher": {
+      "anchor": 0.5
+    },
+    "air-heavy": {
+      "anchor": 0.5
+    },
+    "dash": {
+      "anchor": 0.5
+    },
+    "heavy-4": {
+      "anchor": 0.5
+    },
+    "guard-recoil": {
+      "anchor": 0.5
+    },
+    "idle": {
+      "anchor": 0.5
+    },
+    "heavy-3": {
+      "anchor": 0.5
+    },
+    "guard-entry": {
+      "anchor": 0.5
+    },
+    "attack-release": {
+      "anchor": 0.5
+    }
+  },
+  "poseAliases": {
+    "settle": "guard",
+    "guard-recoil": "guard",
+    "guard-entry": "guard",
+    "attack-approach": "guard",
+    "attack-windup": "guard",
+    "dash-exit": "idle",
+    "land": "guard",
+    "launcher-windup": "guard",
+    "super-windup": "guard",
+    "super-approach": "dash"
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "duoCross",
+        "name": "Cruce coordinado",
+        "icon": "⇆",
+        "cooldown": 8
+      },
+      {
+        "id": "duoLeash",
+        "name": "Tirón de correa",
+        "icon": "↩",
+        "cooldown": 12
+      },
+      {
+        "id": "duoTurron",
+        "name": "Turrón Suchard",
+        "icon": "▰",
+        "cooldown": 10
+      },
+      {
+        "id": "duoCloud",
+        "name": "Nube tóxica",
+        "icon": "☁",
+        "cooldown": 14
+      }
+    ],
+    "fieldUltimate": {
+      "id": "duoField",
+      "name": "Ritmo compartido",
+      "icon": "◇",
+      "mechanic": "duo"
+    },
+    "attackUltimate": {
+      "id": "duoFinal",
+      "name": "Salto con collar",
+      "icon": "✦",
+      "cooldown": 16,
+      "mechanic": "duo"
+    },
+    "passive": {
+      "id": "duoRelay",
+      "name": "A tiempo",
+      "icon": "⇄"
+    }
+  },
+  "duoPoseFiles": {
+    "idle": "stance-open",
+    "guard": "guard-open",
+    "guard-recoil": "guard-open",
+    "guard-entry": "guard-open",
+    "settle": "guard-open",
+    "attack-windup": "guard-open",
+    "attack-approach": "stance-open",
+    "walk-1": "step-open",
+    "walk-2": "step-knee",
+    "walk-3": "step-slide",
+    "walk-4": "step-knee",
+    "walk-5": "step-open",
+    "walk-6": "step-slide",
+    "light-1": "jab",
+    "light-2": "kick-round",
+    "light-3": "kick-sweep",
+    "light-4": "kick-round",
+    "heavy-1": "kick-round",
+    "heavy-2": "kick-sweep",
+    "heavy-3": "kick-rise",
+    "heavy-4": "kick-round",
+    "launcher": "kick-rise",
+    "launcher-windup": "guard-open",
+    "super-windup": "guard-open",
+    "super-impact": "kick-round",
+    "super-approach": "dash",
+    "super-followthrough": "kick-rise",
+    "attack-followthrough": "kick-round",
+    "air-second": "air-kick"
+  }
+}

@@ -1,5 +1,12 @@
 # Historial de actualizaciones de SMX Fight Stars
 
+## Diego
+
+- Nuevo luchador de relevo. Los dos integrantes son visibles todo el combate, comparten la vida y alternan quién da cada golpe.
+- Diego tiene sprites de boxeo. Su compañera tiene una marcha, una guardia abierta y patadas propias.
+- Incluye Cruce coordinado, Tirón de correa, Ritmo compartido, Salto con collar y la pasiva A tiempo.
+
+
 ## Versión 1.0
 
 - El juego pasa a llamarse SMX Fight Stars y el HTML se distribuye como `smx-fight-stars.html`.

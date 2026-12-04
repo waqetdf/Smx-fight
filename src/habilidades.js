@@ -3,12 +3,14 @@ const skillRows=Object.fromEntries(fighters.map(fighter=>[fighter.slug,
  new Map(fighter.skillBook.flatMap((move,row)=>move?[[move[1],row]]:[]))
 ]));
 const techniqueMoves={
- stomp:{damage:16},ray:{speed:12,radius:14,flight:52,damage:5},
+ stomp:{damage:16},ray:{speed:12,radius:14,flight:52,damage:8},
  missiles:{damage:5},cut:{range:172,damage:22,drive:10},erasmus:{speed:12,radius:19,flight:34,damage:8},
  punch255:{range:119,damage:7},cable:{speed:5,radius:18,flight:80,damage:4},
  pink:{speed:8,radius:17,flight:65,damage:9},prompting:{range:140,damage:4},
  fan:{range:118,damage:11},maintenance:{range:124,damage:14},
- flash:{range:105,damage:0},
+ flash:{range:105,damage:0},duoCross:{range:150,damage:4,drive:5},
+ duoLeash:{speed:17,radius:14,flight:25,damage:4},
+ duoTurron:{speed:13,radius:15,flight:38,damage:8},
 };
 const skillTiming={
  stomp:[21,43],sande:[9,25],missiles:[15,45],debug:[7,24],
@@ -16,9 +18,24 @@ const skillTiming={
  ray:[5,16],speech:[12,31],error:[14,30],exam:[11,28],
  erasmus:[10,26],punch255:[24,44],relay:[13,29],cable:[12,28],
  xampp:[8,23],database:[16,34],fan:[11,28],maintenance:[12,30],
- pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],
+ pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],duoCross:[13,34],
+ duoLeash:[13,38],duoTurron:[11,30],duoCloud:[13,35],
 };
+const duoCloudDuration=180,duoCloudTick=24;
+function duoCloudRadius(age){return 34+131*easeOut(clamp(age/42,0,1))}
 const skillKeys=[6,9,10,11];
+function relayDuoMember(p){
+ if(!p.f.duo)return;
+ const previous=p.duoActor??0, next=p.duoNext??0;
+ if(previous!==next)p.duoSwapAt=match.age;
+ p.duoActor=next;p.duoNext=1-next;
+}
+function duoFieldPace(p,data){
+ if(activeUltimate(p)?.kind!=='duo')return data;
+ const scale=.86;
+ return {...data,start:Math.max(1,Math.round(data.start*scale)),end:Math.round(data.end*scale),
+  link:data.link===undefined?undefined:Math.round(data.link*scale)};
+}
 function kit(p){return skillBooks[p.f.slug]}
 function skillTime(p,i){return i===0?p.nextSpecialAt??0:p.skillAt?.[i]??0}
 function activeStatus(p,key){return (p.status?.[key]??0)>match.age}
@@ -44,13 +61,17 @@ function playTechnique(p,i){
  p.walk=0;p.moveVelocity=0;
  if(data.damage)passiveAttack(p,data);
  else if(id==='database'){const boost={...data,damage:15};passiveAttack(p,boost);data.zoneDamage=boost.damage}
- p.attack={type:'technique',data:sandeAttackPace(p,data),t:0,done:false,step:null,queued:[],started:match.age,
+ if(id==='duoCross'||id==='duoTurron'||id==='duoCloud')p.duoNext=0;
+ if(id==='duoLeash')p.duoNext=1;
+ relayDuoMember(p);
+ p.attack={type:'technique',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
   armored:id==='cut',protectedCounter:id==='cut'&&shodanRevealed(p)};
  observeAction(p,'special');
 }
 function roundHealth(p){return p.healthCap??maxHealth}
 function applyHealth(p,amount){
  if(p.health<=0||ultimateTransitioning(p)||activeStatus(p,'sai'))return;
+ if(p.f.duo&&p.duoActor===1)amount*=1.25;
  if(kit(p)?.[6][1]==='sai'&&!p.saiUsed&&p.health<=amount){
   p.health=1;p.saiUsed=true;setStatus(p,'sai',600);return;
  }
@@ -72,6 +93,12 @@ function skillDamage(p,q,amount,blocked,tag,group=p.attack?.started??match.age){
  if(blocked)return amount;
  if(p.weakness?.until>match.age&&p.weakness.type===tag){amount*=3;p.weakness=null}
  if(roll.critical)amount*=1.4;
+ if(kit(p)?.[6][1]==='duoRelay'&&amount>0&&!roll.duoChecked){
+  roll.duoChecked=true;
+  const actor=p.duoActor??0;
+  if(p.duoLastHit?.actor!==actor&&p.duoLastHit?.until>match.age)amount*=1.08;
+  p.duoLastHit={actor,until:match.age+90};
+ }
  if(activeStatus(p,'auth')){amount*=1.2;p.status.auth=0}
  if(kit(p)?.[6][1]==='tcp'&&amount>0){
   if(!roll.tcp&&tag!==null){
@@ -177,6 +204,10 @@ function advanceNetbeanSalvo(p){
 }
 function techniqueStart(p,q,id){
  switch(id){
+  case 'duoCloud':
+   skillZone(p,id,clamp(p.x-p.face*21,30,W-30),0,{until:match.age+duoCloudDuration});
+   burst(p.x-p.face*21,floor-51,'#a8dd62',11);
+   return;
   case 'stomp':
    skillZone(p,'stomp',p.x,0,{damage:p.attack.data.damage,radius:stompRadius,until:match.age+25});
    match.shake=Math.max(match.shake,8);
@@ -213,9 +244,17 @@ function techniqueStart(p,q,id){
   case 'fan':skillZone(p,id,clamp(p.x+p.face*80,28,W-28),0,{until:match.age+180});break;
   case 'review':setStatus(p,id,420);break;
   case 'nodes':
-  case 'publish':
-   for(let i=0;i<3;i++)skillZone(p,id,clamp(p.x+p.face*(78+92*i),60,W-60),15+i*13,{damage:17,radius:62});
+   for(let i=0;i<3;i++)skillZone(p,id,clamp(p.x+p.face*(78+92*i),60,W-60),15+i*13,{damage:23,radius:62});
    break;
+  case 'publish':{
+   const edge=p.face>0?W-60:60;
+   for(let i=0;i<5;i++){
+    const x=clamp(p.x+p.face*(78+92*i),60,W-60);
+    skillZone(p,id,x,10+i*8,{damage:17,radius:62});
+    if(x===edge)break;
+   }
+   return;
+  }
   case 'thor':setStatus(p,id,900);p.thorStacks=0;break;
  }
  // These effects stay attached to the activated fighter until the recovery ends.
@@ -223,8 +262,23 @@ function techniqueStart(p,q,id){
 }
 function techniqueHit(p,q,hit){
  switch(hit.technique){
+  case 'duoTurron':setStatus(p,'duoTurronSpeed',240);break;
   case 'erasmus':
    q.x=clamp(p.x+p.face*76,52,W-52);q.y=0;q.airLift=false;q.v=q.vy=0;q.stun=Math.max(q.stun,28);break;
+  case 'duoLeash':{
+   const dir=Math.sign(q.x-p.x)||hit.dir;
+   const stop=clamp(p.x+dir*76,52,W-52);
+   const pullFrames=10;
+   q.y=0;q.airLift=false;q.v=q.vy=0;
+   q.stun=Math.max(q.stun,37);
+   q.comboStunUntil=match.age+q.stun;
+   skillZone(p,'duoLeash',q.x,pullFrames,{stop,until:match.age+pullFrames+1});
+   if(p.attack?.data.technique==='duoLeash'&&p.attack.started===hit.group){
+    p.attack.duoReeling=true;
+    p.attack.data.end=p.attack.t+8;
+   }
+   break;
+  }
   case 'prompting':
    if(p.attack){p.attack.data.end=Math.max(p.attack.data.end,p.attack.t+49);p.attack.barrage=true}
    skillZone(p,hit.technique,q.x,6,{until:match.age+49,target:match.p.indexOf(q),repeat:true});break;
@@ -290,13 +344,26 @@ function skillRoundTick(){
    const t=now-u.at, cadence=u.kind==='java'?bookRainInterval:u.kind==='dns'?120:0;
    if(cadence&&t>=0&&t%cadence===0){
     if(u.kind==='java')dropRainBook(p,t/bookRainInterval);
-    else skillZone(p,'dhcp',clamp(q.x,55,W-55),25,{damage:3,radius:60});
+    else skillZone(p,'dhcp',clamp(q.x,55,W-55),25,{damage:5,radius:60});
    }
   }
  }
  for(const z of match.zones){
   if(z.until<=match.age||z.visualOnly)continue;
   const p=match.p[z.owner],q=match.p[1-z.owner];
+  if(z.kind==='duoCloud'){
+   const age=match.age-z.at;
+   if(age>0&&age%duoCloudTick===0&&q.y>-105&&
+      Math.abs(q.x-z.x)<duoCloudRadius(age)&&!invulnerable(q)){
+    damage(p,q,3,Math.sign(q.x-z.x)||p.face,false,true,z.kind,true,z.at);
+   }
+   continue;
+  }
+  if(z.kind==='duoLeash'){
+   const t=easeOut(clamp((match.age-z.at)/(z.hitAt-z.at),0,1));
+   q.x=z.x+(z.stop-z.x)*t;q.v=0;
+   continue;
+  }
   if(z.kind==='books'){
    if(z.spent||match.age<z.fallAt||match.age>z.hitAt)continue;
    const difference=Math.abs(bookHeight(z,match.age)-(floor+q.y-75));
@@ -316,7 +383,7 @@ function skillRoundTick(){
    damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='dhcp');
   }
  }
- match.zones=match.zones.filter(z=>z.until>match.age);
+ if(match.zones.length)match.zones=match.zones.filter(z=>z.until>match.age);
 }
 const techniquePoses={
  stomp:[57,55,14,74,56],sande:[54,55,68,71,11],missiles:[11,54,24,24,56],debug:[59,24,54,58,11],
@@ -324,7 +391,7 @@ const techniquePoses={
  ray:[57,55,7,58,56],speech:[59,55,68,72,11],error:[57,61,7,70,56],exam:[57,55,74,58,11],
  erasmus:[57,55,8,75,56],punch255:[57,8,1,75,56],relay:[59,55,15,73,11],cable:[57,55,7,58,11],
  xampp:[59,55,68,72,11],database:[57,68,14,74,56],fan:[57,55,16,75,56],maintenance:[59,54,24,58,11],
- pink:[57,55,8,75,56],prompting:[57,55,1,16,56],review:[59,55,68,72,11],flash:[57,55,68,70,11]
+ pink:[57,55,8,75,56],prompting:[57,55,1,16,56],review:[59,55,68,72,11],flash:[57,55,68,70,11],duoCross:[57,55,75,13,56],duoTurron:[57,55,8,75,56],duoCloud:[57,55,74,11,56]
 };
 function techniquePhase(a,time=a.t){
  if(time<a.data.start)return time<a.data.start*.56?1:2;
@@ -416,7 +483,7 @@ function compilerStompPose(p,time){
 }
 function skillBody(p,blend){
  // Joestar and his Stand are drawn from their separate original sprite sets.
- if(p.f.slug==='joestar-calvenstein'||p.attack?.data.technique==='missiles')return null;
+ if(p.f.slug==='joestar-calvenstein'||p.f.duo||p.attack?.data.technique==='missiles')return null;
  const a=p.attack, time=a?a.t+blend-1:0;
  if(a?.data.technique==='stomp'){
   const stomp=compilerStompPose(p,time);
@@ -575,7 +642,7 @@ function drawPromptingPunches(p,a,time){
 }
 function drawSkillAction(p,blend){
  const a=p.attack,id=a?.data.technique;
- if(!id||['relay','stomp','missiles','exam','punch255','cut'].includes(id))return;
+ if(!id||['relay','stomp','missiles','exam','punch255','cut','publish','duoCross','duoLeash','duoTurron','duoFinal','duoCloud'].includes(id))return;
  const time=a.t+blend-1;
  if(id==='prompting'){drawPromptingPunches(p,a,time);return}
  const phase=techniquePhase(a,time);
@@ -671,6 +738,28 @@ function drawSkillFields(blend){
  for(const z of match.zones??[]){
   const p=match.p[z.owner],age=match.age-z.at+blend;
   if(z.visualOnly||z.kind==='prompting')continue;
+  if(z.kind==='duoCloud'){
+   const radius=duoCloudRadius(age);
+   const fade=clamp((duoCloudDuration-age)/25,0,1);
+   ctx.save();ctx.globalAlpha=fade*.6;
+   ellipse(z.x,floor-27,radius,30,'#406f27');
+   const puffs=lightGraphics()?6:10;
+   for(let i=0;i<puffs;i++){
+    const offset=i/(puffs-1)*2-1;
+    const swelling=1-Math.abs(offset)*.62;
+    const x=z.x+offset*radius*.77;
+    const y=floor-31-swelling*29+Math.sin(age*.1+i*1.6)*9;
+    ellipse(x,y,Math.max(8,radius*.32*swelling),22+swelling*33,i%2?'#7dbb37':'#a0cf52');
+   }
+   ring(z.x,floor-3,radius,12,'#dcff9a',2);
+   ctx.restore();
+   continue;
+  }
+  if(z.kind==='duoLeash'){
+   const target=match.p[1-z.owner];
+   drawDuoLeash(p,displayX(target,blend),floor+target.y-112,blend,0);
+   continue;
+  }
   if(z.kind==='stomp'){drawCompilerImpact(z,age);continue}
   if(z.kind==='fan'){
    const y=floor-15;
@@ -697,6 +786,19 @@ function drawSkillFields(blend){
    continue;
   }
   const scheduled=z.hitAt>z.at;
+  if(z.kind==='publish'){
+   const age=match.age-z.hitAt+blend;
+   if(age<0)ring(z.x,floor-3,z.radius,10,'#ffc347',2);
+   else{
+    const height=40+Math.sin(clamp(age/16,0,1)*Math.PI)*125;
+    ctx.save();ctx.globalAlpha=clamp((16-age)/7,0,1);
+    glow(z.x,floor-height*.45,51,'#ffc34790');
+    poly([[z.x-32,floor],[z.x-17,floor-height],[z.x+17,floor-height],[z.x+32,floor]],'#59baff','#fff4ce',2);
+    line([[z.x,floor-2],[z.x,floor-height+4]],'#fff4ce',3);
+    ctx.restore();
+   }
+   continue;
+  }
   const phase=scheduled?(match.age<z.hitAt?1:3+Math.min(2,Math.floor((match.age-z.hitAt)/5))):1+Math.floor(age/5)%5;
   let y=floor-24;
   if(z.kind==='database')y-=Math.max(0,z.hitAt-match.age)*11;

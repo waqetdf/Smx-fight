@@ -45,6 +45,14 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
  .selection small{font-size:.75rem}
 }
 @media(prefers-reduced-motion:reduce){.card img{transition:none}}
+#select{--diego-selection-art:url("__DIEGO_SELECTION_BACKGROUND__")}
+.featured[data-fighter="diego"]{
+ background:#171820 var(--diego-selection-art) center top/contain no-repeat;
+}
+.card[data-fighter="diego"]{
+ background:#262138 var(--diego-selection-art) center 36%/cover no-repeat;
+}
+.featured[data-fighter="diego"] img,.card[data-fighter="diego"] img{display:none}
 
 
 
@@ -55,6 +63,8 @@ main{width:min(1320px,100%);margin:auto;padding:18px clamp(14px,4vw,60px) 25px} 
 .lan-join{display:flex;gap:6px;align-items:center}
 .lan-join input{min-width:0;width:8ch;flex:0 1 11ch;padding:7px 8px;font:inherit;color:#fff;background:#23243b;border:1px solid #ffffff42;text-transform:uppercase}
 #localSeats{display:flex;gap:6px}
+.cpu-difficulty{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:390px;margin-top:8px;color:#dbdce8;font-size:.875rem}
+.cpu-difficulty select{padding:5px 8px;color:inherit;background:#242638;border:1px solid #ffffff38;font:inherit}
 #localSeats [aria-pressed=true]{border-color:var(--acid);color:var(--acid)}
 @media(max-width:620px){#select .selection{flex-wrap:wrap}}
 .ultimate-status{color:#ffe8a6;font-size:clamp(9px,1.35vw,15px);font-weight:850;line-height:1.15}

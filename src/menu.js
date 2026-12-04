@@ -19,6 +19,12 @@ const spriteFrames=fighters[0].frames.map((_,slot)=>{
  for(const [id,fighter] of fighters.entries())lazySprite(images,id,fighter.frames[slot]?.src);
  return images;
 });
+const duoSprites=fighters.map(fighter=>{
+ if(!fighter.duoFrames)return null;
+ const images=[];
+ for(const [pose,src] of fighter.duoFrames.entries())lazySprite(images,pose,src);
+ return images;
+});
 const standSprites=fighters.map(fighter=>{
  const images={};
  for(const [pose,src] of Object.entries(fighter.standSprites??{}))lazySprite(images,pose,src);
@@ -38,14 +44,19 @@ function warmMatchSprites(ids){
  for(const id of new Set(ids)){
   const fighter=fighters[id];
   immediate.add(fighter.skillAtlas);
-  for(const slot of [fighter.idlePose,5,24,15,47])immediate.add(fighter.frames[slot]?.src);
+  for(const slot of [fighter.idlePose,5,24,15,47]){immediate.add(fighter.frames[slot]?.src);immediate.add(fighter.duoFrames?.[slot]);}
   for(const url of [fighter.walkRig?.src,fighter.skillBodyAtlas,fighter.skillShodanAtlas,fighter.stompAtlas,fighter.sandeRunAtlas,fighter.shodanReveal?.src,
    ...fighter.frames.map(frame=>frame?.src),
    ...(fighter.shodanFrames??[]).map(frame=>frame?.src),
    ...Object.values(fighter.shodanExtraFrames??{}).map(frame=>frame.src),
-   ...Object.values(fighter.standSprites??{})]){
+   ...Object.values(fighter.standSprites??{}),...(fighter.duoFrames??[])]){
    if(url)all.add(url);
   }
+  for(const url of fighter.duoRelayFrames??[])immediate.add(url);
+  for(const url of fighter.duoBasicFrames??[])all.add(url);
+  for(const url of fighter.duoLeashFrames??[])all.add(url);
+  for(const url of fighter.duoPounceFrames??[])all.add(url);
+  for(const url of fighter.duoTurronFrames??[])all.add(url);
  }
  for(const url of immediate)if(url)all.add(url);
  releaseMatchSprites(all);
@@ -69,6 +80,19 @@ const ultimateInputs=new Set();
 const keys=new Set(), attackInputs=[[],[]], dashInputs=new Set(), jumpInputs=new Set(), guardInputs=new Map(), binds=[['KeyA','KeyD','Space','KeyS','KeyF','KeyG','KeyH','KeyQ','KeyR','Digit1','Digit2','Digit3'],['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','KeyJ','KeyK','KeyL','KeyU','KeyI','Digit7','Digit8','Digit9']];
 const floor=524, W=1120, H=630;
 let local=false, trainingMode=false, selected=0, rival=null, selecting=0, live=false, paused=false, match;
+const cpuDifficultyControl=$('cpuDifficulty');
+let cpuDifficulty='normal';
+try{
+ const saved=localStorage.getItem('smx-cpu-difficulty');
+ if(['easy','normal','hard'].includes(saved))cpuDifficulty=saved;
+}catch{}
+cpuDifficultyControl.value=cpuDifficulty;
+cpuDifficultyControl.onchange=()=>{
+ const selectedDifficulty=cpuDifficultyControl.value;
+ if(!['easy','normal','hard'].includes(selectedDifficulty))return;
+ cpuDifficulty=selectedDifficulty;
+ try{localStorage.setItem('smx-cpu-difficulty',cpuDifficulty)}catch{}
+};
 const fpsToggle=$('showFps'), fpsMeter=$('fpsMeter'), qualityControl=$('renderQuality');
 let fpsEnabled=false,fpsSampleStart=null,fpsFrames=0;
 let quality='auto', autoLight=false, lowFpsSamples=0;
@@ -127,6 +151,18 @@ qualityControl.onchange=()=>{
 document.addEventListener?.('visibilitychange',()=>{
  lowFpsSamples=0;resetFpsMeter();
 });
+const stageControl=$('stageChoice'), stageOptions=['courtyard','rooftop'];
+let selectedStage='courtyard';
+try{
+ const saved=localStorage.getItem('smx-stage');
+ if(stageOptions.includes(saved))selectedStage=saved;
+}catch{}
+stageControl.value=selectedStage;
+stageControl.onchange=()=>{
+ if(!stageOptions.includes(stageControl.value))return;
+ selectedStage=stageControl.value;
+ try{localStorage.setItem('smx-stage',selectedStage)}catch{}
+};
 const roundTimeControl=$('roundTime'), roundTimeOptions=[0,60,90,120];
 let roundTime=0;
 try{
@@ -166,6 +202,7 @@ const walkRigAtlases=fighters.map(fighter=>{
 });
 function roster(){
  $('solo').setAttribute('aria-pressed',!local);
+ $('cpuDifficultyRow').hidden=local||trainingMode||!!lanRoom;
  $('dual').setAttribute('aria-pressed',local&&!lanRoom&&!trainingMode);
  $('trainingMode').setAttribute('aria-pressed',trainingMode);
  $('pickLocal2').textContent=trainingMode?'Rival de práctica':'Jugador 2';

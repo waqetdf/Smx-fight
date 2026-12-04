@@ -1,5 +1,6 @@
 // Cada entrada dibuja una silueta y detalles propios en una cuadrícula de 24 px.
 const statusArt={
+ duoTurronSpeed:['Velocidad del turrón','#ffd787','M2 5H13V2L21 8L13 14V11H2Z M3 16H13V19H3Z','M6 8H12 M15 6L18 8L15 10'],
  sande:['Sandevistan Apache','#ffbb77','M3 5H16V2L22 8L16 14V11H3Z M1 15H12V18H1Z M5 20H15V22H5Z','M5 8H15 M17 6L20 8L17 10'],
  slowed:['Ralentización','#91caff','M6 3H18V6L14 12L18 18V21H6V18L10 12L6 6Z','M8 5H16 M8 19L12 15L16 19Z'],
  debug:['Depuración en caliente','#ffba7d','M7 4L9 6H15L17 4L18 7L16 9H20V11H17V14H21V16H17L15 21H9L7 16H3V14H7V11H4V9H8L6 7Z','M10 10H14 M12 11V17'],
@@ -32,6 +33,7 @@ const statusArt={
  finisher:['Remate aéreo Shodan','#ff9a94','M2 16L17 2L21 5L6 19Z M5 20L21 10L23 14L8 23Z','M5 16L18 4 M9 20L20 13'],
 };
 const projectileArt={
+ duoTurron:['#cd9a65','M2 7H22V17H2Z','M6 8V16 M18 8V16'],
  ray:['#c3a0ff','M1 15L8 8H13L16 3L23 8L17 16H11L7 21Z','M5 15L10 11H15L18 7'],
  missiles:['#ffaf86','M1 9L7 6L19 6L23 12L19 18H7L1 15L5 12Z','M8 9H17L20 12 M8 15H15'],
  erasmus:['#ffdfa9','M3 3L18 5L22 10L19 22L2 18Z','M7 7L16 9 M6 11L17 13 M5 15L13 17'],
@@ -73,5 +75,5 @@ const generatedSkillIcons={
  stomp:'skill-stomp',cut:'skill-cut',error:'skill-error',exam:'status-exam',
  punch255:'skill-punch255',xampp:'status-xampp',database:'object-database',fan:'object-fan',
  maintenance:'skill-maintenance',pink:'projectile-pink',prompting:'skill-prompting',
- review:'object-review',flash:'skill-flash'
+ review:'object-review',flash:'skill-flash',duoTurron:'projectile-duoTurron'
 };

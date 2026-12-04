@@ -1,4 +1,5 @@
 const ultimates={
+ duo:{kind:'duo',description:'El dúo encuentra el ritmo. Sus ataques se preparan y recuperan antes mientras el campo siga activo.'},
  dns:{kind:'dns',description:'Caen rayos anunciados que causan daño intermitente.'},
  ods:{kind:'ods',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
  wp:{kind:'wp',description:'El dominio cura a la Duquesa y ralentiza las recargas del rival.'},
@@ -7,6 +8,7 @@ const ultimates={
  stand:{kind:'stand',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
+ duo:{name:'Salto con collar',technique:'duoFinal',start:32,end:63,damage:5,height:82,range:105,grounded:true},
  dns:{name:'Zona de propagación',technique:'nodes',start:27,end:62,damage:0,height:114},
  ods:{name:'Martillo de Thor',technique:'thor',start:19,end:55,damage:45,height:105,range:185},
  wp:{name:'Publicar cambios',technique:'publish',start:29,end:70,damage:0,height:16},
@@ -67,6 +69,7 @@ function superPhase(attack,time=attack.t){
  return delta<17?3:4;
 }
 const odsFrames=300;
+const temporaryFieldOds=new Set([10,12,13,14]);
 const odsIcons=__ODS_ICONS__.map(src=>{
  const icon=new Image();
  icon.src=src;
@@ -83,17 +86,17 @@ const ods=[
  ['Trabajo decente','Los golpes de Cisco adelantan su recarga especial','#a21942'],
  ['Industria e innovación','Proyectiles de Cisco más rápidos','#fd6925'],
  ['Reducción de desigualdades','Protección para quien tenga menos vida','#dd1367'],
- ['Ciudades sostenibles','Plataforma central de protección','#fd9d24'],
+ ['Ciudades sostenibles','La arena protege a ambos luchadores','#fd9d24'],
  ['Producción responsable','El bloqueo de Cisco evita el daño residual','#bf8b2e'],
  ['Acción por el clima','Viento que empuja a ambos hacia el centro','#3f7e44'],
  ['Vida submarina','Corriente que ralentiza el paso del rival','#0a97d9'],
- ['Vida de ecosistemas terrestres','La vegetación del centro cura a ambos','#56c02b'],
+ ['Vida de ecosistemas terrestres','La vegetación de la arena cura a ambos','#56c02b'],
  ['Paz, justicia e instituciones','Los ataques hacen menos daño para ambos','#00689d'],
  ['Alianzas para lograr los objetivos','Adelanta la recarga de las habilidades y reinicia ambos dash','#19486a'],
 ];
 const maxHealth=220, maxEnergy=100;
 const shodanDuration=66, shodanReveal=29, shodanRed='#ff394d';
-const ultimateCastFrames={dns:32,ods:36,wp:34,java:30,stand:38};
+const ultimateCastFrames={duo:34,dns:32,ods:36,wp:34,java:30,stand:38};
 function ultimateTransitioning(p){return (p.ultimateCastUntil??p.shodanUntil??0)>match.age}
 function ultimateTransitionProgress(p,blend){
  const shodan=p.ultimate?.kind==='iai', length=shodan?shodanDuration:ultimateCastFrames[p.ultimate?.kind];
@@ -119,7 +122,8 @@ function odsPhase(p){
 }
 function hasOds(p,phase){
  const u=activeUltimate(p);
- return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase));
+ return u?.kind==='ods'&&!!(u.odsUnlocked&(1<<phase))&&
+  (!temporaryFieldOds.has(phase)||odsPhase(p)===phase);
 }
 function anyOds(phase){return match.p.some(p=>hasOds(p,phase))}
 function specialRecharge(p){return Math.round((kit(p)?.[0][3]*60||225)*(hasOds(p,6)?.6:1))}
@@ -135,7 +139,9 @@ function launchSuper(p){
  if(reachBonus)data.range+=reachBonus;
  if(data.technique==='office')data.damage*=1+(p.booksHit??0)*.01;
  passiveAttack(p,data);
- p.attack={type:'super',data:sandeAttackPace(p,data),t:0,done:false,step:null,queued:[],started:match.age,
+ if(data.technique==='duoFinal')p.duoNext=0;
+ relayDuoMember(p);
+ p.attack={type:'super',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
   protectedCounter:!!reachBonus,armored:data.technique==='office'};
  observeAction(p,'super');
  soundEffect('superCharge',p.x);
@@ -166,7 +172,7 @@ function ultimateDamageModifier(source,target,amount,blocked){
  if(blocked&&hasOds(target,11))return 0;
  if(hasOds(target,2))amount*=.65;
  if(anyOds(9)&&target.health<source.health)amount*=.72;
- if(anyOds(10)&&Math.abs(target.x-W/2)<=125&&target.y===0)amount*=.72;
+ if(anyOds(10))amount*=.72;
  if(anyOds(15))amount*=.65;
  return amount;
 }
@@ -242,7 +248,7 @@ function updateUltimates(){
  for(const [i,p] of match.p.entries()){
   const q=match.p[1-i],u=activeUltimate(p);
   if(wind&&p.y===0&&!phasing(p))p.x+=Math.sign(W/2-p.x)*1.5;
-  if(garden&&match.age%30===0&&Math.abs(p.x-W/2)<=155&&p.y===0)heal(p,2);
+  if(garden&&match.age%30===0)heal(p,2);
   if(!u||p.health<=0)continue;
   const t=match.age-u.at;
   switch(u.kind){

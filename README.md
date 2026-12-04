@@ -1,6 +1,6 @@
 # SMX Fight Stars 1.0
 
-Juego de lucha 2D con seis personajes, combate contra la CPU y dos jugadores locales.
+Juego de lucha 2D con siete personajes, combate contra la CPU y dos jugadores locales.
 
 Consulta el [historial de actualizaciones](CHANGELOG.md) para ver las novedades y los cambios de cada fecha.
 
@@ -18,6 +18,25 @@ Consulta [README.txt](README.txt) para los pasos en Windows y Linux.
 4. Cada jugador elige su luchador. El anfitrión pulsa **Combatir** cuando el invitado esté listo. Ambos usan los controles de J1 en su propio teclado.
 
 El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe el estado y envía sus controles. Esta modalidad está pensada para una red local de confianza. Si la página no abre desde el otro equipo, revisa que ambos estén en la misma red y que el equipo anfitrión permita conexiones al puerto TCP 8765. Puedes cambiarlo con `--puerto`. El HTML generado con `construir.py` sigue teniendo el modo de dos jugadores en un solo teclado.
+
+## Diego
+
+Diego y su compañera comparten una barra de vida y se turnan al atacar.
+Diego usa boxeo con guardia cerrada y su compañera combina guardia abierta
+con patadas, barridos y pasos amplios. Los combos básicos admiten hasta cinco
+golpes de daño reducido y eligen una variante de animación al arrancar.
+Si la entrada de Cruce coordinado conecta
+limpiamente, el dúo alterna 13 golpes en una secuencia de unos 3,2 segundos.
+Con Tirón de correa, la compañera atrae
+al rival tras un impacto limpio y lo deja a distancia de un ataque básico.
+Ritmo compartido acelera la preparación
+y recuperación de los ataques. En Salto con collar, Diego se abalanza sobre el
+rival y encadena dieciséis impactos bajo una nube de polvo si conecta.
+A tiempo premia los impactos limpios alternados.
+
+El archivo `character.json` activa esta modalidad con `duo`. Las poses
+específicas del segundo integrante se asignan con `duoPoseFiles` y se
+guardan en `companion/`.
 
 ## Añadir un personaje
 
