@@ -4,7 +4,7 @@ const skillRows=Object.fromEntries(fighters.map(fighter=>[fighter.slug,
 ]));
 const techniqueMoves={
  stomp:{damage:16},ray:{speed:12,radius:14,flight:52,damage:8},
- missiles:{damage:5},cut:{range:172,damage:22,drive:10},erasmus:{speed:12,radius:19,flight:34,damage:8},
+ missiles:{damage:5},cut:{range:172,damage:22,drive:10},katanaSweep:{range:158,damage:16,drive:2.8,grounded:true,height:47},erasmus:{speed:12,radius:19,flight:34,damage:8},
  punch255:{range:119,damage:7},cable:{speed:5,radius:18,flight:80,damage:4},
  pink:{speed:8,radius:17,flight:65,damage:9},prompting:{range:140,damage:4},
  fan:{range:118,damage:11},maintenance:{range:124,damage:14},
@@ -14,12 +14,13 @@ const techniqueMoves={
 };
 const skillTiming={
  stomp:[21,43],sande:[9,25],missiles:[15,45],debug:[7,24],
- query:[12,29],backup:[8,23],cut:[13,38],cidan:[10,25],
+ query:[12,29],backup:[8,23],cut:[13,38],katanaSweep:[16,43],cidan:[10,25],
  ray:[5,16],speech:[12,31],error:[14,30],exam:[11,28],
  erasmus:[10,26],punch255:[24,44],relay:[13,29],cable:[12,28],
  xampp:[8,23],database:[16,34],fan:[11,28],maintenance:[12,30],
  pink:[9,24],prompting:[9,29],review:[13,30],flash:[15,36],duoCross:[13,34],
  duoLeash:[13,38],duoTurron:[11,30],duoCloud:[13,35],
+ meteorSolder:[12,24],
 };
 const duoCloudDuration=180,duoCloudTick=24;
 function duoCloudRadius(age){return 34+131*easeOut(clamp(age/42,0,1))}
@@ -30,10 +31,15 @@ function relayDuoMember(p){
  if(previous!==next)p.duoSwapAt=match.age;
  p.duoActor=next;p.duoNext=1-next;
 }
-function duoFieldPace(p,data){
- if(activeUltimate(p)?.kind!=='duo')return data;
- const scale=.86;
- return {...data,start:Math.max(1,Math.round(data.start*scale)),end:Math.round(data.end*scale),
+const waqtdfAttackTimeScale=1.65;
+function attackPace(p,data){
+ const field=activeUltimate(p)?.kind;
+ const timeScale=p.f.randomArsenal&&!data.arsenalOpening?waqtdfAttackTimeScale:1;
+ const fieldScale=field==='duo'?.86:field==='arsenal'&&data.arsenalWeapon!==undefined&&!data.arsenalOpening?.90:1;
+ const scale=timeScale*fieldScale;
+ if(scale===1)return data;
+ const drive=p.f.randomArsenal&&!data.landing&&data.drive?data.drive/timeScale:data.drive;
+ return {...data,drive,start:Math.max(1,Math.round(data.start*scale)),end:Math.round(data.end*scale),
   link:data.link===undefined?undefined:Math.round(data.link*scale)};
 }
 function kit(p){return skillBooks[p.f.slug]}
@@ -49,6 +55,11 @@ function restrictions(p){
 function skillAvailable(p,i){
  return !!kit(p)?.[i]&&skillTime(p,i)<=match.age&&!(p.disabledSkill?.slot===i&&p.disabledSkill.until>match.age)&&restrictions(p)!==i;
 }
+const solderTechniqueNames={cut:'Embestida de cable',katanaSweep:'Barrido de estaño'};
+function skillName(p,id,name){
+ if(!p.solderEquipped)return name;
+ return id==='meteorSolder'?'Volver a katana':solderTechniqueNames[id]??name;
+}
 function playTechnique(p,i){
  const [name,id,,seconds]=kit(p)[i];
  if(id==='backup'&&p.backup){returnBackup(p);return}
@@ -56,7 +67,17 @@ function playTechnique(p,i){
  if(i===0)p.nextSpecialAt=ready;else (p.skillAt??=[])[i]=ready;
  const move=techniqueMoves[id]??{};
  const [start,end]=skillTiming[id];
- const data={start,end,height:110,...move,name,technique:id};
+ let data={start,end,height:110,...move,name:skillName(p,id,name),technique:id};
+ if(id==='meteorSolder'){
+  data.arsenalOpening=true;
+  data.solderStowing=!!p.solderEquipped;
+ }else if(p.solderEquipped&&solderTechniqueNames[id]){
+  data=solderMoveData(data,id==='cut'?'rushSkill':'sweepSkill');
+  data.technique='solderStrike';
+ }else if(p.f.randomArsenal){
+  data.arsenalWeapon=0;
+  data.arsenalVariant=id==='katanaSweep'?(p.f.katanaSkillSweepVariant??3):12;
+ }
  if(id==='cut'&&shodanRevealed(p))Object.assign(data,{range:212,dashFrames:15,dashSpeed:13,start:12,end:39,unblockable:true});
  p.walk=0;p.moveVelocity=0;
  if(data.damage)passiveAttack(p,data);
@@ -64,7 +85,7 @@ function playTechnique(p,i){
  if(id==='duoCross'||id==='duoTurron'||id==='duoCloud')p.duoNext=0;
  if(id==='duoLeash')p.duoNext=1;
  relayDuoMember(p);
- p.attack={type:'technique',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
+ p.attack={type:'technique',data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
   armored:id==='cut',protectedCounter:id==='cut'&&shodanRevealed(p)};
  observeAction(p,'special');
 }
@@ -204,6 +225,11 @@ function advanceNetbeanSalvo(p){
 }
 function techniqueStart(p,q,id){
  switch(id){
+  case 'meteorSolder':
+   p.solderEquipped=!p.attack.data.solderStowing;
+   soundEffect('special',p.x);
+   return;
+  case 'solderStrike':return;
   case 'duoCloud':
    skillZone(p,id,clamp(p.x-p.face*21,30,W-30),0,{until:match.age+duoCloudDuration});
    burst(p.x-p.face*21,floor-51,'#a8dd62',11);
@@ -325,7 +351,7 @@ function skillRoundTick(){
   if(p.status?.sai===now)p.health=0;
   if(id==='aura'){
    p.auraTicks=Math.abs(p.x-q.x)<100&&Math.abs(p.y-q.y)<78?(p.auraTicks??0)+1:0;
-   if(p.auraTicks&&p.auraTicks%60===0&&!invulnerable(q))applyHealth(q,maxHealth*.01);
+   if(p.auraTicks&&p.auraTicks%60===0&&!invulnerable(q))applyHealth(q,maxHealth*.0085);
   }
   if(id==='idlework')p.idleStacks=Math.min(5,Math.floor((now-(p.lastOffense??p.roundStart??now))/60));
   if(id==='lungs'){
@@ -370,7 +396,7 @@ function skillRoundTick(){
    if(Math.abs(q.x-z.x)<z.radius+21&&difference<73&&!invulnerable(q)){
     z.spent=true;z.until=match.age;
     const before=q.health;
-    damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,true,z.hitAt);
+    damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,true,z.hitAt,true);
     if(q.health<before&&!q.guard)p.booksHit=(p.booksHit??0)+1;
    }
    continue;
@@ -380,7 +406,7 @@ function skillRoundTick(){
    continue;
   }
   if(z.damage&&z.hitAt===match.age&&Math.abs(q.x-z.x)<z.radius&&q.y>-80&&!invulnerable(q)){
-   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='dhcp');
+   damage(p,q,z.damage,Math.sign(q.x-z.x)||p.face,false,false,z.kind,z.kind==='dhcp',undefined,z.kind==='database');
   }
  }
  if(match.zones.length)match.zones=match.zones.filter(z=>z.until>match.age);
@@ -642,7 +668,7 @@ function drawPromptingPunches(p,a,time){
 }
 function drawSkillAction(p,blend){
  const a=p.attack,id=a?.data.technique;
- if(!id||['relay','stomp','missiles','exam','punch255','cut','publish','duoCross','duoLeash','duoTurron','duoFinal','duoCloud'].includes(id))return;
+ if(!id||a.data.arsenalWeapon!==undefined||['relay','stomp','missiles','exam','punch255','cut','publish','duoCross','duoLeash','duoTurron','duoFinal','duoCloud','meteorSolder'].includes(id))return;
  const time=a.t+blend-1;
  if(id==='prompting'){drawPromptingPunches(p,a,time);return}
  const phase=techniquePhase(a,time);

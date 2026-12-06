@@ -7,6 +7,8 @@
     "query",
     "backup",
     "cut",
+    "katanaSweep",
+    "meteorSolder",
     "cidan",
     "ray",
     "speech",
@@ -36,7 +38,8 @@
     "ods": "ods",
     "wp": "domain",
     "stand": "prediction",
-    "duo": "duoField"
+    "duo": "duoField",
+    "arsenal": "arsenalField"
   },
   "attackUltimate": {
     "java": "office",
@@ -45,7 +48,8 @@
     "ods": "thor",
     "wp": "publish",
     "stand": "tokens",
-    "duo": "duoFinal"
+    "duo": "duoFinal",
+    "arsenal": "arsenalFinal"
   },
   "passive": [
     "aura",

@@ -46,6 +46,91 @@ def data_url(path, media_type, check, embed):
     )
 
 
+def load_sprite_calibration(folder):
+    source = folder / "sprite-calibracion.json"
+    if not source.is_file():
+        return {}, None
+    calibration = json.loads(source.read_text(encoding="utf-8"))
+    reference = calibration["faceReference"]
+    crop, eye = reference["crop"], reference["eye"]
+    require(len(crop) == 4 and len(eye) == 2 and
+            all(type(value) is int and value >= 0 for value in crop) and
+            all(length > 0 for length in crop[2:]) and
+            all(number(value, start, start + size)
+                for value, start, size in zip(eye, crop[:2], crop[2:])) and
+            number(reference["headHeight"], 15, 45) and reference["pose"] in POSES,
+            "Revisa las medidas del rostro de referencia")
+    frames = calibration["frames"]
+    require(isinstance(frames, dict) and all(
+        re.fullmatch(r"[a-z0-9-]+\.png", file) and isinstance(fit, list) and len(fit) == 4
+        and all(number(value, 0, 1000) for value in fit[:2])
+        and number(fit[2], 15, 45) and number(fit[3], -45, 45)
+        for file, fit in frames.items()
+    ), "Revisa los anclajes y proporciones de los sprites")
+    return {file: fit[2] for file, fit in frames.items()}, reference["headHeight"]
+
+
+def load_katana_animations(folder, embed, head_heights):
+    animations = json.loads((folder / "katana-animaciones.json").read_text(encoding="utf-8"))
+    require(isinstance(animations, dict), "katana-animaciones.json debe ser un objeto")
+    moves = animations.get("moves")
+    require(isinstance(moves, list) and len(moves) == 14,
+            "La katana necesita 14 secuencias de ataque")
+
+    def load_frame(frame, label, track_blade):
+        require(isinstance(frame, dict), f"Revisa el fotograma de {label}")
+        file, blade = frame.get("file"), frame.get("blade")
+        anchor, baseline = frame.get("anchor", .5), frame.get("baseline", 1)
+        require(isinstance(file, str) and re.fullmatch(r"[a-z0-9-]+\.png", file) and
+                number(anchor, 0, 1) and number(baseline, 0, 1),
+                f"Revisa el sprite y el anclaje de {label}")
+        result = {
+            "src": data_url(folder / "sprites" / file, "image/png",
+                            lambda data: data.startswith(PNG), embed),
+            "anchor": anchor, "baseline": baseline,
+        }
+        if file in head_heights:
+            result["headHeight"] = head_heights[file]
+        if track_blade:
+            require(isinstance(blade, list) and len(blade) == 4 and
+                    all(number(value, 0, 1) for value in blade) and blade[:2] != blade[2:],
+                    f"Revisa el seguimiento de la hoja de {label}")
+            result["blade"] = blade
+        return result
+
+    def load_move(move, label):
+        require(isinstance(move, dict), f"{label} necesita un objeto")
+        frames = move.get("frames")
+        sweep, vertical = move.get("sweep", 0), move.get("vertical", 1)
+        require(isinstance(frames, list) and len(frames) == 4 and
+                number(sweep, -math.tau, math.tau) and number(vertical, 0, 1),
+                f"{label} necesita cuatro fases y un arco válido")
+        sequence = [load_frame(frame, f"la fase {phase} de {label}", True)
+                    for phase, frame in enumerate(frames, 1)]
+        result = {"frames": sequence, "sweep": sweep, "vertical": vertical}
+        if "activeSweep" in move:
+            require(number(move["activeSweep"], -math.tau, math.tau),
+                    f"{label} necesita un arco de impacto válido")
+            result["activeSweep"] = move["activeSweep"]
+        return result
+
+    loaded_moves = [load_move(move, f"el corte de katana {index}")
+                    for index, move in enumerate(moves, 1)]
+    output = {"katanaMoves": loaded_moves}
+    if "skillSweep" in animations:
+        output["katanaSkillSweepVariant"] = len(loaded_moves)
+        loaded_moves.append(load_move(animations["skillSweep"], "el barrido de katana"))
+    if "field" in animations:
+        field = animations["field"]
+        require(isinstance(field, list) and len(field) == 4,
+                "La definitiva de campo de la katana necesita cuatro fotogramas")
+        output["katanaFieldFrames"] = [
+            load_frame(frame, f"la fase {phase} de la definitiva de campo", False)
+            for phase, frame in enumerate(field, 1)
+        ]
+    return output
+
+
 def load_kit(kit):
     require(isinstance(kit, dict) and set(kit) ==
             {"active", "fieldUltimate", "attackUltimate", "passive"},
@@ -149,6 +234,31 @@ def load_character(folder, embed=True):
             for name in skipped_walk
         ) and len(set(skipped_walk)) <= 6, "'skipWalkPoses' debe conservar al menos tres poses")
         profile["skipWalkSlots"] = [POSES.index(name) for name in skipped_walk]
+        head_heights, reference_head_height = load_sprite_calibration(folder)
+        if reference_head_height is not None:
+            profile["referenceHeadHeight"] = reference_head_height
+        if any(move and move[1] == "meteorSolder" for move in profile["skillBook"][:4]):
+            clips_root = folder / "soldador-secuencias"
+            clips = json.loads((clips_root / "frames.json").read_text(encoding="utf-8"))
+            move_names = {
+                "light1", "light2", "light3", "light4", "heavy1", "heavy2", "heavy3", "heavy4",
+                "launcher", "airLight", "airHeavy", "airFinish", "rush", "rushSkill", "sweepSkill", "super",
+            }
+            require(isinstance(clips, dict) and set(clips) == move_names | {"posturas"},
+                    "Faltan secuencias del soldador")
+            for name, frames in clips.items():
+                require(isinstance(frames, list) and len(frames) == (20 if name == "posturas" else 43),
+                        f"Revisa el número de fotogramas de {name}")
+                for index, frame in enumerate(frames):
+                    require(isinstance(frame, dict) and frame.get("file") == f"{name}/{index:03d}.webp"
+                            and number(frame.get("anchor"), 0, 1)
+                            and number(frame.get("baseline"), 0, 1.1)
+                            and number(frame.get("headHeight"), 15, 45),
+                            f"Revisa el fotograma {index} de {name}")
+                    frame["src"] = data_url(clips_root / frame.pop("file"), "image/webp",
+                                            lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed)
+            profile["solderFrames"] = clips.pop("posturas")
+            profile["solderClips"] = clips
         frames = []
         for name in POSES:
             if name is None or name in skipped_walk or (name == "idle-alternate" and idle != name):
@@ -168,6 +278,8 @@ def load_character(folder, embed=True):
                                 lambda data: data.startswith(PNG), embed),
                 "anchor": anchor, "scale": scale,
             }
+            if sprite.name in head_heights:
+                frame["headHeight"] = head_heights[sprite.name]
             if "blade" in spec:
                 blade = spec["blade"]
                 require(isinstance(blade, list) and len(blade) == 3 and all(
@@ -228,8 +340,49 @@ def load_character(folder, embed=True):
                     for file in turron_files
                 ]
 
+        if profile.get("randomArsenal") and (folder / "katana-animaciones.json").is_file():
+            profile.update(load_katana_animations(folder, embed, head_heights))
+        elif profile.get("randomArsenal"):
+            impact_poses = (
+                *(f"katana-ligero-{i}" for i in range(1, 5)),
+                *(f"katana-fuerte-{i}" for i in range(1, 5)),
+                "katana-ascendente", "katana-aereo-ligero", "katana-aereo-fuerte", "katana-remate-aereo",
+                "katana-embestida", "katana-super",
+            )
+            phase_poses = ("katana-preparacion-nueva", "katana-impulso-nuevo",
+                           "katana-seguimiento-nuevo", "katana-recuperacion-nueva",
+                           "katana-preparacion-embestida")
+            profile["arsenalImpactAnchors"] = [.38, .44, .43, .45, .42, .48, .44, .46,
+                                                .43, .38, .44, .43, .42, .45]
+            profile["arsenalPhaseAnchors"] = [.61, .44, .40, .48, .56]
+            profile["katanaWindupAnchors"] = [.46, .65, .45, .60, .49, .52, .66, .55]
+            blade_paths = json.loads((folder / "katana-trayectorias.json").read_text(encoding="utf-8"))
+            require(len(blade_paths) == len(impact_poses) and all(
+                len(path) == 6 and all(number(value, 0, 1) for value in path[:4])
+                and number(path[4], -3, 3) and number(path[5], 0, 1)
+                and path[:2] != path[2:4]
+                for path in blade_paths
+            ), "Revisa las trayectorias de la katana")
+            profile["katanaBladePaths"] = blade_paths
+            profile["arsenalFrames"] = [[
+                data_url(folder / "sprites" / f"{pose}.png", "image/png",
+                         lambda data: data.startswith(PNG), embed)
+                for pose in impact_poses
+            ]]
+            profile["arsenalPhaseFrames"] = [[
+                data_url(folder / "sprites" / f"{pose}.png", "image/png",
+                         lambda data: data.startswith(PNG), embed)
+                for pose in phase_poses
+            ]]
+            profile["katanaWindupFrames"] = [
+                data_url(folder / "sprites" / f"katana-enlace-{i}.png", "image/png",
+                         lambda data: data.startswith(PNG), embed)
+                for i in range(1, 9)
+            ]
         pixel_portrait = folder / "portrait-pixel.webp"
         portrait = pixel_portrait if pixel_portrait.is_file() else folder / "portrait.webp"
+        if not portrait.is_file():
+            portrait = folder.parent.parent / "recursos" / "retratos" / f"{folder.name}.webp"
         profile.update(
             slug=folder.name, order=order, motion=motion, guard=guard,
             heavyImpactHeights=impacts, idlePose=POSES.index(idle), frames=frames,

@@ -1,0 +1,147 @@
+{
+  "name": "waqtdf el secretari",
+  "role": "Espadachín",
+  "special": "Corte de katana",
+  "kind": "dash",
+  "order": 8,
+  "color": "#d29a6e",
+  "speed": 4.45,
+  "power": 1,
+  "randomArsenal": true,
+  "motion": {
+    "steps": 5.5,
+    "bob": 1.4,
+    "lean": 0.02,
+    "entry": 19,
+    "drop": 18,
+    "beat": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "shape": "fist"
+  },
+  "poseAliases": {
+    "guard-entry": "guard",
+    "attack-windup": "guard",
+    "special": "idle",
+    "light-1": "idle",
+    "light-2": "idle",
+    "light-3": "idle",
+    "light-4": "idle",
+    "heavy-1": "idle",
+    "heavy-2": "idle",
+    "heavy-3": "idle",
+    "heavy-4": "idle",
+    "attack-approach": "idle",
+    "attack-release": "idle",
+    "attack-recoil": "idle",
+    "super-windup": "idle",
+    "super-impact": "idle",
+    "super-recoil": "idle",
+    "air-light": "jump-rise",
+    "air-heavy": "jump-rise"
+  },
+  "kit": {
+    "active": [
+      {
+        "id": "cut",
+        "name": "Corte de katana",
+        "icon": "╱",
+        "cooldown": 9
+      },
+      {
+        "id": "katanaSweep",
+        "name": "Barrido de katana",
+        "icon": "◆",
+        "cooldown": 12
+      },
+      {
+        "id": "meteorSolder",
+        "name": "Soldador meteoro",
+        "icon": "↻",
+        "cooldown": 4
+      }
+    ],
+    "fieldUltimate": {
+      "id": "arsenalField",
+      "name": "Inventario abierto",
+      "icon": "▦",
+      "mechanic": "arsenal"
+    },
+    "attackUltimate": {
+      "id": "arsenalFinal",
+      "name": "Cierre de inventario",
+      "icon": "✦",
+      "cooldown": 16,
+      "mechanic": "arsenal"
+    },
+    "passive": {
+      "id": "idlework",
+      "name": "Coge impulso",
+      "icon": "◈"
+    }
+  },
+  "skipWalkPoses": [
+    "walk-contact",
+    "walk-midstep",
+    "walk-pushoff"
+  ],
+  "frames": {
+    "idle": {
+      "anchor": 0.44367
+    },
+    "walk-1": {
+      "anchor": 0.45033
+    },
+    "walk-2": {
+      "anchor": 0.29167
+    },
+    "walk-3": {
+      "anchor": 0.29961
+    },
+    "walk-4": {
+      "anchor": 0.44237
+    },
+    "walk-5": {
+      "anchor": 0.27236
+    },
+    "walk-6": {
+      "anchor": 0.32394
+    },
+    "guard": {
+      "anchor": 0.46744
+    },
+    "jump-rise": {
+      "anchor": 0.36578
+    },
+    "jump-fall": {
+      "anchor": 0.36561
+    },
+    "dash": {
+      "anchor": 0.60929
+    },
+    "land": {
+      "anchor": 0.48716
+    },
+    "hit": {
+      "anchor": 0.4592
+    },
+    "entrance": {
+      "anchor": 0.54403
+    },
+    "guard-recoil": {
+      "anchor": 0.55805
+    },
+    "defeat": {
+      "anchor": 0.34736
+    },
+    "dash-exit": {
+      "anchor": 0.48874
+    },
+    "settle": {
+      "anchor": 0.43146
+    }
+  }
+}

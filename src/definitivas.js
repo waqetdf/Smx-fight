@@ -1,4 +1,5 @@
 const ultimates={
+ arsenal:{kind:'arsenal',description:'Los cortes enlazados se preparan y recuperan más rápido durante el resto de la partida.'},
  duo:{kind:'duo',description:'El dúo encuentra el ritmo. Sus ataques se preparan y recuperan antes mientras el campo siga activo.'},
  dns:{kind:'dns',description:'Caen rayos anunciados que causan daño intermitente.'},
  ods:{kind:'ods',description:'Gira cada cinco segundos y conserva los efectos de los ODS desbloqueados.'},
@@ -8,6 +9,7 @@ const ultimates={
  stand:{kind:'stand',description:'El Stand analiza las últimas acciones del rival. Si este repite la acción prevista, genera un contraataque esmeralda.'},
 };
 const superMoves={
+ arsenal:{name:'Cierre de inventario',technique:'arsenalFinal',arsenalWeapon:0,arsenalVariant:13,start:27,end:66,damage:47,height:83,range:214,drive:7,grounded:true,katanaImpact:4},
  duo:{name:'Salto con collar',technique:'duoFinal',start:32,end:63,damage:5,height:82,range:105,grounded:true},
  dns:{name:'Zona de propagación',technique:'nodes',start:27,end:62,damage:0,height:114},
  ods:{name:'Martillo de Thor',technique:'thor',start:19,end:55,damage:45,height:105,range:185},
@@ -96,7 +98,7 @@ const ods=[
 ];
 const maxHealth=220, maxEnergy=100;
 const shodanDuration=66, shodanReveal=29, shodanRed='#ff394d';
-const ultimateCastFrames={duo:34,dns:32,ods:36,wp:34,java:30,stand:38};
+const ultimateCastFrames={arsenal:34,duo:34,dns:32,ods:36,wp:34,java:30,stand:38};
 function ultimateTransitioning(p){return (p.ultimateCastUntil??p.shodanUntil??0)>match.age}
 function ultimateTransitionProgress(p,blend){
  const shodan=p.ultimate?.kind==='iai', length=shodan?shodanDuration:ultimateCastFrames[p.ultimate?.kind];
@@ -134,14 +136,15 @@ function ultimateReady(p){return !!ultimateInfo(p)&&p.power>=maxEnergy&&!p.ultim
 function superReady(p){return !!activeUltimate(p)&&!ultimateTransitioning(p)&&(p.nextSuperAt??Infinity)<=match.age}
 function launchSuper(p){
  p.nextSuperAt=match.age+kit(p)[5][3]*60;p.walk=0;p.moveVelocity=0;
- const data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
+ let data={...superMoves[p.f.attackMechanic],name:kit(p)[5][0]};
+ if(p.solderEquipped)data=solderMoveData({...data,technique:'solderStrike'},'super');
  const reachBonus=shodanAttackReach(p,'super');
  if(reachBonus)data.range+=reachBonus;
  if(data.technique==='office')data.damage*=1+(p.booksHit??0)*.01;
  passiveAttack(p,data);
  if(data.technique==='duoFinal')p.duoNext=0;
  relayDuoMember(p);
- p.attack={type:'super',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
+ p.attack={type:'super',data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,
   protectedCounter:!!reachBonus,armored:data.technique==='office'};
  observeAction(p,'super');
  soundEffect('superCharge',p.x);

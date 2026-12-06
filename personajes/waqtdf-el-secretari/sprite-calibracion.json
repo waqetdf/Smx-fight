@@ -1,0 +1,510 @@
+{
+  "faceReference": {
+    "pose": "guard",
+    "crop": [
+      37,
+      11,
+      15,
+      17
+    ],
+    "eye": [
+      44,
+      17.5
+    ],
+    "headHeight": 29
+  },
+  "frames": {
+    "idle.png": [
+      44.0,
+      17.1,
+      27.5,
+      0
+    ],
+    "walk-1.png": [
+      55.1,
+      17.4,
+      27.5,
+      0
+    ],
+    "walk-2.png": [
+      33.9,
+      17.6,
+      27.5,
+      0
+    ],
+    "walk-3.png": [
+      35.4,
+      17.4,
+      27.5,
+      0
+    ],
+    "walk-4.png": [
+      56.8,
+      17.2,
+      27.5,
+      0
+    ],
+    "guard.png": [
+      44,
+      17.5,
+      29,
+      0
+    ],
+    "guard-recoil.png": [
+      21,
+      15,
+      28,
+      -15
+    ],
+    "hit.png": [
+      23,
+      17,
+      28,
+      -16
+    ],
+    "defeat.png": [
+      39,
+      20,
+      29,
+      25
+    ],
+    "entrance.png": [
+      44.5,
+      16.5,
+      28,
+      0
+    ],
+    "land.png": [
+      49.5,
+      16,
+      29,
+      5
+    ],
+    "dash.png": [
+      97.8,
+      20.1,
+      29,
+      -8
+    ],
+    "dash-exit.png": [
+      83.2,
+      20.0,
+      29,
+      -3
+    ],
+    "settle.png": [
+      44.3,
+      16.8,
+      27.5,
+      0
+    ],
+    "jump-rise.png": [
+      31.2,
+      18.8,
+      27.6,
+      0
+    ],
+    "jump-fall.png": [
+      32.3,
+      19.8,
+      28.1,
+      0
+    ],
+    "katana-ligero-1-arco-a.png": [
+      49.5,
+      41.5,
+      28,
+      0
+    ],
+    "katana-ligero-1-arco-b.png": [
+      59,
+      46.5,
+      28,
+      6
+    ],
+    "katana-ligero-1-arco-c.png": [
+      55,
+      16,
+      28,
+      0
+    ],
+    "katana-ligero-1-arco-d.png": [
+      54.5,
+      16,
+      27,
+      0
+    ],
+    "katana-ligero-2-arco-a.png": [
+      48.5,
+      17,
+      29,
+      0
+    ],
+    "katana-ligero-2-arco-b.png": [
+      103.5,
+      18.5,
+      29,
+      5
+    ],
+    "katana-ligero-2-arco-c.png": [
+      56.5,
+      16.5,
+      28,
+      0
+    ],
+    "katana-ligero-2-arco-d.png": [
+      59,
+      16.5,
+      29,
+      0
+    ],
+    "katana-ligero-3-arco-a.png": [
+      73.5,
+      17.5,
+      26,
+      0
+    ],
+    "katana-ligero-3-arco-b.png": [
+      86.5,
+      17.5,
+      27,
+      5
+    ],
+    "katana-ligero-3-arco-c.png": [
+      52,
+      28,
+      28,
+      0
+    ],
+    "katana-ligero-3-arco-d.png": [
+      44,
+      61.5,
+      26,
+      -9
+    ],
+    "katana-ligero-4-reves-arco-a.png": [
+      46.5,
+      36.5,
+      27,
+      -4
+    ],
+    "katana-ligero-4-reves-arco-b.png": [
+      62,
+      21,
+      28,
+      4
+    ],
+    "katana-ligero-4-reves-arco-c.png": [
+      48.5,
+      16.5,
+      27,
+      0
+    ],
+    "katana-ligero-4-reves-arco-d.png": [
+      47.5,
+      17,
+      27,
+      0
+    ],
+    "katana-fuerte-1-a.png": [
+      49.5,
+      18.5,
+      26,
+      0
+    ],
+    "katana-fuerte-1-b.png": [
+      58,
+      26.5,
+      28,
+      8
+    ],
+    "katana-fuerte-1-c.png": [
+      55,
+      17.5,
+      29,
+      5
+    ],
+    "katana-fuerte-1-d.png": [
+      57.5,
+      17,
+      29,
+      5
+    ],
+    "katana-fuerte-2-a.png": [
+      68.5,
+      16,
+      27,
+      0
+    ],
+    "katana-fuerte-2-b.png": [
+      91,
+      16,
+      28,
+      13
+    ],
+    "katana-fuerte-2-c.png": [
+      50,
+      16,
+      28,
+      0
+    ],
+    "katana-fuerte-2-d.png": [
+      41,
+      28,
+      28,
+      -5
+    ],
+    "katana-fuerte-3-a.png": [
+      74.5,
+      16,
+      27,
+      0
+    ],
+    "katana-fuerte-3-b.png": [
+      75,
+      17,
+      28,
+      9
+    ],
+    "katana-fuerte-3-c.png": [
+      53,
+      15.5,
+      28,
+      0
+    ],
+    "katana-fuerte-3-d.png": [
+      53,
+      15,
+      28,
+      8
+    ],
+    "katana-fuerte-4-a.png": [
+      52.5,
+      29,
+      30,
+      0
+    ],
+    "katana-fuerte-4-b.png": [
+      50.5,
+      35.5,
+      30,
+      9
+    ],
+    "katana-fuerte-4-c.png": [
+      52,
+      20,
+      30,
+      9
+    ],
+    "katana-fuerte-4-d.png": [
+      51,
+      19,
+      29,
+      9
+    ],
+    "katana-ascendente-a.png": [
+      72.5,
+      19,
+      28,
+      6
+    ],
+    "katana-ascendente-b.png": [
+      84,
+      19,
+      29,
+      12
+    ],
+    "katana-ascendente-c.png": [
+      42.5,
+      22.5,
+      28,
+      0
+    ],
+    "katana-ascendente-d.png": [
+      37.5,
+      29,
+      28,
+      -4
+    ],
+    "katana-aereo-ligero-arco-a.png": [
+      45,
+      16.5,
+      27,
+      7
+    ],
+    "katana-aereo-ligero-arco-b.png": [
+      89,
+      16,
+      28,
+      12
+    ],
+    "katana-aereo-ligero-arco-c.png": [
+      37,
+      16.5,
+      27,
+      7
+    ],
+    "katana-aereo-ligero-arco-d.png": [
+      40.5,
+      16.5,
+      26,
+      10
+    ],
+    "katana-aereo-fuerte-arco-a.png": [
+      43.5,
+      34,
+      27,
+      5
+    ],
+    "katana-aereo-fuerte-arco-b.png": [
+      56,
+      41,
+      28,
+      6
+    ],
+    "katana-aereo-fuerte-arco-c.png": [
+      34.5,
+      18,
+      27,
+      12
+    ],
+    "katana-aereo-fuerte-arco-d.png": [
+      44,
+      18.5,
+      28,
+      13
+    ],
+    "katana-remate-aereo-arco-a.png": [
+      35.5,
+      35,
+      27,
+      0
+    ],
+    "katana-remate-aereo-arco-b.png": [
+      62,
+      25,
+      27,
+      8
+    ],
+    "katana-remate-aereo-arco-c.png": [
+      45,
+      15,
+      27,
+      11
+    ],
+    "katana-remate-aereo-arco-d.png": [
+      54.5,
+      19.5,
+      28,
+      12
+    ],
+    "katana-embestida-a.png": [
+      75,
+      36.5,
+      27,
+      0
+    ],
+    "katana-embestida-b.png": [
+      74,
+      27.5,
+      28,
+      6
+    ],
+    "katana-embestida-c.png": [
+      77.5,
+      19,
+      28,
+      10
+    ],
+    "katana-embestida-d.png": [
+      71.5,
+      18,
+      28,
+      7
+    ],
+    "katana-super-a.png": [
+      43,
+      18.5,
+      27,
+      0
+    ],
+    "katana-super-b.png": [
+      42.5,
+      35,
+      26,
+      6
+    ],
+    "katana-super-c.png": [
+      49.5,
+      15,
+      26,
+      9
+    ],
+    "katana-super-d.png": [
+      57,
+      16.5,
+      29,
+      13
+    ],
+    "katana-ligero-4-a.png": [
+      56.5,
+      17,
+      29,
+      0
+    ],
+    "katana-ligero-4-b.png": [
+      66,
+      17.5,
+      28,
+      10
+    ],
+    "katana-ligero-4-c.png": [
+      71,
+      18,
+      29,
+      8
+    ],
+    "katana-ligero-4-d.png": [
+      67.5,
+      18,
+      29,
+      7
+    ],
+    "katana-campo-a.png": [
+      41.5,
+      16,
+      29,
+      0
+    ],
+    "katana-campo-b.png": [
+      40,
+      20.5,
+      29,
+      0
+    ],
+    "katana-campo-c.png": [
+      40,
+      21.5,
+      29,
+      0
+    ],
+    "katana-campo-d.png": [
+      43.5,
+      16.5,
+      28,
+      0
+    ],
+    "walk-5.png": [
+      33.9,
+      17.3,
+      27.5,
+      0
+    ],
+    "walk-6.png": [
+      40.4,
+      17.4,
+      27.5,
+      0
+    ]
+  }
+}

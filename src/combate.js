@@ -184,7 +184,36 @@ const heavyChain=[
  {start:12,link:20,end:33,range:145,damage:13,pose:17,drive:1.8,height:120},
  {start:15,end:56,range:164,damage:17,pose:14,drive:2.2,height:95}
 ].map((move,index)=>pacedMove(move,3+(index===0?openingWindup:followupWindup),2));
-function lastStrike(p){return p.f.duo?chain.length:chain.length-1}
+function lastStrike(p){
+ return p.f.duo?chain.length:chain.length-1;
+}
+// Pose, reach, height, damage and forward travel for each cut in the chain.
+const katanaGroundMoves={
+ light:[[0,153,96,7,2.6],[1,161,113,8,3.1],[2,174,157,9,3.5],[3,198,89,12,4.6]],
+ heavy:[[4,155,82,11,2.3],[5,166,153,12,3.3],[7,174,94,14,4],[6,183,117,17,5.1]]
+};
+function katanaChainMove(data,type,step){
+ const [arsenalVariant,range,height,damage,drive]=katanaGroundMoves[type][step];
+ return {...data,arsenalWeapon:0,arsenalVariant,arsenalOpening:step===0,
+  range,height,damage,drive,katanaImpact:step===3?4:type==='heavy'?2:1};
+}
+// Range, hit height, damage, forward travel and contact strength.
+const solderMoves={
+ light1:[167,108,7,1.3,1],light2:[183,82,8,2.1,1],
+ light3:[198,146,9,2.4,2],light4:[226,115,13,3.2,3],
+ heavy1:[195,99,11,1.6,2],heavy2:[216,67,13,2.4,2],
+ heavy3:[237,142,15,2.8,3],heavy4:[368,108,23,1.4,4],
+ launcher:[179,109,9,1.85,2],airLight:[159,113,9,2.4,2],
+ airHeavy:[182,76,15,3.4,3],airFinish:[227,74,25,4,4],
+ rush:[201,103,16,12,3],rushSkill:[255,110,21,5.2,3],
+ sweepSkill:[247,48,17,2,2],super:[368,102,47,3,4],
+};
+function solderMoveData(data,id){
+ const [range,height,damage,drive,impact]=solderMoves[id];
+ const shallowSweep=id==='sweepSkill'||id==='heavy2';
+ return {...data,range,height,damage,drive,arsenalWeapon:1,solderMove:id,solderImpact:impact,
+  grounded:shallowSweep||data.grounded};
+}
 const dashSpeeds=[20,20,19,18,17,16,15,14,13,12,11,10,9,8,7,6,5,4,3,2];
 const dashDuration=27, safeDashFrames=11, dashCancelFrame=18, perfectWindow=5;
 const perfectGuardFrames=7, slowGuardFrames=10, perfectGuardLock=22, guardTapInterval=14;
@@ -266,10 +295,11 @@ function perfectDash(p,opponent){
 }
 function launchRush(p){
  p.perfectUntil=0;p.walk=0;p.moveVelocity=0;
- const data=p.f.kind==='stand'?{...rushMove,drive:0,range:178}:
+ let data=p.f.kind==='stand'?{...rushMove,drive:0,range:178}:
   {...rushMove,range:rushMove.range+shodanAttackReach(p,'rush')};
+ if(p.solderEquipped)data=solderMoveData(data,'rush');
  relayDuoMember(p);
- p.attack={type:'rush',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,protectedCounter:true};
+ p.attack={type:'rush',data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age,protectedCounter:true};
  soundEffect('special',p.x);
 }
 const specials=Object.fromEntries(Object.entries({
@@ -401,7 +431,7 @@ function hud(){
    const [name,,mark,seconds]=move;
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restricted===slot;
    hudBinding(icon,i,skillKeys[slot]);
-   hudAbility(icon,name,mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
+   hudAbility(icon,skillName(p,move[1],name),mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
    hudSkillArt(icon,p,slot,generatedCombatArt[generatedSkillIcons[move[1]]]??null);
   }
   hudBinding(dash,i,7);
@@ -456,7 +486,7 @@ function input(index,p,q){
 function burst(x,y,color,n=18){
  for(let j=0;j<n;j++){const a=Math.random()*Math.PI*2,s=2+Math.random()*10;match.fx.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:14+Math.random()*15,color})}
 }
-function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,noStun=false,group){
+function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,noStun=false,group,projectile=false){
  if(ultimateTransitioning(q))return;
  const block=!unblockable&&q.guard&&q.face===-dir;
  if(block&&q.perfectBlockAge===match.age)return;
@@ -472,18 +502,23 @@ function damage(p,q,amount,dir,linked=false,unblockable=false,attackType=null,no
  // Projectiles keep the thrower's damage even if the duo swaps before contact.
  const usesDiego=p.f.duo&&(attackType==='duoTurron'||attackType==='duoCloud'||p.duoActor!==1&&attackType!=='duoLeash');
  const power=p.f.power*(usesDiego?.85:1);
- applyHealth(q,ultimateDamageModifier(p,q,skillDamage(p,q,amount,block,attackType,group)*power*(block?.22:1),block));
+ if(!block||!projectile){
+  const blockedScale=activeStatus(p,'sande')?.11:.22;
+  const dealt=skillDamage(p,q,amount,block,attackType,group)*power*(block?blockedScale:1);
+  applyHealth(q,ultimateDamageModifier(p,q,dealt,block));
+ }
  addPower(q,block?9:13);addPower(p,8);
  if(!block&&hasOds(p,7)&&!specialReady(p))p.nextSpecialAt=Math.max(match.age,p.nextSpecialAt-24);
  if(noStun||activeStatus(q,'sande')||activeStatus(q,'sai')||q.attack?.armored){
   burst(q.x,floor+q.y-110,fighterColor(p),5);return;
  }
- q.stun=Math.max((q.guardLockUntil??0)-match.age,block?8:linked?35:15);
+ const hitStun=block?8:p.f.randomArsenal?(linked?64:26):linked?35:15;
+ q.stun=Math.max((q.guardLockUntil??0)-match.age,hitStun);
  q.flash=block?0:8;q.v=dir*(block?3.5:linked?3:8);
  if(!block){
   q.attack=null;q.dodge=null;q.perfectUntil=0;q.blockCounterUntil=0;q.walk=0;q.airChain=null;
   q.guardTap=undefined;q.guardRecoveryUntil=0;q.defenseDashUntil=0;
-  q.comboStunUntil=linked?match.age+35:0;q.comboGuardTap=undefined;
+  q.comboStunUntil=linked?match.age+hitStun:0;q.comboGuardTap=undefined;
  }
  const x=q.x-dir*23,y=floor+q.y-110;
  match.hitFX.push({x,y,dir,at:match.age,blocked:block,color:block?'#85d5ff':fighterColor(p),
@@ -679,12 +714,17 @@ function resolveContacts(contacts){
     beginTokenBarrage(i,hit.amount,hit.dir);
     return;
    }
-   damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.noStun,hit.group);
+   damage(source,target,hit.amount,hit.dir,hit.linked,hit.unblockable,hit.attackType,hit.noStun,hit.group,hit.projectile);
    if(!guarded&&hit.technique&&(hit.technique==='duoTurron'||target.health>0&&
     (hit.technique==='maintenance'||!target.attack?.armored&&!activeStatus(target,'sande'))))techniqueHit(source,target,hit);
    if(guarded)continue;
+   if(hit.impact&&!hit.noStun&&!target.attack?.armored&&!activeStatus(target,'sande')&&!activeStatus(target,'sai')){
+    match.hitStop=Math.max(match.hitStop,hit.impact);
+    match.shake=Math.max(match.shake,hit.impact===4?15:hit.impact===1?6:10);
+    if(hit.impact===4)target.v=hit.dir*13;
+   }
    if(hit.debugPush&&!target.attack?.armored)target.v=hit.dir*15;
-   if(hit.attackType==='heavy'&&target.y===0&&source.attack?.type==='heavy')source.attack.hitAt=source.attack.t;
+   if(hit.attackType==='heavy'&&target.y===0&&source.attack?.type==='heavy'&&source.attack.started===hit.group)source.attack.hitAt=source.attack.t;
    if(hit.superHit&&!hit.noStun&&!target.attack?.armored&&!activeStatus(target,'sande')){target.v=hit.dir*17;target.stun=Math.max(target.stun,28);match.shake=19;match.hitStop=6}
    if(activeStatus(target,'sande')||target.attack?.armored)continue;
    if(source.f.duo&&(hit.attackType==='light'||hit.attackType==='heavy')){
@@ -712,7 +752,9 @@ function resolveContacts(contacts){
     source.vy=target.vy=0;source.airLift=target.airLift=true;
     source.x=clamp(target.x-hit.dir*Math.min(92,Math.abs(source.x-target.x)),52,W-52);
     source.v=target.v=0;
-    target.stun=airOpeningFrames+Math.max(airMoves.light.start,airMoves.heavy.start)+5;
+    const startup=Math.max(airMoves.light.start,airMoves.heavy.start);
+    const airStartup=source.f.randomArsenal?Math.ceil(startup*waqtdfAttackTimeScale):startup;
+    target.stun=airOpeningFrames+airStartup+5;
     target.comboStunUntil=match.age+target.stun;
     source.airChain={count:0,until:match.age+airOpeningFrames};
     motionBurst(source,'land');
@@ -721,7 +763,8 @@ function resolveContacts(contacts){
     target.v=0;
     source.vy=target.vy=0;
     target.stun=Math.max(target.stun,20);
-    source.airChain.until=source.airChain.count<maxAirFollowups?match.age+airLinkFrames:-1;
+    const link=source.f.randomArsenal?Math.ceil(airLinkFrames*waqtdfAttackTimeScale):airLinkFrames;
+    source.airChain.until=source.airChain.count<maxAirFollowups?match.age+link:-1;
    }
   }
  }
@@ -731,7 +774,7 @@ function attack(p,type,step=0,queued=[]){
  let data=p.f.specialMove?pacedMove(p.f.specialMove,2,2):specials[p.f.kind];
  if(type!=='special'){
   const moves=type==='heavy'?heavyChain:chain;
-  const index=p.f.duo&&step>=3?(step===3?2:3):step;
+  const index=step===lastStrike(p)?3:Math.min(step,2);
   const move=moves[index];
   const beat=p.f.motion.beat[index]-(type==='light'&&hasOds(p,3)?3:0);
   data={
@@ -748,6 +791,13 @@ function attack(p,type,step=0,queued=[]){
   data={...data,range:data.range+shodanAttackReach(p,'special'),end:Math.max(data.end,data.start+27),
    dashFrames:15,dashSpeed:13,unblockable:true};
  }
+ if(p.solderEquipped){
+  data=solderMoveData(data,type==='special'?'rushSkill':type+(step+1));
+  if(type!=='special')data.arsenalOpening=step===0;
+  if(type==='heavy'&&step===lastStrike(p)){
+   data.start=29;data.end=51;
+  }
+ }else if(p.f.randomArsenal&&type!=='special')data=katanaChainMove(data,type,step);
  if(type==='heavy')data.debugHeavy=true;
  if(type==='light'||type==='heavy')data.basic=true;
  passiveAttack(p,data);
@@ -755,28 +805,35 @@ function attack(p,type,step=0,queued=[]){
  p.walk=0;p.moveVelocity=0;
  const variant=p.f.duo&&type!=='special'?(step>0?p.attack?.variant??0:Math.floor(Math.random()*3)):null;
  relayDuoMember(p);
- p.attack={type,variant,data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
+ p.attack={type,variant,data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
  if(shodan&&type==='special')p.attack.protectedCounter=true;
  observeAction(p,type);
 }
-function launchBlockCounter(p){
+function launchBlockCounter(p,commands,guardHeld){
  p.blockCounterUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;
  p.guard=false;p.guardTap=undefined;p.stun=0;p.flash=0;p.v=0;
- attack(p,'light');
+ const firstLight=commands.indexOf('light');
+ attack(p,'light',0,commands.slice(firstLight+1,firstLight+1+lastStrike(p)));
  p.attack.protectedCounter=true;
+ p.attack.counterGuardHeld=guardHeld;
 }
 function launchAttack(p,previousHeavy=null){
  const move=p.f.launcher??{start:12,range:113,damage:9};
- const data={...move,range:move.range+(p.f.attackReach?.launcher??0)+shodanAttackReach(p,'launcher'),end:move.start+22,height:105};
+ let data={...move,range:move.range+(p.f.attackReach?.launcher??0)+shodanAttackReach(p,'launcher'),end:move.start+22,height:105};
+ if(p.solderEquipped)data=solderMoveData({...data,arsenalOpening:!previousHeavy},'launcher');
+ else if(p.f.randomArsenal)
+  Object.assign(data,{arsenalWeapon:0,arsenalVariant:8,arsenalOpening:!previousHeavy,range:160,damage:9,
+   drive:1.75,katanaImpact:2});
  if(previousHeavy){
   data.range=Math.max(data.range,previousHeavy.data.range+32);
-  data.drive=p.f.kind==='stand'?0:2.4;
+  data.drive=p.f.kind==='stand'?0:p.f.randomArsenal?3.5:2.4;
   data.comboLauncher=true;
  }
  p.walk=0;p.moveVelocity=0;
  passiveAttack(p,data);
  relayDuoMember(p);
- p.attack={type:'launcher',data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age};
+ p.attack={type:'launcher',data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age};
+ if(p.f.randomArsenal&&previousHeavy)p.attack.previousArsenalVariant=previousHeavy.data.arsenalVariant;
  observeAction(p,'launcher');
 }
 function airAttack(p,type){
@@ -785,12 +842,20 @@ function airAttack(p,type){
  const finisher=p.airChain.count===maxAirFollowups;
  const move=finisher?{...airFinisher,pose:p.f.frames[airFinisher.pose]?airFinisher.pose:airMoves.heavy.pose}:airMoves[type];
  const pose=p.airChain.count===2&&p.f.frames[67]?67:move.pose;
- const data={...move,pose,range:Math.max(move.range+(p.f.attackReach?.air??0)+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)+shodanAttackReach(p,'air')};
+ let data={...move,pose,range:Math.max(move.range+(p.f.attackReach?.air??0)+(p.f.kind==='stand'?23:0),p.airChain.stolen?152:0)+shodanAttackReach(p,'air')};
+ if(p.solderEquipped)data=solderMoveData(data,finisher?'airFinish':type==='heavy'?'airHeavy':'airLight');
+ else if(p.f.randomArsenal)Object.assign(data,{
+  arsenalWeapon:0,arsenalVariant:finisher?11:type==='heavy'?10:9,
+  range:data.range+(finisher?37:30),drive:data.drive+2.2,katanaImpact:finisher?4:2,
+  katanaContact:finisher?3:2
+ });
  if(p.airChain.count===2&&p.f.standSprites?.['air-second'])data.standPose='air-second';
  p.airChain.stolen=false;
  passiveAttack(p,data);
  relayDuoMember(p);
- p.attack={type:finisher?'air-finisher':'air-'+type,data:duoFieldPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age};
+ const previousArsenalVariant=p.f.randomArsenal?p.attack?.data.arsenalVariant:undefined;
+ p.attack={type:finisher?'air-finisher':'air-'+type,data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:null,queued:[],started:match.age};
+ if(previousArsenalVariant!==undefined)p.attack.previousArsenalVariant=previousArsenalVariant;
 }
 function advanceAirHit(source,target,direction,distance){
  // Move both fighters along the hit direction while keeping their aerial spacing.
@@ -1012,7 +1077,8 @@ function update(refreshHud=true){
   const dashAvailable=wantsDash&&dashReady(p);
   const canEndAttack=canPrepareDefense&&a.t>=defenseFrame(p,a);
   const dashCancel=canEndAttack&&dashAvailable;
-  if(canEndAttack&&(dashCancel||guard||guardPressed)){p.attack=null;a=null}
+  if(a?.counterGuardHeld&&!guard)a.counterGuardHeld=false;
+  if(canEndAttack&&(dashCancel||guard&&!a.counterGuardHeld||guardPressed)){p.attack=null;a=null}
   if(a?.step!=null&&a.step<lastStrike(p)&&commands.length){
    a.queued.push(...commands.slice(0,lastStrike(p)-a.step-a.queued.length));
   }
@@ -1035,7 +1101,7 @@ function update(refreshHud=true){
   const canDash=dashAvailable&&!a&&!p.dodge&&(aerialEscape||
    (p.y===0&&(blockRecovery||(!p.stun&&!guardLocked&&(!p.guard||dashCancel)))));
   const canCounter=commands.includes('light')&&blockCounterReady(p)&&p.y===0&&!a&&!p.dodge;
-  if(canCounter)launchBlockCounter(p);
+  if(canCounter)launchBlockCounter(p,commands,guard);
   else if(canDash){
    p.stun=0;p.v=0;p.defenseDashUntil=0;
    startDash(p,dx||p.face);advanceDash(p,commands,false);
@@ -1082,8 +1148,9 @@ function update(refreshHud=true){
    p.x=clamp(p.x+p.face*Math.min(16,Math.max(0,distance)),52,W-52);
   }
   if(d.drive&&!d.landing&&a.t<=d.start&&(a.type!=='super'||a.t>=d.start-9)){
-   const distance=a.type==='super'||d.comboLauncher?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):d.drive;
-   p.x=clamp(p.x+p.face*Math.min(d.drive,distance),52,W-52);
+   const drive=d.basic&&d.arsenalWeapon===0?d.drive*(a.t>=d.start*.6?1.8:.48):d.drive;
+   const distance=a.type==='super'||d.comboLauncher?Math.max(0,(match.p[1-i].x-p.x)*p.face-72):drive;
+   p.x=clamp(p.x+p.face*Math.min(drive,distance),52,W-52);
   }
   if(d.landing&&a.t>=d.start-6&&a.t<=d.start){
    const target=match.p[1-i];
@@ -1106,21 +1173,29 @@ function update(refreshHud=true){
    }
    if(a.type==='special'&&p.f.kind==='quake')match.shake=13;
    if(d.speed){
-    const superHit=a.type==='super', kind=superHit?'super-'+p.f.kind:p.f.kind;
+    const superHit=a.type==='super', kind=d.projectileKind??(superHit?'super-'+p.f.kind:p.f.kind);
     const leash=d.technique==='duoLeash';
     const scale=p.f.artScale??1;
     const origin=leash?76*scale:56;
-    match.shots.push({owner:i,x:p.x+p.face*origin,y:floor+p.y-(leash?148*scale:114),v:p.face*d.speed*(hasOds(p,8)?1.4:1),
-     d,color:fighterColor(p),kind,superHit,technique:d.technique,group:a.started,until:d.flight?match.age+d.flight:undefined});
+    const height=leash?148*scale:d.projectileKind==='arsenalBlast'?d.height:114;
+    match.shots.push({owner:i,x:p.x+p.face*origin,y:floor+p.y-height,v:p.face*d.speed*(hasOds(p,8)?1.4:1),
+     d,color:fighterColor(p),kind,superHit,technique:d.technique,group:a.started,until:d.flight?match.age+d.flight:undefined,
+     attackType:d.projectileKind==='arsenalBlast'?a.type:undefined,
+     linked:d.projectileKind==='arsenalBlast'&&a.step<lastStrike(p),followup:d.projectileKind==='arsenalBlast'&&a.step>0});
    }
-   else{burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),fighterColor(p),9);if(a.type!=='super')soundEffect(a.type==='launcher'?'launcher':'swing',p.x)}
+   else{
+    if(d.arsenalWeapon===undefined&&d.technique!=='meteorSolder')
+     burst(p.x+p.face*75,floor+p.y-(p.f.kind==='quake'&&a.type==='special'?13:d.height??112),fighterColor(p),9);
+    if(a.type!=='super')soundEffect(a.type==='launcher'?'launcher':'swing',p.x);
+   }
   }
   const relativeY=q.y-p.y;
   const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
   const reach=d.range&&vertical&&!a.done&&a.t>=d.start
    &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):d.dashFrames?d.dashFrames-1:4);
   if(!reach||(d.landing&&q.y===0))return;
-  const actual=(q.x-p.x)*p.face>=-8&&Math.abs(q.x-p.x)<=d.range;
+  const forward=(q.x-p.x)*p.face;
+  const actual=forward>=(d.solderMove?0:-8)&&Math.abs(forward)<=d.range;
   if(invulnerable(q)){
    if(!q.dodge)return;
    const nearOrigin=Math.abs(q.dodge.origin-p.x)<=d.range;
@@ -1131,7 +1206,7 @@ function update(refreshHud=true){
    a.done=true;
    contacts[i].push({amount:d.damage,dir:p.face,linked:(a.step!=null&&a.step<lastStrike(p))||(!!d.landing&&!d.unblockable),
     followup:a.step>0||!!d.landing||d.comboLauncher,launcher:a.type==='launcher'||d.launcher,air:!!d.landing,
-    attackType:a.type,group:a.started,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable,technique:d.technique,noStun:d.noStun,debugPush:d.debugPush});
+    attackType:a.type,group:a.started,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable,technique:d.technique,noStun:d.noStun,debugPush:d.debugPush,projectile:d.arsenalWeapon===5,impact:d.solderImpact??d.katanaImpact});
   }
  });
  if(match.shots.length)match.shots=match.shots.filter(s=>{
@@ -1160,7 +1235,7 @@ function update(refreshHud=true){
    const origin=q.dodge.origin, toward=(origin-lastX)*s.v>=0;
    if(withinY&&(withinX(q.x)||(toward&&withinX(origin)))&&perfectDash(q))s.evaded=true;
   }else if(!invulnerable(q)&&withinY&&withinX(q.x)){
-   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v),superHit:s.superHit,technique:s.technique,attackType:s.technique??'projectile',group:s.group});return false;
+   contacts[s.owner].push({amount:s.d.damage,dir:Math.sign(s.v),superHit:s.superHit,technique:s.technique,attackType:s.attackType??s.technique??'projectile',group:s.group,linked:s.linked,followup:s.followup,projectile:true});return false;
   }
   return s.x>-80&&s.x<W+80;
  });
@@ -1181,6 +1256,8 @@ function update(refreshHud=true){
   }else if(a.queued.length&&a.t>=a.data.link){
    const [next,...remaining]=a.queued;
    attack(p,next,a.step+1,remaining);
+   if(p.f.randomArsenal)p.attack.previousArsenalVariant=a.data.arsenalVariant;
+   if(a.counterGuardHeld)p.attack.counterGuardHeld=true;
    if(a.type==='light')p.attack.previousCut=a.data.pose;
   }else if(a.t>=a.data.end)p.attack=null;
  }

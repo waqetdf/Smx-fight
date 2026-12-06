@@ -1,0 +1,21 @@
+SMX Fight Stars · Lanzador con actualizaciones
+
+1. Extrae el ZIP en una carpeta donde puedas guardar archivos.
+2. En Windows, haz doble clic en Actualizar-Windows.bat. Deja los archivos
+   del lanzador juntos en la misma carpeta.
+3. En Linux, abre esa carpeta en una terminal y ejecuta:
+
+       bash Actualizar-Linux.sh
+
+   En Linux necesitas curl 7.68 o posterior, flock (util-linux) y
+   xdg-open (xdg-utils), disponibles en el gestor de paquetes.
+
+Abre el juego desde el lanzador cada vez que quieras jugar. Comprueba
+la versión publicada en la rama main de waqetdf/Smx-fight y abre el
+juego en tu navegador. La primera descarga necesita Internet. Si la
+comprobación falla después, se abre la última copia que se guardó bien.
+
+El lanzador actualiza smx-fight-stars.html. Cuando publiques cambios,
+sube también el HTML generado a la raíz del repositorio. Usa el proyecto
+completo para alojar partidas por LAN. En Windows, abre el archivo
+Jugar-LAN-Windows.bat del proyecto y comparte la dirección que aparece.

@@ -33,6 +33,7 @@ const statusArt={
  finisher:['Remate aéreo Shodan','#ff9a94','M2 16L17 2L21 5L6 19Z M5 20L21 10L23 14L8 23Z','M5 16L18 4 M9 20L20 13'],
 };
 const projectileArt={
+ arsenalBlast:['#ffd184','M1 8H12L22 5L18 10L23 12L17 14L21 18L11 16H1L6 12Z','M7 12H17'],
  duoTurron:['#cd9a65','M2 7H22V17H2Z','M6 8V16 M18 8V16'],
  ray:['#c3a0ff','M1 15L8 8H13L16 3L23 8L17 16H11L7 21Z','M5 15L10 11H15L18 7'],
  missiles:['#ffaf86','M1 9L7 6L19 6L23 12L19 18H7L1 15L5 12Z','M8 9H17L20 12 M8 15H15'],

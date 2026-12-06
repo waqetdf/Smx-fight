@@ -8,11 +8,15 @@ Consulta el [historial de actualizaciones](CHANGELOG.md) para ver las novedades 
 
 Desde esta carpeta ejecuta `python3 construir.py`. Abre `dist/smx-fight-stars.html` en el navegador. El archivo incluye todo lo necesario para jugar sin conexión. El constructor usa únicamente la biblioteca estándar de Python.
 
+## Actualizaciones del juego
+
+En la carpeta `actualizador`, abre `Actualizar-Windows.bat` en Windows o ejecuta `bash Actualizar-Linux.sh` en Linux. El lanzador comprueba la versión publicada en GitHub y abre el juego en el navegador. Los pasos están en [LEEME.txt](actualizador/LEEME.txt).
+
 ## Jugar con dos equipos en la misma red
 
 Consulta [README.txt](README.txt) para los pasos en Windows y Linux.
 
-1. En el equipo anfitrión, ejecuta `python3 servidor_lan.py` desde la carpeta del proyecto.
+1. En el equipo anfitrión, abre `Jugar-LAN-Windows.bat` en Windows o ejecuta `python3 servidor_lan.py` en Linux desde la carpeta del proyecto.
 2. En ambos equipos, abre en el navegador la dirección de red que imprime el servidor (por ejemplo `http://192.168.1.20:8765/`).
 3. El anfitrión pulsa **Jugar por LAN**, luego **Crear sala**, y comparte el código de seis caracteres. El otro jugador usa **Unirse** con ese código.
 4. Cada jugador elige su luchador. El anfitrión pulsa **Combatir** cuando el invitado esté listo. Ambos usan los controles de J1 en su propio teclado.

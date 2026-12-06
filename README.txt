@@ -14,19 +14,14 @@ src y personajes.
 
 2. INICIAR EL SERVIDOR EN WINDOWS
 
-Abre PowerShell en la carpeta smx-fighters. Desde el Explorador de
-archivos puedes escribir powershell en la barra de direcciones y pulsar
-Intro. Ejecuta:
+Haz doble clic en Jugar-LAN-Windows.bat desde la carpeta smx-fighters
+extraída. La ventana muestra las direcciones del juego. Déjala abierta
+mientras dure la partida.
 
-    py servidor_lan.py
-
-Si Windows no reconoce py, prueba:
-
-    python servidor_lan.py
-
-Si ninguno funciona, instala Python 3 desde python.org/downloads/windows/
-y abre una terminal nueva. Si Windows está administrado por el centro,
-consulta al responsable TIC antes de instalar software.
+El lanzador necesita Python 3. Si no lo encuentra, instálalo desde
+python.org/downloads/windows/ y vuelve a abrir el .bat. Si Windows está
+administrado por el centro, consulta al responsable TIC antes de
+instalar software.
 
 3. INICIAR EL SERVIDOR EN LINUX
 

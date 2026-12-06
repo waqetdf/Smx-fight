@@ -685,8 +685,103 @@ function bladeSweep(p,pose,blend){
  line(blade,shodanRevealed(p)?'#ffb6b5':'#edffff',2);
  ctx.restore();
 }
+function katanaTrailPoint(path,frame,progress,radius){
+ const [guardX,guardY,tipX,tipY,sweep,vertical]=path;
+ const {left,top,w,h}=frame;
+ const dx=(tipX-guardX)*w,dy=(tipY-guardY)*h;
+ const angle=(progress-1)*sweep;
+ const cos=Math.cos(angle),sin=Math.sin(angle);
+ return [
+  left+guardX*w+radius*(dx*cos-dy*sin)-7*(1-progress),
+  Math.min(-3,top+guardY*h+radius*(dy+(dx*sin+dy*cos-dy)*vertical))
+ ];
+}
+function katanaBladeSegment(p,frame){
+ const sprite=characterImage(frame.src);
+ if(!sprite.complete||!sprite.naturalWidth)return null;
+ const {w,h}=spriteSize(p,idlePose(p),sprite,frame);
+ const left=-Math.round(w*frame.anchor),top=-Math.round(h*frame.baseline);
+ const [gx,gy,tx,ty]=frame.blade;
+ return {guard:[left+gx*w,top+gy*h],tip:[left+tx*w,top+ty*h]};
+}
+function katanaSweepPoint(from,to,progress,radius,vertical=1,sweep=0,activeSweep){
+ const [gx,gy]=from.guard,[nx,ny]=to.guard;
+ const dx=from.tip[0]-gx,dy=from.tip[1]-gy,ex=to.tip[0]-nx,ey=to.tip[1]-ny;
+ const initial=Math.atan2(dy,dx);
+ let turn=Math.atan2(dx*ey-dy*ex,dx*ex+dy*ey);
+ // Select the authored rotation while keeping the end angle exactly on the blade.
+ if(activeSweep!==undefined){
+  const revolution=Math.PI*2;
+  turn+=Math.round((activeSweep-turn)/revolution)*revolution;
+ }else if(Math.abs(turn)>Math.PI*.82&&sweep&&Math.sign(turn)!==Math.sign(sweep)){
+  turn+=Math.sign(sweep)*Math.PI*2;
+ }
+ const angle=initial+turn*progress;
+ const length=(Math.hypot(dx,dy)*(1-progress)+Math.hypot(ex,ey)*progress)*radius;
+ const chordY=dy*(1-progress)+ey*progress;
+ return [
+  gx+(nx-gx)*progress+Math.cos(angle)*length,
+  gy+(ny-gy)*progress+Math.sin(angle)*length*vertical+chordY*radius*(1-vertical)
+ ];
+}
+function drawTrackedKatana(p,attack,motion){
+ const {cutFrame,arsenalVariant,trailStrength}=motion;
+ if(cutFrame<1||trailStrength<=0)return;
+ const {frames,sweep,vertical,activeSweep}=p.f.katanaMoves[arsenalVariant];
+ const from=katanaBladeSegment(p,frames[cutFrame-1]),to=katanaBladeSegment(p,frames[cutFrame]);
+ if(!from||!to)return;
+ const outline=[],inside=[];
+ const power=attack.data.katanaImpact??0;
+ const first=cutFrame===1?.44:power>=4?.04:.17;
+ const width=.34+power*.055;
+ const turn=cutFrame===2?activeSweep:undefined;
+ for(let i=0;i<=10;i++){
+  const progress=first+(1-first)*i/10;
+  outline.push(katanaSweepPoint(from,to,progress,1,vertical,sweep,turn));
+  inside.push(katanaSweepPoint(from,to,progress,1-width*Math.sin(Math.PI*i/10),vertical,sweep,turn));
+ }
+ ctx.save();
+ ctx.globalAlpha=trailStrength*.48;
+ poly([...outline,...inside.reverse()],'#7ab7eb');
+ ctx.globalAlpha=trailStrength*.94;
+ line(outline,'#e1f3ff',2.4+power*.55);
+ ctx.restore();
+}
+function drawArsenalMotion(p,attack,motion,blend){
+ if(motion.cutFrame!==undefined){drawTrackedKatana(p,attack,motion);return}
+ const age=attack.t-attack.data.start+blend-1;
+ const overhead=motion.arsenalVariant===0||motion.arsenalVariant===4;
+ const windup=overhead?6:4;
+ const lifetime=attack.type==='heavy'||attack.type==='super'?8:6;
+ if(age<=-windup||age>=lifetime)return;
+ const path=p.f.katanaBladePaths[motion.arsenalVariant];
+ const dimensions=katanaImpactFrame(p,motion.arsenalVariant);
+ if(!dimensions)return;
+ const progress=easeOut(clamp((age+windup)/windup,0,1));
+ const tail=Math.max(0,progress-(overhead?.92:.62));
+ const outline=[],inside=[];
+ for(let i=0;i<=12;i++){
+  const t=tail+(progress-tail)*i/12;
+  outline.push(katanaTrailPoint(path,dimensions,t,1));
+  inside.push(katanaTrailPoint(path,dimensions,t,.87-i*.25/12));
+ }
+ const opacity=clamp((age+windup)/2,0,1)*(1-clamp(age/lifetime,0,1));
+ ctx.save();
+ ctx.globalAlpha=opacity*.35;
+ poly([...outline,...inside.reverse()],'#8bc2ef');
+ ctx.globalAlpha=opacity*.88;
+ line(outline,'#e1f3ff',2.4);
+ ctx.restore();
+}
+function katanaImpactFrame(p,variant){
+ const sprite=characterImage(p.f.arsenalFrames[0][variant]);
+ if(!sprite.complete||!sprite.naturalWidth)return null;
+ const {w,h}=spriteSize(p,idlePose(p),sprite);
+ return {left:-Math.round(w*p.f.arsenalImpactAnchors[variant]),top:-h,w,h};
+}
 function normalTrail(p,blend){
  const a=p.attack;
+ if(a?.data.arsenalWeapon!==undefined)return;
  if(a?.step==null||hasBladeTracking(p))return;
  const heavy=a.type==='heavy';
  const swordCut=!heavy&&!!p.f.lightArcs;
@@ -918,7 +1013,7 @@ function composeWalkPose(p,pose,blend=1){
  if(!paint)return null;
  paint.imageSmoothingEnabled=false;
  const articulated=layers.some(([, , , joints])=>joints?.some(([, , degrees])=>degrees!==0));
- if(following&&!articulated){
+ if(following){
   // Keep the baked joints intact and pivot the silhouette around the planted foot.
   const lean=(base===pose?1:-1)*Math.PI/180;
   paint.translate(rig.width/2,rig.height);paint.rotate(lean);paint.translate(-rig.width/2,-rig.height);
@@ -952,8 +1047,13 @@ function idleScale(p){
  return profile.frames[profile.idlePose]?.scale??1;
 }
 function fighterArtScale(p){return fighterArtUnits*idleScale(p)*(p.f.artScale??1)}
-function spriteSize(p,pose,sprite){
+function spriteSize(p,pose,sprite,weaponFrame){
  const profile=fighters[p.id];
+ const headHeight=(weaponFrame??profile.frames[pose])?.headHeight;
+ if(Number.isFinite(headHeight)&&headHeight>0&&Number.isFinite(profile.referenceHeadHeight)&&profile.referenceHeadHeight>0){
+  const scale=fighterArtUnits*(profile.artScale??1)*profile.referenceHeadHeight/headHeight;
+  return {w:Math.round(sprite.naturalWidth*scale),h:Math.round(sprite.naturalHeight*scale)};
+ }
  const authoredScale=profile.frames[pose]?.scale??idleScale(p);
  // One scale for the walking cycle, so a bent knee changes the silhouette only.
  const scale=forwardWalk.includes(pose)?
@@ -1203,12 +1303,123 @@ function drawDuoField(){
  }
  ctx.restore();
 }
+function trackedKatanaAnimation(p,attack,blend,weapon,arsenalVariant,move){
+ const {start,end,link}=attack.data;
+ const age=Math.max(0,attack.t+blend-1),windup=clamp(age/Math.max(1,start),0,1);
+ const motion={weapon,arsenalVariant,windup,recovery:0,trailStrength:0};
+ const select=(index,frame=move.frames[index])=>({...motion,...frame,cutFrame:index});
+ if(attack.t<start){
+  const previous=p.f.katanaMoves[attack.previousArsenalVariant];
+  if(previous&&age<Math.min(3,start*.24))return select(-1,previous.frames[3]);
+  if(attack.data.katanaContact===3&&attack.t>=start-3){
+   motion.trailStrength=.64;
+   return select(2);
+  }
+  if(windup<.48)return select(0);
+  motion.trailStrength=.47*clamp((age-start+5)/5,0,1);
+  return select(1);
+ }
+ const linked=attack.queued.length&&link!==undefined;
+ const remaining=Math.max(1,(linked?link:end)-start);
+ const heavy=attack.type==='heavy'||attack.type==='super'||attack.type==='air-finisher';
+ const impactLength=Math.max(1,Math.min(heavy?5:3,remaining-1));
+ const sinceImpact=Math.max(0,age-start);
+ motion.recovery=clamp(sinceImpact/remaining,0,1);
+ motion.trailStrength=clamp(1-sinceImpact/(impactLength+7),0,1);
+ if(attack.t-start<impactLength)return select(attack.data.katanaContact??2);
+ if(linked||attack.data.landing||age<end-Math.min(7,remaining*.28))
+  return select(3);
+ const idle=p.f.frames[idlePose(p)];
+ return select(-1,{...idle,baseline:1});
+}
+function solderAnimation(p,attack,blend){
+ const {start,end,solderMove}=attack.data;
+ const time=clamp(attack.t+blend-1,0,end);
+ const clip=p.f.solderClips[solderMove];
+ // Frame 32 coincides with the impact regardless of buffs or slower attack pacing.
+ const index=time<start?Math.min(31,Math.floor(time/start*32)):
+  32+Math.round(clamp((time-start)/Math.max(1,end-start),0,1)*10);
+ return {...clip[index],solder:true,windup:0,recovery:0};
+}
+function solderHeldPose(p,pose){
+ if(p.dodge)return pose===15?14:7;
+ if(p.y<0)return p.vy<1?16:17;
+ if(p.guard||p.flash)return 15;
+ const stride=fighterWalks[p.id].forward.indexOf(pose);
+ return stride<0?4:8+stride;
+}
+function solderHold(p,pose){
+ return {...p.f.solderFrames[pose],solder:true,held:true,windup:0,recovery:0};
+}
+function arsenalAnimation(p,attack,blend,pose=idlePose(p)){
+ if(attack?.data.solderMove)return solderAnimation(p,attack,blend);
+ if(attack?.data.technique==='meteorSolder'){
+  const amount=clamp((attack.t+blend-1)/attack.data.end,0,1);
+  const pull=attack.data.solderStowing?1-amount:amount;
+  return solderHold(p,pull<.32?7:pull<.73?0:4);
+ }
+ if(!attack&&p.solderEquipped&&!p.down)return solderHold(p,solderHeldPose(p,pose));
+ if(!p.f.randomArsenal)return null;
+ if(!attack){
+  if(!p.f.katanaFieldFrames||!ultimateTransitioning(p))return null;
+  const index=Math.min(3,Math.floor(ultimateTransitionProgress(p,blend)*4));
+  return {...p.f.katanaFieldFrames[index],phase:'field',fieldFrame:index};
+ }
+ const {start,end,link}=attack.data;
+ let {arsenalWeapon:weapon,arsenalVariant=0}=attack.data;
+ if(attack.type==='rush'){weapon=0;if(p.f.katanaMoves)arsenalVariant=12}
+ if(weapon===undefined)return null;
+ const newMove=p.f.katanaMoves?.[arsenalVariant];
+ if(newMove)return trackedKatanaAnimation(p,attack,blend,weapon,arsenalVariant,newMove);
+ const phases=p.f.arsenalPhaseFrames[weapon];
+ const frames=p.f.arsenalFrames[weapon];
+ const motion={weapon,arsenalVariant};
+ const age=Math.max(0,attack.t+blend-1);
+ const windup=clamp(age/Math.max(1,start),0,1);
+ const airborne=!!attack.data.landing;
+ if(attack.t<start){
+  if(!airborne&&arsenalVariant<8){
+   const from=attack.previousArsenalVariant;
+   const carrying=from!==undefined&&age<Math.min(3,start*.24);
+   if(carrying)return {...motion,src:from===3?frames[from]:phases[2],
+    anchor:from===3?p.f.arsenalImpactAnchors[from]:p.f.arsenalPhaseAnchors[2],windup,recovery:0};
+   if(attack.data.arsenalOpening||windup>=.23)return {...motion,src:p.f.katanaWindupFrames[arsenalVariant],
+    anchor:p.f.katanaWindupAnchors[arsenalVariant],windup,recovery:0};
+  }
+  const phase=windup<.5?0:arsenalVariant>=12?4:1;
+  return {...motion,src:airborne?p.f.frames[18].src:phases[phase],
+   anchor:airborne?p.f.frames[18].anchor:p.f.arsenalPhaseAnchors[phase],phase,windup,recovery:0};
+ }
+ const next=attack.queued.length&&link!==undefined?link:end;
+ const remaining=Math.max(1,next-start);
+ const sinceImpact=Math.max(0,age-start);
+ const heavy=attack.type==='heavy'||attack.type==='super'||attack.type==='air-finisher';
+ const impactLength=attack.type==='super'?9:heavy?6:4;
+ const recovery=clamp((sinceImpact-impactLength)/Math.max(1,remaining-impactLength),0,1);
+ if(sinceImpact<impactLength){
+  return {...motion,src:frames[arsenalVariant],anchor:p.f.arsenalImpactAnchors[arsenalVariant],
+   phase:'impact',windup:1,recovery:0};
+ }
+ if(!airborne&&link!==undefined&&attack.queued.length){
+  return {...motion,src:arsenalVariant===3?frames[3]:phases[2],
+   anchor:arsenalVariant===3?p.f.arsenalImpactAnchors[3]:p.f.arsenalPhaseAnchors[2],
+   phase:2,windup:1,recovery};
+ }
+ const phase=recovery<.48&&arsenalVariant!==3?2:3;
+ return {...motion,src:airborne?p.f.frames[19].src:phases[phase],
+  anchor:airborne?p.f.frames[19].anchor:p.f.arsenalPhaseAnchors[phase],phase,windup:1,recovery};
+}
 function fighter(p,blend=1,facing=p.face){
  const bridge=transition(p,blend);
  let pose=recoveryPose(p,spritePose(p,blend),bridge);
  let form=shodanFrame(p,pose);
  let sprite=form?characterImage(form.src):duoFrame(p,pose);
  const attack=p.attack;
+ const weaponMotion=arsenalAnimation(p,attack,blend,pose);
+ const weaponArt=weaponMotion&&characterImage(weaponMotion.src);
+ const usingWeapon=weaponArt?.complete&&weaponArt.naturalWidth;
+ if(p.f.katanaMoves&&weaponMotion&&!usingWeapon)return;
+ if(usingWeapon){sprite=weaponArt;if(!weaponMotion.held)pose=idlePose(p)}
  const pouncing=attack?.data.technique==='duoFinal';
  const pounceCombo=match.lockedCombo?.technique==='duoFinal'&&match.p[match.lockedCombo.owner]===p;
  const flight=pouncing?clamp((attack.t+blend-1-attack.data.start+14)/14,0,1):0;
@@ -1245,6 +1456,7 @@ function fighter(p,blend=1,facing=p.face){
   ?duoRelayFrame(p,p.duoActor??0,Math.min(2,Math.floor(relayTime/2.5))):null;
  if(relay){sprite=relay;pose=idlePose(p)}
  if(!sprite?.complete||!sprite.naturalWidth){
+  if(p.f.katanaMoves)return;
   if(form){
    form=p.f.shodanFrames[idlePose(p)];
    sprite=characterImage(form.src);
@@ -1256,7 +1468,7 @@ function fighter(p,blend=1,facing=p.face){
  }
  const usingForm=!!form;
  const running=sandeRunBody(p,blend);
- const cast=running??skillBody(p,blend);
+ const cast=running??(usingWeapon?null:skillBody(p,blend));
  const ciscoWindup=ciscoCharge(p,blend);
  const style=p.f.motion;
  const intro=pose===5?1-easeOut(clamp((106-match.wait+blend)/style.entry,0,1)):0;
@@ -1306,6 +1518,11 @@ function fighter(p,blend=1,facing=p.face){
   const pull=Math.sin(ciscoWindup.progress*Math.PI*.72);
   ctx.translate(-pull*(ciscoWindup.finisher?15:9),pull*(ciscoWindup.kick?4:6));
   ctx.rotate(-pull*(ciscoWindup.kick?.088:.057));
+ }else if(usingWeapon&&attack){
+  const load=Math.sin(weaponMotion.windup*Math.PI);
+  const impact=Math.max(0,attack.t+blend-1-attack.data.start);
+  const settle=weaponMotion.windup===1?Math.sin(Math.PI*clamp((impact+1)/11,0,1)):0;
+  ctx.translate(-3*load+3*settle,0);
  }else if(p.attack&&!usingForm&&!usingPounce&&!turron&&p.attack.data.technique!=='missiles'){
   const a=p.attack, windup=clamp(1-(a.t+blend)/a.data.start,0,1);
   const settle=clamp((a.data.end-a.t+1-blend)/8,0,1);
@@ -1331,15 +1548,18 @@ function fighter(p,blend=1,facing=p.face){
  const rigScale=fighterArtScale(p);
  const skillScale=cast?fighterArtScale(p)*(skillBodyScales.get(cast)??
   p.f.skillBodyHeight/skillCell.body*(compilerStompFrames.has(cast)?1.1:1)):0;
- const {w,h,baseline}=cast?{w:Math.round(skillCell.width*skillScale),h:Math.round(skillCell.height*skillScale),baseline:Math.round(skillCell.floor*skillScale)}:usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite);
+ const weaponFrame=usingWeapon?weaponMotion:undefined;
+ const {w,h,baseline}=cast?{w:Math.round(skillCell.width*skillScale),h:Math.round(skillCell.height*skillScale),baseline:Math.round(skillCell.floor*skillScale)}:usingForm?shodanSize(p):composite?{w:Math.round(rig.width*rigScale),h:Math.round(rig.height*rigScale)}:spriteSize(p,pose,sprite,weaponFrame);
  ctx.imageSmoothingEnabled=false;
- const anchor=cast||usingForm?.5:composite?rig.origin/rig.width:p.f.frames[pose].anchor;
+ const anchor=cast||usingForm?.5:composite?rig.origin/rig.width:
+  (usingWeapon?weaponMotion.anchor:undefined)??p.f.frames[pose].anchor;
  const skillAnimation=p.attack?.type==='technique'||p.attack?.type==='super'||ultimateTransitioning(p);
- const source=running??(usingPounce||turron||['missiles','cut'].includes(p.attack?.data.technique)?sprite:cast?castFrame(p,cast,skillCell.floor,blend,true):
+ const source=running??(usingPounce||usingWeapon||turron||['missiles','cut'].includes(p.attack?.data.technique)?sprite:cast?castFrame(p,cast,skillCell.floor,blend,true):
   composite??(skillAnimation?castFrame(p,sprite,usingForm?p.f.shodanCanvas.baseline:sprite.naturalHeight,blend,ultimateTransitioning(p)&&!usingForm):
    p.f.kind==='stand'?sprite:attackArt(p,sprite,anchor,blend)));
  const art=battleSprite(source,pose,anchor,p.health), left=-Math.round(w*anchor);
- const top=cast||usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):-h;
+ const top=cast||usingForm?-baseline:composite?-Math.round(rig.floor*rigScale):
+  -Math.round(h*((usingWeapon?weaponMotion.baseline:undefined)??1));
  if(pose===15||pose===dashExitPose&&p.dodge&&p.dodge.frame<=dashSpeeds.length||p.attack?.type==='rush'&&p.attack.t<rushMove.start+8){
   const rush=p.attack?.type==='rush', safe=invulnerable(p);
   const trail=clamp((dashSpeeds.length+2-(p.dodge?.frame??p.attack.t)+blend)/16,.1,1);
@@ -1351,7 +1571,8 @@ function fighter(p,blend=1,facing=p.face){
   }
   if(rush){
    ctx.globalAlpha=.8;
-   if(p.f.kind!=='stand'&&!hasBladeTracking(p))ring(56,-103,110,50,'#ffe9a7',7,-1.45,.95,-.30);
+   if(p.f.kind!=='stand'&&!hasBladeTracking(p)&&weaponMotion?.cutFrame===undefined)
+    ring(56,-103,110,50,'#ffe9a7',7,-1.45,.95,-.30);
    line([[-112,-37],[39,-48]],'#ffc954',3);
   }else if(safe){
    ctx.globalAlpha=.83;
@@ -1365,6 +1586,9 @@ function fighter(p,blend=1,facing=p.face){
  if(hasStand&&!standInFront)drawStand(p,blend);
  shodanCape(p,blend);
  drawSandeTrail(p,art,left,top,w,h,x,floor+y,facing);
+ const outsideCut=usingWeapon&&weaponMotion.cutFrame!==undefined&&
+  (attack?.type==='light'||attack?.data.landing);
+ if(outsideCut)drawArsenalMotion(p,attack,weaponMotion,blend);
  ctx.drawImage(art,left,top,w,h);
  drawNetbeanLauncher(p,blend);
  drawCiscoCharge(ciscoWindup);
@@ -1372,13 +1596,16 @@ function fighter(p,blend=1,facing=p.face){
  ultimateTransitionFX(p,blend);
  drawSkillAction(p,blend);
  if(p.guard)guardFX(p,blend);
+ if(usingWeapon&&attack&&!weaponMotion.solder&&!outsideCut)drawArsenalMotion(p,attack,weaponMotion,blend);
  if(p.attack?.data.technique==='cut')drawFofaCut(p,pose,blend);
  else if(!cast&&hasBladeTracking(p))bladeSweep(p,pose,blend);
- if(!hasStand){
+ if(!hasStand&&!weaponMotion?.solder){
   normalTrail(p,blend);
-  airTrail(p,blend);
-  launcherTrail(p,blend);
-  specialMotion(p,blend);
+  if(weaponMotion?.cutFrame===undefined){
+   airTrail(p,blend);
+   launcherTrail(p,blend);
+   specialMotion(p,blend);
+  }
  }
  ctx.restore();
 }

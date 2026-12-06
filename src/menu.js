@@ -45,6 +45,9 @@ function warmMatchSprites(ids){
   const fighter=fighters[id];
   immediate.add(fighter.skillAtlas);
   for(const slot of [fighter.idlePose,5,24,15,47]){immediate.add(fighter.frames[slot]?.src);immediate.add(fighter.duoFrames?.[slot]);}
+  if(fighter.referenceHeadHeight){
+   for(const frame of fighter.frames)if(frame)immediate.add(frame.src);
+  }
   for(const url of [fighter.walkRig?.src,fighter.skillBodyAtlas,fighter.skillShodanAtlas,fighter.stompAtlas,fighter.sandeRunAtlas,fighter.shodanReveal?.src,
    ...fighter.frames.map(frame=>frame?.src),
    ...(fighter.shodanFrames??[]).map(frame=>frame?.src),
@@ -57,6 +60,13 @@ function warmMatchSprites(ids){
   for(const url of fighter.duoLeashFrames??[])all.add(url);
   for(const url of fighter.duoPounceFrames??[])all.add(url);
   for(const url of fighter.duoTurronFrames??[])all.add(url);
+  for(const moves of fighter.arsenalFrames??[])for(const url of moves)all.add(url);
+  for(const poses of fighter.arsenalPhaseFrames??[])for(const url of poses)all.add(url);
+  for(const url of fighter.katanaWindupFrames??[])all.add(url);
+  for(const move of fighter.katanaMoves??[])for(const frame of move.frames)immediate.add(frame.src);
+  for(const frame of fighter.katanaFieldFrames??[])immediate.add(frame.src);
+  for(const frame of fighter.solderFrames??[])immediate.add(frame.src);
+  for(const clip of Object.values(fighter.solderClips??{}))for(const frame of clip)immediate.add(frame.src);
  }
  for(const url of immediate)if(url)all.add(url);
  releaseMatchSprites(all);
@@ -214,11 +224,12 @@ function roster(){
   trainingMode?(selecting?'Elige al rival de práctica':'Elige a tu luchador'):
   local?(selecting?'Elige al jugador 2':'Elige al jugador 1'):'Jugador 1 · rival aleatorio';
  $('roster').replaceChildren(...fighters.map((f,i)=>{
+   const picked=i===selected||(local&&i===rival);
    const el=document.createElement('button'); el.className='card';el.dataset.fighter=f.slug; el.style.setProperty('--tone',f.color);
-   el.setAttribute('aria-pressed',i===selected||(local&&i===rival));
+   el.setAttribute('aria-pressed',picked);
    el.innerHTML='<img alt=""><span><strong></strong></span>';
    el.querySelector('img').src=f.portrait;el.querySelector('strong').textContent=f.name;
-   if(i===selected||(local&&i===rival)){const pick=document.createElement('b');pick.className='picker';pick.textContent=lanRoom?.role==='guest'?'J2':i===selected?(i===rival&&local?'J1 + J2':'J1'):(trainingMode?'Rival':'J2');el.append(pick)}
+   if(picked){const pick=document.createElement('b');pick.className='picker';pick.textContent=lanRoom?.role==='guest'?'J2':i===selected?(i===rival&&local?'J1 + J2':'J1'):(trainingMode?'Rival':'J2');el.append(pick)}
    el.onclick=()=>{
     if(lanRoom){selected=i;if(lanRoom.role==='guest')lanRoom.pick=i}
     else if(selecting&&local){rival=i;selecting=0}
@@ -236,8 +247,8 @@ function roster(){
  $('featuredRole').textContent=featured.role;
  $('featuredName').textContent=featured.name;
  const book=skillBooks[featured.slug];
- $('details').textContent=book.slice(0,4).filter(Boolean).map(([name],i)=>(i+1)+' · '+name).join('  /  ')+
-  ' | Definitivas · '+book[4][0]+' / '+book[5][0]+' | Pasiva · '+book[6][0];
+ $('details').textContent=book?book.slice(0,4).filter(Boolean).map(([name],i)=>(i+1)+' · '+name).join('  /  ')+
+  ' | Definitivas · '+book[4][0]+' / '+book[5][0]+' | Pasiva · '+book[6][0]:'';
  $('start').textContent=trainingMode?'Entrenar':'Combatir';
  $('start').hidden=lanRoom?.role==='guest';
  $('start').disabled=local&&(rival===null||(lanRoom?.role==='host'&&!lanRoom.connected));
