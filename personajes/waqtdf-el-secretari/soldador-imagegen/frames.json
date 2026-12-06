@@ -1,0 +1,1831 @@
+{
+  "light1": {
+    "impact": 10,
+    "frames": [
+      {
+        "file": "light1-01.webp",
+        "anchor": 0.543689,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-02.webp",
+        "anchor": 0.497326,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-04.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-05.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-06.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-07.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-08.webp",
+        "anchor": 0.43787,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-09.webp",
+        "anchor": 0.391534,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-10.webp",
+        "anchor": 0.325991,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-11.webp",
+        "anchor": 0.278195,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-12.webp",
+        "anchor": 0.284615,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-13.webp",
+        "anchor": 0.303279,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-14.webp",
+        "anchor": 0.302041,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-15.webp",
+        "anchor": 0.305785,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-16.webp",
+        "anchor": 0.329004,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-17.webp",
+        "anchor": 0.336283,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-18.webp",
+        "anchor": 0.347032,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-19.webp",
+        "anchor": 0.374384,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-20.webp",
+        "anchor": 0.439306,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-21.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-22.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-23.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light1-24.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "light2": {
+    "impact": 9,
+    "frames": [
+      {
+        "file": "light2-01.webp",
+        "anchor": 0.535135,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-02.webp",
+        "anchor": 0.469136,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-03.webp",
+        "anchor": 0.484076,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-04.webp",
+        "anchor": 0.402439,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-05.webp",
+        "anchor": 0.306977,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-06.webp",
+        "anchor": 0.272727,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-07.webp",
+        "anchor": 0.258824,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-08.webp",
+        "anchor": 0.282443,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-09.webp",
+        "anchor": 0.268116,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-10.webp",
+        "anchor": 0.262411,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-11.webp",
+        "anchor": 0.269091,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-12.webp",
+        "anchor": 0.277154,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-13.webp",
+        "anchor": 0.285714,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-14.webp",
+        "anchor": 0.29249,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-15.webp",
+        "anchor": 0.29572,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-16.webp",
+        "anchor": 0.310204,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-17.webp",
+        "anchor": 0.324786,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-18.webp",
+        "anchor": 0.337778,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-19.webp",
+        "anchor": 0.370732,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-20.webp",
+        "anchor": 0.44186,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-21.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-22.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-23.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light2-24.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "light3": {
+    "impact": 11,
+    "frames": [
+      {
+        "file": "light3-01.webp",
+        "anchor": 0.543689,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-02.webp",
+        "anchor": 0.47191,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-04.webp",
+        "anchor": 0.437908,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-05.webp",
+        "anchor": 0.437908,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-06.webp",
+        "anchor": 0.291304,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-07.webp",
+        "anchor": 0.29386,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-08.webp",
+        "anchor": 0.311628,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-09.webp",
+        "anchor": 0.480427,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-10.webp",
+        "anchor": 0.43038,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-11.webp",
+        "anchor": 0.389558,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-12.webp",
+        "anchor": 0.322259,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-13.webp",
+        "anchor": 0.420195,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-14.webp",
+        "anchor": 0.389068,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-15.webp",
+        "anchor": 0.362229,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-16.webp",
+        "anchor": 0.447273,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-17.webp",
+        "anchor": 0.392857,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-18.webp",
+        "anchor": 0.340116,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-19.webp",
+        "anchor": 0.270627,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-20.webp",
+        "anchor": 0.279412,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-21.webp",
+        "anchor": 0.282528,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-22.webp",
+        "anchor": 0.292308,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-23.webp",
+        "anchor": 0.315353,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-24.webp",
+        "anchor": 0.345455,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-25.webp",
+        "anchor": 0.370732,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-26.webp",
+        "anchor": 0.38191,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-27.webp",
+        "anchor": 0.402116,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light3-28.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "light4": {
+    "impact": 11,
+    "frames": [
+      {
+        "file": "light4-01.webp",
+        "anchor": 0.543689,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-02.webp",
+        "anchor": 0.494624,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-04.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-05.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-06.webp",
+        "anchor": 0.482353,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-07.webp",
+        "anchor": 0.453416,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-08.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-09.webp",
+        "anchor": 0.41453,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-10.webp",
+        "anchor": 0.409283,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-11.webp",
+        "anchor": 0.297546,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-12.webp",
+        "anchor": 0.232057,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-13.webp",
+        "anchor": 0.216518,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-14.webp",
+        "anchor": 0.216036,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-15.webp",
+        "anchor": 0.216518,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-16.webp",
+        "anchor": 0.178824,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-17.webp",
+        "anchor": 0.185819,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-18.webp",
+        "anchor": 0.194373,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-19.webp",
+        "anchor": 0.195876,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-20.webp",
+        "anchor": 0.204852,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-21.webp",
+        "anchor": 0.22619,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-22.webp",
+        "anchor": 0.263889,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-23.webp",
+        "anchor": 0.316667,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-24.webp",
+        "anchor": 0.372549,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-25.webp",
+        "anchor": 0.408602,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light4-26.webp",
+        "anchor": 0.41989,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "light5": {
+    "impact": 10,
+    "frames": [
+      {
+        "file": "light5-01.webp",
+        "anchor": 0.543689,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-02.webp",
+        "anchor": 0.497326,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-04.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-05.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-06.webp",
+        "anchor": 0.449704,
+        "baseline": 0.966805,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-07.webp",
+        "anchor": 0.449704,
+        "baseline": 0.947154,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-08.webp",
+        "anchor": 0.395722,
+        "baseline": 0.922764,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-09.webp",
+        "anchor": 0.299595,
+        "baseline": 0.945833,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-10.webp",
+        "anchor": 0.239482,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-11.webp",
+        "anchor": 0.213256,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-12.webp",
+        "anchor": 0.220238,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-13.webp",
+        "anchor": 0.229102,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-14.webp",
+        "anchor": 0.235669,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-15.webp",
+        "anchor": 0.244373,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-16.webp",
+        "anchor": 0.251656,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-17.webp",
+        "anchor": 0.262069,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-18.webp",
+        "anchor": 0.276364,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-19.webp",
+        "anchor": 0.307692,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-20.webp",
+        "anchor": 0.370732,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-21.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-22.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-23.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "light5-24.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "heavy1": {
+    "impact": 13,
+    "frames": [
+      {
+        "file": "heavy1-01.webp",
+        "anchor": 0.505263,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-02.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-04.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-05.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-06.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-07.webp",
+        "anchor": 0.43949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-08.webp",
+        "anchor": 0.408284,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-09.webp",
+        "anchor": 0.363158,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-10.webp",
+        "anchor": 0.360976,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-11.webp",
+        "anchor": 0.323144,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-12.webp",
+        "anchor": 0.285714,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-13.webp",
+        "anchor": 0.25256,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-14.webp",
+        "anchor": 0.226994,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-15.webp",
+        "anchor": 0.229102,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-16.webp",
+        "anchor": 0.234177,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-17.webp",
+        "anchor": 0.245033,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-18.webp",
+        "anchor": 0.262976,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-19.webp",
+        "anchor": 0.269504,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-20.webp",
+        "anchor": 0.285714,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-21.webp",
+        "anchor": 0.315353,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-22.webp",
+        "anchor": 0.36019,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-23.webp",
+        "anchor": 0.410811,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-24.webp",
+        "anchor": 0.415301,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-25.webp",
+        "anchor": 0.385787,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-26.webp",
+        "anchor": 0.426966,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-27.webp",
+        "anchor": 0.434286,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy1-28.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "heavy2": {
+    "impact": 14,
+    "frames": [
+      {
+        "file": "heavy2-01.webp",
+        "anchor": 0.517949,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-02.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-04.webp",
+        "anchor": 0.380682,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-05.webp",
+        "anchor": 0.307339,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-06.webp",
+        "anchor": 0.285106,
+        "baseline": 0.925094,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-07.webp",
+        "anchor": 0.299107,
+        "baseline": 0.939623,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-08.webp",
+        "anchor": 0.311628,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-09.webp",
+        "anchor": 0.313084,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-10.webp",
+        "anchor": 0.333333,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-11.webp",
+        "anchor": 0.418103,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-12.webp",
+        "anchor": 0.421739,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-13.webp",
+        "anchor": 0.350181,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-14.webp",
+        "anchor": 0.299383,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-15.webp",
+        "anchor": 0.277143,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-16.webp",
+        "anchor": 0.275568,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-17.webp",
+        "anchor": 0.285294,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-18.webp",
+        "anchor": 0.304075,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-19.webp",
+        "anchor": 0.259386,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-20.webp",
+        "anchor": 0.272401,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-21.webp",
+        "anchor": 0.298039,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-22.webp",
+        "anchor": 0.339286,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-23.webp",
+        "anchor": 0.387755,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-24.webp",
+        "anchor": 0.387755,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-25.webp",
+        "anchor": 0.4,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-26.webp",
+        "anchor": 0.422222,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-27.webp",
+        "anchor": 0.431818,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy2-28.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "heavy3": {
+    "impact": 11,
+    "frames": [
+      {
+        "file": "heavy3-01.webp",
+        "anchor": 0.543689,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-02.webp",
+        "anchor": 0.497326,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-03.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-04.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-05.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-06.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-07.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-08.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-09.webp",
+        "anchor": 0.43787,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-10.webp",
+        "anchor": 0.359223,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-11.webp",
+        "anchor": 0.271062,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-12.webp",
+        "anchor": 0.224242,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-13.webp",
+        "anchor": 0.226994,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-14.webp",
+        "anchor": 0.244224,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-15.webp",
+        "anchor": 0.241042,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-16.webp",
+        "anchor": 0.274368,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-17.webp",
+        "anchor": 0.296875,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-18.webp",
+        "anchor": 0.322034,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-19.webp",
+        "anchor": 0.342342,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-20.webp",
+        "anchor": 0.370732,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-21.webp",
+        "anchor": 0.422222,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-22.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-23.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-24.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-25.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy3-26.webp",
+        "anchor": 0.449704,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "heavy4": {
+    "impact": 14,
+    "frames": [
+      {
+        "file": "heavy4-01.webp",
+        "anchor": 0.50289,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-02.webp",
+        "anchor": 0.47561,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-03.webp",
+        "anchor": 0.47561,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-04.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-05.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-06.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-07.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-08.webp",
+        "anchor": 0.44898,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-09.webp",
+        "anchor": 0.407407,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-10.webp",
+        "anchor": 0.331658,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-11.webp",
+        "anchor": 0.391129,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-12.webp",
+        "anchor": 0.324415,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-13.webp",
+        "anchor": 0.279539,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-14.webp",
+        "anchor": 0.243108,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-15.webp",
+        "anchor": 0.221461,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-16.webp",
+        "anchor": 0.223502,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-17.webp",
+        "anchor": 0.230404,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-18.webp",
+        "anchor": 0.192893,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-19.webp",
+        "anchor": 0.196382,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-20.webp",
+        "anchor": 0.204852,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-21.webp",
+        "anchor": 0.22029,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-22.webp",
+        "anchor": 0.24359,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-23.webp",
+        "anchor": 0.270463,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-24.webp",
+        "anchor": 0.293436,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-25.webp",
+        "anchor": 0.305221,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-26.webp",
+        "anchor": 0.312757,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-27.webp",
+        "anchor": 0.329004,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-28.webp",
+        "anchor": 0.38,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-29.webp",
+        "anchor": 0.483333,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "heavy4-30.webp",
+        "anchor": 0.494565,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "side": {
+    "impact": 0,
+    "frames": [
+      {
+        "file": "side-01.webp",
+        "anchor": 0.386905,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-02.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-03.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-04.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-05.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-06.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-07.webp",
+        "anchor": 0.47191,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-08.webp",
+        "anchor": 0.532338,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-09.webp",
+        "anchor": 0.534653,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-10.webp",
+        "anchor": 0.502646,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-11.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-12.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-13.webp",
+        "anchor": 0.443787,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-14.webp",
+        "anchor": 0.4125,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-15.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "side-16.webp",
+        "anchor": 0.40625,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "overhead": {
+    "impact": 0,
+    "frames": [
+      {
+        "file": "overhead-01.webp",
+        "anchor": 0.323671,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-02.webp",
+        "anchor": 0.336683,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-03.webp",
+        "anchor": 0.387283,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-04.webp",
+        "anchor": 0.391813,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-05.webp",
+        "anchor": 0.39645,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-06.webp",
+        "anchor": 0.435065,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-07.webp",
+        "anchor": 0.574257,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-08.webp",
+        "anchor": 0.619469,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-09.webp",
+        "anchor": 0.627706,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-10.webp",
+        "anchor": 0.607306,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-11.webp",
+        "anchor": 0.565657,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-12.webp",
+        "anchor": 0.565657,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-13.webp",
+        "anchor": 0.561224,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-14.webp",
+        "anchor": 0.524862,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-15.webp",
+        "anchor": 0.382857,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "overhead-16.webp",
+        "anchor": 0.336683,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "raise": {
+    "impact": 0,
+    "frames": [
+      {
+        "file": "raise-01.webp",
+        "anchor": 0.527638,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-02.webp",
+        "anchor": 0.468927,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-03.webp",
+        "anchor": 0.468927,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-04.webp",
+        "anchor": 0.440476,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-05.webp",
+        "anchor": 0.398773,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-06.webp",
+        "anchor": 0.370787,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-07.webp",
+        "anchor": 0.428571,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-08.webp",
+        "anchor": 0.420382,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-09.webp",
+        "anchor": 0.47561,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-10.webp",
+        "anchor": 0.607306,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-11.webp",
+        "anchor": 0.61435,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "raise-12.webp",
+        "anchor": 0.563452,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  },
+  "lower": {
+    "impact": 0,
+    "frames": [
+      {
+        "file": "lower-01.webp",
+        "anchor": 0.622807,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-02.webp",
+        "anchor": 0.567839,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-03.webp",
+        "anchor": 0.549738,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-04.webp",
+        "anchor": 0.50289,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-05.webp",
+        "anchor": 0.368715,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-06.webp",
+        "anchor": 0.360656,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-07.webp",
+        "anchor": 0.44,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-08.webp",
+        "anchor": 0.408805,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-09.webp",
+        "anchor": 0.453488,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-10.webp",
+        "anchor": 0.532338,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-11.webp",
+        "anchor": 0.520408,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      },
+      {
+        "file": "lower-12.webp",
+        "anchor": 0.447059,
+        "baseline": 1.0,
+        "headHeight": 53.36
+      }
+    ]
+  }
+}

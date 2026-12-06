@@ -65,8 +65,9 @@ function warmMatchSprites(ids){
   for(const url of fighter.katanaWindupFrames??[])all.add(url);
   for(const move of fighter.katanaMoves??[])for(const frame of move.frames)immediate.add(frame.src);
   for(const frame of fighter.katanaFieldFrames??[])immediate.add(frame.src);
-  for(const frame of fighter.solderFrames??[])immediate.add(frame.src);
-  for(const clip of Object.values(fighter.solderClips??{}))for(const frame of clip)immediate.add(frame.src);
+  for(const frame of fighter.solderBodies??[])immediate.add(frame.src);
+  if(fighter.solderHead)immediate.add(fighter.solderHead);
+  for(const clip of Object.values(fighter.solderAuthored??{}))for(const frame of clip.frames)all.add(frame.src);
  }
  for(const url of immediate)if(url)all.add(url);
  releaseMatchSprites(all);

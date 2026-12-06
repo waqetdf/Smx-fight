@@ -1332,33 +1332,9 @@ function trackedKatanaAnimation(p,attack,blend,weapon,arsenalVariant,move){
  const idle=p.f.frames[idlePose(p)];
  return select(-1,{...idle,baseline:1});
 }
-function solderAnimation(p,attack,blend){
- const {start,end,solderMove}=attack.data;
- const time=clamp(attack.t+blend-1,0,end);
- const clip=p.f.solderClips[solderMove];
- // Frame 32 coincides with the impact regardless of buffs or slower attack pacing.
- const index=time<start?Math.min(31,Math.floor(time/start*32)):
-  32+Math.round(clamp((time-start)/Math.max(1,end-start),0,1)*10);
- return {...clip[index],solder:true,windup:0,recovery:0};
-}
-function solderHeldPose(p,pose){
- if(p.dodge)return pose===15?14:7;
- if(p.y<0)return p.vy<1?16:17;
- if(p.guard||p.flash)return 15;
- const stride=fighterWalks[p.id].forward.indexOf(pose);
- return stride<0?4:8+stride;
-}
-function solderHold(p,pose){
- return {...p.f.solderFrames[pose],solder:true,held:true,windup:0,recovery:0};
-}
 function arsenalAnimation(p,attack,blend,pose=idlePose(p)){
- if(attack?.data.solderMove)return solderAnimation(p,attack,blend);
- if(attack?.data.technique==='meteorSolder'){
-  const amount=clamp((attack.t+blend-1)/attack.data.end,0,1);
-  const pull=attack.data.solderStowing?1-amount:amount;
-  return solderHold(p,pull<.32?7:pull<.73?0:4);
- }
- if(!attack&&p.solderEquipped&&!p.down)return solderHold(p,solderHeldPose(p,pose));
+ if(attack?.data.solderMove||attack?.data.technique==='meteorSolder'||
+    !attack&&p.solderEquipped&&!p.down)return authoredCableMotion(p,attack,pose,blend);
  if(!p.f.randomArsenal)return null;
  if(!attack){
   if(!p.f.katanaFieldFrames||!ultimateTransitioning(p))return null;
@@ -1589,7 +1565,10 @@ function fighter(p,blend=1,facing=p.face){
  const outsideCut=usingWeapon&&weaponMotion.cutFrame!==undefined&&
   (attack?.type==='light'||attack?.data.landing);
  if(outsideCut)drawArsenalMotion(p,attack,weaponMotion,blend);
+ const cable=usingWeapon&&weaponMotion.solder&&!weaponMotion.bakedCable?cableGeometry(p,attack,pose,blend):null;
+ if(cable)paintCable(p,attack,cable,true);
  ctx.drawImage(art,left,top,w,h);
+ if(cable)paintCable(p,attack,cable,false);
  drawNetbeanLauncher(p,blend);
  drawCiscoCharge(ciscoWindup);
  if(hasStand&&standInFront)drawStand(p,blend);

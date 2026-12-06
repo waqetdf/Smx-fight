@@ -184,8 +184,8 @@ const heavyChain=[
  {start:12,link:20,end:33,range:145,damage:13,pose:17,drive:1.8,height:120},
  {start:15,end:56,range:164,damage:17,pose:14,drive:2.2,height:95}
 ].map((move,index)=>pacedMove(move,3+(index===0?openingWindup:followupWindup),2));
-function lastStrike(p){
- return p.f.duo?chain.length:chain.length-1;
+function lastStrike(p,type=p.attack?.type){
+ return p.solderEquipped?5:p.f.duo?chain.length:chain.length-1;
 }
 // Pose, reach, height, damage and forward travel for each cut in the chain.
 const katanaGroundMoves={
@@ -199,8 +199,9 @@ function katanaChainMove(data,type,step){
 }
 // Range, hit height, damage, forward travel and contact strength.
 const solderMoves={
- light1:[167,108,7,1.3,1],light2:[183,82,8,2.1,1],
- light3:[198,146,9,2.4,2],light4:[226,115,13,3.2,3],
+ light1:[184,113,7,1.3,1],light2:[197,79,8,1.8,1],
+ light3:[218,106,3.3,2.4,1],light4:[325,119,10,2.1,2],
+ light5:[265,38,10,3.1,2],
  heavy1:[195,99,11,1.6,2],heavy2:[216,67,13,2.4,2],
  heavy3:[237,142,15,2.8,3],heavy4:[368,108,23,1.4,4],
  launcher:[179,109,9,1.85,2],airLight:[159,113,9,2.4,2],
@@ -210,7 +211,7 @@ const solderMoves={
 };
 function solderMoveData(data,id){
  const [range,height,damage,drive,impact]=solderMoves[id];
- const shallowSweep=id==='sweepSkill'||id==='heavy2';
+ const shallowSweep=id==='sweepSkill'||id==='heavy2'||id==='light5';
  return {...data,range,height,damage,drive,arsenalWeapon:1,solderMove:id,solderImpact:impact,
   grounded:shallowSweep||data.grounded};
 }
@@ -425,13 +426,14 @@ function hud(){
   const book=kit(p), restricted=restrictions(p);
   for(let slot=0;slot<4;slot++){
    const icon=abilities[slot];
-   const move=book[slot];
+   const move=book[slot]?.[1]==='solderEmber'&&!p.solderEquipped?null:book[slot];
    if(icon.ring.hidden!==!move)icon.ring.hidden=!move;
    if(!move)continue;
    const [name,,mark,seconds]=move;
    const status=p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age||restricted===slot;
    hudBinding(icon,i,skillKeys[slot]);
-   hudAbility(icon,skillName(p,move[1],name),mark,fighterColor(p),status?null:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
+   const cableAttack=p.solderEquipped&&(slot===0||slot===1||slot===3);
+   hudAbility(icon,skillName(p,move[1],name),mark,fighterColor(p),status?null:cableAttack?0:Math.max(0,skillTime(p,slot)-match.age),seconds*60,'Inhabilitada');
    hudSkillArt(icon,p,slot,generatedCombatArt[generatedSkillIcons[move[1]]]??null);
   }
   hudBinding(dash,i,7);
@@ -770,11 +772,14 @@ function resolveContacts(contacts){
  }
 }
 function attack(p,type,step=0,queued=[]){
+ const selected=p.solderEquipped&&Object.hasOwn(cableMoves,type)?type:null;
+ if(selected)type=selected.startsWith('heavy')?'heavy':'light';
+ const cableFrom=p.solderEquipped?cablePreviousTip(p):null;
  const shodan=shodanRevealed(p);
  let data=p.f.specialMove?pacedMove(p.f.specialMove,2,2):specials[p.f.kind];
  if(type!=='special'){
   const moves=type==='heavy'?heavyChain:chain;
-  const index=step===lastStrike(p)?3:Math.min(step,2);
+  const index=step===lastStrike(p,type)?3:Math.min(step,2);
   const move=moves[index];
   const beat=p.f.motion.beat[index]-(type==='light'&&hasOds(p,3)?3:0);
   data={
@@ -792,11 +797,11 @@ function attack(p,type,step=0,queued=[]){
    dashFrames:15,dashSpeed:13,unblockable:true};
  }
  if(p.solderEquipped){
-  data=solderMoveData(data,type==='special'?'rushSkill':type+(step+1));
-  if(type!=='special')data.arsenalOpening=step===0;
-  if(type==='heavy'&&step===lastStrike(p)){
-   data.start=29;data.end=51;
-  }
+  const id=selected??(type==='special'?'rushSkill':type+(type==='light'?1:3));
+  data=solderMoveData(data,id);
+  const move=cableMoves[id];
+  if(move)Object.assign(data,move,{link:step<lastStrike(p,type)?move.link:undefined});
+  data.arsenalOpening=step===0;
  }else if(p.f.randomArsenal&&type!=='special')data=katanaChainMove(data,type,step);
  if(type==='heavy')data.debugHeavy=true;
  if(type==='light'||type==='heavy')data.basic=true;
@@ -806,14 +811,15 @@ function attack(p,type,step=0,queued=[]){
  const variant=p.f.duo&&type!=='special'?(step>0?p.attack?.variant??0:Math.floor(Math.random()*3)):null;
  relayDuoMember(p);
  p.attack={type,variant,data:attackPace(p,sandeAttackPace(p,data)),t:0,done:false,step:type==='special'?null:step,queued,started:match.age};
+ if(cableFrom)p.attack.cableFrom=cableFrom;
  if(shodan&&type==='special')p.attack.protectedCounter=true;
  observeAction(p,type);
 }
 function launchBlockCounter(p,commands,guardHeld){
  p.blockCounterUntil=0;p.guardLockUntil=0;p.guardRecoveryUntil=0;
  p.guard=false;p.guardTap=undefined;p.stun=0;p.flash=0;p.v=0;
- const firstLight=commands.indexOf('light');
- attack(p,'light',0,commands.slice(firstLight+1,firstLight+1+lastStrike(p)));
+ const firstLight=commands.findIndex(type=>type.startsWith('light'));
+ attack(p,commands[firstLight]??'light',0,commands.slice(firstLight+1,firstLight+1+lastStrike(p)));
  p.attack.protectedCounter=true;
  p.attack.counterGuardHeld=guardHeld;
 }
@@ -1051,8 +1057,9 @@ function update(refreshHud=true){
  }
  match.p.forEach((p,i)=>{
   const [left,right,jump,guard,orders,special,dash,guardPressed,ultimate,chosen]=inputs[i];
-  const restricted=restrictions(p),commands=orders.filter(order=>order!==restricted);
-  const slot=chosen>=0?chosen:(i===1&&!local&&special?Math.min(3,Math.floor((p.choice-.86)*29)):null);
+  const restricted=restrictions(p);
+  let commands=orders.filter(order=>order!==restricted);
+  let slot=chosen>=0?chosen:(i===1&&!local&&special?Math.min(3,Math.floor((p.choice-.86)*29)):null);
   if(ultimateTransitioning(p))return;
   if(slot===1&&p.backup&&p.health>0&&restricted!==1&&!(p.disabledSkill?.slot===1&&p.disabledSkill.until>match.age)){returnBackup(p);return}
   if(activeStatus(p,'paralyzed')){p.guard=false;p.walk=0;advanceJump(p);return}
@@ -1065,6 +1072,12 @@ function update(refreshHud=true){
    p.comboGuardTap=match.age;p.comboGuardWindow=guardWindow();
   }
   const dx=Number(right)-Number(left);
+  if(p.solderEquipped&&p.y===0){
+   const relative=dx*p.face;
+   commands=commands.map(type=>cableInput(type,relative));
+   const extra=slot===0?'heavy2':slot===1?'heavy3':slot===3?'heavy4':null;
+   if(extra){if(restricted!==slot&&!(p.disabledSkill?.slot===slot&&p.disabledSkill.until>match.age))commands.push(extra);slot=null}
+  }
   let a=p.attack;
   if(jump&&a?.type==='heavy'&&(a.hitAt===undefined?a.t<=a.data.start+4:a.t<=a.hitAt+12)){
    a.launcherQueued=true;
@@ -1078,7 +1091,10 @@ function update(refreshHud=true){
   const canEndAttack=canPrepareDefense&&a.t>=defenseFrame(p,a);
   const dashCancel=canEndAttack&&dashAvailable;
   if(a?.counterGuardHeld&&!guard)a.counterGuardHeld=false;
-  if(canEndAttack&&(dashCancel||guard&&!a.counterGuardHeld||guardPressed)){p.attack=null;a=null}
+  if(canEndAttack&&(dashCancel||guard&&!a.counterGuardHeld||guardPressed)){
+   if(p.solderEquipped)p.cableReturn={tip:cablePreviousTip(p),at:match.age};
+   p.attack=null;a=null;
+  }
   if(a?.step!=null&&a.step<lastStrike(p)&&commands.length){
    a.queued.push(...commands.slice(0,lastStrike(p)-a.step-a.queued.length));
   }
@@ -1093,6 +1109,7 @@ function update(refreshHud=true){
    }
    p.walk=0;p.moveVelocity=0;
   }
+  if(p.solderEquipped)advanceCablePlane(p);
   if(!p.guard)p.guardTap=undefined;
   if(p.flash)p.flash--;
   const suspended=p.airLift&&airSequenceActive();
@@ -1100,7 +1117,7 @@ function update(refreshHud=true){
   const aerialEscape=p.y<0&&p.airLift&&match.p[1-i].attack?.data.landing&&match.p[1-i].airChain;
   const canDash=dashAvailable&&!a&&!p.dodge&&(aerialEscape||
    (p.y===0&&(blockRecovery||(!p.stun&&!guardLocked&&(!p.guard||dashCancel)))));
-  const canCounter=commands.includes('light')&&blockCounterReady(p)&&p.y===0&&!a&&!p.dodge;
+  const canCounter=commands.some(type=>type.startsWith('light'))&&blockCounterReady(p)&&p.y===0&&!a&&!p.dodge;
   if(canCounter)launchBlockCounter(p,commands,guard);
   else if(canDash){
    p.stun=0;p.v=0;p.defenseDashUntil=0;
@@ -1191,11 +1208,13 @@ function update(refreshHud=true){
   }
   const relativeY=q.y-p.y;
   const vertical=d.grounded?q.y>-42:a.type==='launcher'?(p.y===0&&q.y===0):d.above?relativeY>=-58&&relativeY<d.above:Math.abs(relativeY)<(a.type==='special'&&p.f.kind==='quake'?48:86);
-  const reach=d.range&&vertical&&!a.done&&a.t>=d.start
-   &&a.t<=d.start+(p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):d.dashFrames?d.dashFrames-1:4);
+  const circular=d.solderMove==='light3';
+  const duration=circular?14:p.f.kind==='dash'&&a.type==='special'?(d.dashFrames===undefined?9:d.dashFrames-1):d.dashFrames?d.dashFrames-1:4;
+  const active=circular?[0,5,10].includes(a.t-d.start):a.t>=d.start&&a.t<=d.start+duration;
+  const reach=d.range&&vertical&&!a.done&&active;
   if(!reach||(d.landing&&q.y===0))return;
   const forward=(q.x-p.x)*p.face;
-  const actual=forward>=(d.solderMove?0:-8)&&Math.abs(forward)<=d.range;
+  const actual=forward>=(d.solderMove?0:-8)&&Math.abs(forward)<=d.range&&(!d.solderMove||cableHits(p,q,a));
   if(invulnerable(q)){
    if(!q.dodge)return;
    const nearOrigin=Math.abs(q.dodge.origin-p.x)<=d.range;
@@ -1203,7 +1222,10 @@ function update(refreshHud=true){
    return;
   }
   if(actual){
-   a.done=true;
+   if(circular){
+    a.solderHits=(a.solderHits??0)+1;
+    a.done=a.solderHits>=3;
+   }else a.done=true;
    contacts[i].push({amount:d.damage,dir:p.face,linked:(a.step!=null&&a.step<lastStrike(p))||(!!d.landing&&!d.unblockable),
     followup:a.step>0||!!d.landing||d.comboLauncher,launcher:a.type==='launcher'||d.launcher,air:!!d.landing,
     attackType:a.type,group:a.started,airFinisher:a.type==='air-finisher',superHit:a.type==='super',unblockable:d.unblockable,technique:d.technique,noStun:d.noStun,debugPush:d.debugPush,projectile:d.arsenalWeapon===5,impact:d.solderImpact??d.katanaImpact});

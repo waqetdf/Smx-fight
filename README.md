@@ -23,6 +23,24 @@ Consulta [README.txt](README.txt) para los pasos en Windows y Linux.
 
 El anfitrión mantiene el juego abierto y simula la partida. El invitado recibe el estado y envía sus controles. Esta modalidad está pensada para una red local de confianza. Si la página no abre desde el otro equipo, revisa que ambos estén en la misma red y que el equipo anfitrión permita conexiones al puerto TCP 8765. Puedes cambiarlo con `--puerto`. El HTML generado con `construir.py` sigue teniendo el modo de dos jugadores en un solo teclado.
 
+## Waqtdf con el soldador
+
+**B** equipa el soldador o vuelve a la katana. En modo soldador, combina los nueve movimientos con los controles indicados abajo. Avanzar y retroceder se interpretan con respecto al rival, incluso si cambia de lado.
+
+| Control predeterminado del jugador 1 | Movimiento |
+| --- | --- |
+| F | Latigazo horizontal |
+| Retroceder + F | Latigazo vertical |
+| G | Giro circular ofensivo |
+| Avanzar + F | Lanzamiento largo |
+| Retroceder + G | Barrido bajo |
+| Avanzar + G | Látigo serpenteante |
+| H | Cable en forma de ocho |
+| J | Rebote elástico |
+| N | Estela incandescente |
+
+Pulsa el siguiente movimiento durante la recuperación para enlazarlo. Mantener el bloqueo levanta el giro de reposo sobre la cabeza. **Espacio** conserva el lanzador para iniciar el combo aéreo.
+
 ## Diego
 
 Diego y su compañera comparten una barra de vida y se turnan al atacar.

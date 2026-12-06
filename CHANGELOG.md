@@ -1,5 +1,10 @@
 # Historial de actualizaciones de SMX Fight Stars
 
+## Soldador de Waqtdf
+
+- Corregidos 294 fotogramas transparentes de nueve ataques, dos giros y dos transiciones. El cable y el soldador conservan su unión y el personaje mantiene su escala.
+- Los sprites corregidos, las hojas originales de ImageGen y las transiciones entre ataques están en `sprites-por-secuencias/waqtdf-el-secretari/soldador/`.
+
 ## Diego
 
 - Nuevo luchador de relevo. Los dos integrantes son visibles todo el combate, comparten la vida y alternan quién da cada golpe.

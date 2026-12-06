@@ -1,0 +1,500 @@
+[
+  {
+    "secuencia": "01-latigazo-horizontal",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 10
+  },
+  {
+    "secuencia": "02-latigazo-vertical",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 9
+  },
+  {
+    "secuencia": "03-giro-circular-ofensivo",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png",
+      "027.png",
+      "028.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 11
+  },
+  {
+    "secuencia": "04-lanzamiento-largo",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 11
+  },
+  {
+    "secuencia": "05-barrido-bajo",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 10
+  },
+  {
+    "secuencia": "06-latigo-serpenteante",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png",
+      "027.png",
+      "028.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 13
+  },
+  {
+    "secuencia": "07-cable-en-ocho",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png",
+      "027.png",
+      "028.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 14
+  },
+  {
+    "secuencia": "08-rebote-elastico",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 11
+  },
+  {
+    "secuencia": "09-estela-incandescente",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png",
+      "017.png",
+      "018.png",
+      "019.png",
+      "020.png",
+      "021.png",
+      "022.png",
+      "023.png",
+      "024.png",
+      "025.png",
+      "026.png",
+      "027.png",
+      "028.png",
+      "029.png",
+      "030.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true,
+    "impacto": 14
+  },
+  {
+    "secuencia": "giro-lateral",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true
+  },
+  {
+    "secuencia": "giro-superior",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png",
+      "013.png",
+      "014.png",
+      "015.png",
+      "016.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true
+  },
+  {
+    "secuencia": "subida",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true
+  },
+  {
+    "secuencia": "bajada",
+    "fotogramas": [
+      "001.png",
+      "002.png",
+      "003.png",
+      "004.png",
+      "005.png",
+      "006.png",
+      "007.png",
+      "008.png",
+      "009.png",
+      "010.png",
+      "011.png",
+      "012.png"
+    ],
+    "pivote": [
+      192,
+      404
+    ],
+    "lienzo": [
+      768,
+      512
+    ],
+    "fps": 24,
+    "cableRegistrado": true
+  }
+]

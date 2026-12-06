@@ -53,9 +53,10 @@ function restrictions(p){
  return exam?.action;
 }
 function skillAvailable(p,i){
- return !!kit(p)?.[i]&&skillTime(p,i)<=match.age&&!(p.disabledSkill?.slot===i&&p.disabledSkill.until>match.age)&&restrictions(p)!==i;
+ const move=kit(p)?.[i];
+ return !!move&&(move[1]!=='solderEmber'||p.solderEquipped)&&skillTime(p,i)<=match.age&&!(p.disabledSkill?.slot===i&&p.disabledSkill.until>match.age)&&restrictions(p)!==i;
 }
-const solderTechniqueNames={cut:'Embestida de cable',katanaSweep:'Barrido de estaño'};
+const solderTechniqueNames={cut:'Cable en forma de ocho',katanaSweep:'Rebote elástico',solderEmber:'Estela incandescente'};
 function skillName(p,id,name){
  if(!p.solderEquipped)return name;
  return id==='meteorSolder'?'Volver a katana':solderTechniqueNames[id]??name;
@@ -71,9 +72,6 @@ function playTechnique(p,i){
  if(id==='meteorSolder'){
   data.arsenalOpening=true;
   data.solderStowing=!!p.solderEquipped;
- }else if(p.solderEquipped&&solderTechniqueNames[id]){
-  data=solderMoveData(data,id==='cut'?'rushSkill':'sweepSkill');
-  data.technique='solderStrike';
  }else if(p.f.randomArsenal){
   data.arsenalWeapon=0;
   data.arsenalVariant=id==='katanaSweep'?(p.f.katanaSkillSweepVariant??3):12;
@@ -226,7 +224,7 @@ function advanceNetbeanSalvo(p){
 function techniqueStart(p,q,id){
  switch(id){
   case 'meteorSolder':
-   p.solderEquipped=!p.attack.data.solderStowing;
+   p.solderEquipped=!p.attack.data.solderStowing;p.cablePlane=0;
    soundEffect('special',p.x);
    return;
   case 'solderStrike':return;

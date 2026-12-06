@@ -1,0 +1,15 @@
+SMX Fight Stars · Waqtdf con el soldador
+
+Cada secuencia conserva la hoja original de ImageGen en original-imagegen.png.
+Los fotogramas numerados y hoja.png son las versiones corregidas, montadas
+a partir del cuerpo y el soldador de ImageGen con el cable registrado por
+el motor. PNG RGBA, cuatro columnas y 24 FPS de referencia.
+
+Los nueve movimientos se activan al equipar el soldador con B.
+F: horizontal. Retroceder + F: vertical. G: giro ofensivo.
+Avanzar + F: largo. Retroceder + G: barrido. Avanzar + G: serpenteante.
+H: ocho. J: rebote. N: incandescente.
+El bloqueo eleva el giro de reposo sobre la cabeza.
+
+El directorio waqtdf-soldador-animaciones contiene las transiciones exportadas
+por el motor y sus hojas, con el anclaje en x=149, y=408.

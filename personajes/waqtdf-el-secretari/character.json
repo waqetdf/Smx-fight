@@ -62,6 +62,12 @@
         "name": "Soldador meteoro",
         "icon": "↻",
         "cooldown": 4
+      },
+      {
+        "id": "solderEmber",
+        "name": "Estela incandescente",
+        "icon": "✦",
+        "cooldown": 1
       }
     ],
     "fieldUltimate": {

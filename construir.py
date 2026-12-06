@@ -238,27 +238,37 @@ def load_character(folder, embed=True):
         if reference_head_height is not None:
             profile["referenceHeadHeight"] = reference_head_height
         if any(move and move[1] == "meteorSolder" for move in profile["skillBook"][:4]):
-            clips_root = folder / "soldador-secuencias"
-            clips = json.loads((clips_root / "frames.json").read_text(encoding="utf-8"))
-            move_names = {
-                "light1", "light2", "light3", "light4", "heavy1", "heavy2", "heavy3", "heavy4",
-                "launcher", "airLight", "airHeavy", "airFinish", "rush", "rushSkill", "sweepSkill", "super",
-            }
-            require(isinstance(clips, dict) and set(clips) == move_names | {"posturas"},
-                    "Faltan secuencias del soldador")
-            for name, frames in clips.items():
-                require(isinstance(frames, list) and len(frames) == (20 if name == "posturas" else 43),
-                        f"Revisa el número de fotogramas de {name}")
-                for index, frame in enumerate(frames):
-                    require(isinstance(frame, dict) and frame.get("file") == f"{name}/{index:03d}.webp"
-                            and number(frame.get("anchor"), 0, 1)
-                            and number(frame.get("baseline"), 0, 1.1)
-                            and number(frame.get("headHeight"), 15, 45),
-                            f"Revisa el fotograma {index} de {name}")
-                    frame["src"] = data_url(clips_root / frame.pop("file"), "image/webp",
-                                            lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed)
-            profile["solderFrames"] = clips.pop("posturas")
-            profile["solderClips"] = clips
+            poses = json.loads((folder / "soldador-animacion.json").read_text(encoding="utf-8"))
+            require(isinstance(poses, list) and len(poses) == 20, "Faltan las poses del soldador")
+            for index, frame in enumerate(poses, 1):
+                require(isinstance(frame, dict) and number(frame.get("anchor"), 0, 1)
+                        and number(frame.get("headHeight"), 15, 45)
+                        and isinstance(frame.get("grip"), list) and len(frame["grip"]) == 2
+                        and all(number(value, 0, 1) for value in frame["grip"]),
+                        f"Revisa el anclaje corporal del soldador en la pose {index}")
+                sprite = folder / "sprites" / f"meteoro-{index}.png"
+                header = sprite.read_bytes()[:24]
+                frame["width"] = int.from_bytes(header[16:20], "big")
+                frame["height"] = int.from_bytes(header[20:24], "big")
+                frame["src"] = data_url(sprite, "image/png", lambda data: data.startswith(PNG), embed)
+            profile["solderBodies"] = poses
+            profile["solderHead"] = data_url(folder / "sprites" / "meteoro-soldador.png", "image/png",
+                                             lambda data: data.startswith(PNG), embed)
+            authored = folder / "soldador-imagegen"
+            if (authored / "frames.json").is_file():
+                clips = json.loads((authored / "frames.json").read_text(encoding="utf-8"))
+                for name, clip in clips.items():
+                    frames = clip["frames"]
+                    require(len(frames) >= 8 and 0 <= clip["impact"] < len(frames),
+                            f"Secuencia ImageGen incompleta: {name}")
+                    for index, frame in enumerate(frames, 1):
+                        require(re.fullmatch(r"(?:light[1-5]|heavy[1-4]|side|overhead|raise|lower)", name)
+                                and frame["file"] == f"{name}-{index:02}.webp"
+                                and all(number(frame[key], 0, 1.15) for key in ("anchor", "baseline")),
+                                f"Anclaje ImageGen incorrecto: {name}-{index}")
+                        frame["src"] = data_url(authored / frame.pop("file"), "image/webp",
+                                                lambda data: data.startswith(b"RIFF") and data[8:12] == b"WEBP", embed)
+                profile["solderAuthored"] = clips
         frames = []
         for name in POSES:
             if name is None or name in skipped_walk or (name == "idle-alternate" and idle != name):
@@ -584,7 +594,7 @@ def build_script(roster, lan=False):
         lambda content: content.startswith(b"RIFF") and content[8:12] == b"WEBP", True,
     )
     script = "\n".join((src / part).read_text(encoding="utf-8")
-                       for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "arte-combate.js", "entrenamiento.js", "combate.js", "lan.js", "render.js"))
+                       for part in ("menu.js", "controles.js", "audio.js", "definitivas.js", "habilidades.js", "arte-combate.js", "entrenamiento.js", "combate.js", "lan.js", "soldador.js", "render.js"))
     return (script.replace("__FIGHTER_ASSETS__", json.dumps(list(assets), separators=(",", ":")), 1)
             .replace("__FIGHTERS__", data, 1)
             .replace("__COMBAT_ART__", json.dumps(combat_icons, separators=(",", ":")), 1)
